@@ -510,7 +510,7 @@ const SCREENS=['menu','setup','game','hand','end','party'];
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('sceneWrap').classList.toggle('hidden',!['menu','game','end'].includes(id));scrollTo(0,0)}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
-function home(){stopT();stopDuelView();G=null;P=null;clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount(slot('menu'),150);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
+function home(ev,keepInvite=false){stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount(slot('menu'),150);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
 $('logo').onclick=home;
 
 /* ---------- dive ---------- */
@@ -1110,7 +1110,7 @@ const onlineReady=(async()=>{const off=()=>{$('bnote').textContent='הטבלה �
   if(!session){const signed=await sb.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session}
   if(!session?.user?.id)throw new Error('Missing Supabase player identity');
   me=session.user.id;
-  mode='supa';nameBox();await pull();setInterval(()=>{if(!document.hidden)pull()},12000);setInterval(refreshDuelList,6000);setInterval(refreshFriends,10000);refreshFriends()}catch(e){mode='none';off()}})();
+  mode='supa';nameBox();void pull();setInterval(()=>{if(!document.hidden)pull()},12000);setInterval(refreshDuelList,6000);setInterval(refreshFriends,10000);refreshFriends()}catch(e){mode='none';off()}})();
 
 /* ---------- home-screen app (website only) ---------- */
 (function(){const inClaude=!!window.claude?.use;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(inClaude||location.protocol!=='https:')return;
@@ -1124,9 +1124,20 @@ const onlineReady=(async()=>{const off=()=>{$('bnote').textContent='הטבלה �
 
 const initialDuel=inviteFromURL(new URL(location.href));
 addEventListener('hashchange',()=>{const c=inviteFromURL(new URL(location.href));if(c&&c!==duelRoom?.code)joinDuel(c)});
-home();
+home(null,!!initialDuel);
+if(initialDuel){
+ duelHome();
+ $('code').value=initialDuel;
+ $('cMsg').textContent='פותח את ההזמנה ומתחבר…';
+ $('oNew').disabled=true;
+}
+const inviteReadyEpoch=duelEpoch;
 load().then(()=>{$('loadmsg').textContent=`${CATS.length} שאלות · ${fmt(CATS.reduce((n,c)=>n+c.items.length,0))} תשובות במאגר`+(canAI()?' · צפריר בודק בזמן אמת תשובות שלא במאגר':'');['bDaily','bFree','bDuel','bParty'].forEach(i=>$(i).disabled=false);refreshDaily();
- onlineReady.then(()=>{if(initialDuel)joinDuel(initialDuel);else refreshDuelList()})})
+ onlineReady.then(()=>{
+  if(initialDuel&&duelEpoch===inviteReadyEpoch&&$('cMsg')){
+   $('oNew').disabled=false;joinDuel(initialDuel,$('cMsg'));
+  }else refreshDuelList();
+ })})
  .catch(()=>{$('loadmsg').textContent='לא הצלחתי לטעון את המאגר. נסו לרענן.'});
 }
 </script>
