@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="צפריר">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="trophy-road.css">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <script src="config.js"></script>
@@ -195,7 +196,7 @@ td.s{font-weight:700;text-align:end}
   <button type="button" class="ghost" data-hub="menu" aria-current="page">בית</button>
   <button type="button" class="ghost" data-hub="social">חברתי<span id="friendBadge" class="hidden" aria-hidden="true"></span></button>
   <button type="button" class="ghost" data-hub="characters">דמויות</button>
-  <button type="button" class="ghost" data-hub="progress">התקדמות</button>
+  <button type="button" class="ghost" data-hub="progress">גביעים</button>
 </nav>
 <button id="friendNotice" type="button" class="hidden"></button>
 <section id="menu">
@@ -207,7 +208,7 @@ td.s{font-weight:700;text-align:end}
 <div id="homeLook"></div>
 <div class="modes practiceButtons playPrimary"><button class="mode" id="bFree" disabled><b>שחק</b><span>סיבוב רגיל: 7 שאלות מנושאים שונים.</span><i aria-hidden="true">←</i></button></div>
 <div class="daily card">
-    <div class="t"><span id="dIns"></span><div><h3 id="dTitle">הגיבוש היומי</h3><p id="dSub">7 שאלות, אותן שאלות לכל החבר'ה. ניסיון אחד ביום.</p></div></div>
+    <div class="t"><span id="dIns"></span><div><h3 id="dTitle">תחנת היום · הגיבוש היומי</h3><p id="dSub">7 שאלות, אותן שאלות לכל החבר'ה. ניסיון אחד ביום.</p></div></div>
     <button id="bDaily" disabled>לצאת למסע</button>
     <div id="dailyPodiumNotice" class="hidden" style="margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:9px">
       <button type="button" id="dailyPodiumClose" class="ghost" aria-label="לסגור את ההודעה" style="float:inline-end;width:auto;min-width:34px;min-height:32px;padding:2px 8px">×</button>
@@ -230,10 +231,10 @@ td.s{font-weight:700;text-align:end}
   <div class="card" id="progressCard" aria-label="הדמות וההתקדמות שלי"></div>
 </section>
 <section id="progress" class="hidden">
-  <div class="hubTitle"><h2>התקדמות</h2><p>ניסיון מצטבר, דרגות וניקוד מול שאר השחקנים.</p></div>
+  <div class="hubTitle"><h2>דרך הגביעים</h2><p>חמש ליגות, מפות שונות והפתעות לאורך המסלול.</p></div>
   <div id="experienceCard" class="card rewards"></div>
-  <section id="peakRoad" class="card peakRoad" aria-label="דרך הפסגה"></section>
-  <div class="sec card rewards"><b>איך מתקדמים?</b><span>בכל אימון או גיבוש שהשלמת עם תשובה תקינה אחת לפחות: 10 נק׳ ניסיון לסיבוב ועוד 5 לכל תשובה תקינה.</span><span>באימון מעורב ובגיבוש היומי: מטבע אחד על ״קרייזי סיירות״ ושניים על ״אחד בצפריריון״. באימון ממוקד אין מטבעות. הניסיון והמטבעות נשמרים כאן בדפדפן; תוצאות הגיבוש נכנסות לטבלה המשותפת כשיש חיבור.</span></div>
+  <section id="peakRoad" class="card peakRoad" aria-label="דרך הגביעים"></section>
+  <div class="sec card rewards"><b>איך מתקדמים?</b><span>גביעים בתחנת היום: 8 ועוד אחד לכל תשובה נכונה. בראש בראש באינטרנט: 14 על ניצחון, 8 על תיקו, 4 על הפסד. צריך לפחות תשובה נכונה אחת. גביעים והפתעות נשמרים בדפדפן הזה.</span><span>בכל אימון או גיבוש שהשלמת עם תשובה תקינה אחת לפחות: 10 נק׳ ניסיון לסיבוב ועוד 5 לכל תשובה תקינה.</span><span>באימון מעורב ובגיבוש היומי: מטבע אחד על ״קרייזי סיירות״ ושניים על ״אחד בצפריריון״. באימון ממוקד אין מטבעות. הניסיון והמטבעות נשמרים כאן בדפדפן; תוצאות הגיבוש נכנסות לטבלה המשותפת כשיש חיבור.</span></div>
   <div class="sec"><h4>תשובות ועדת הקבלה</h4><div class="tiers" id="tiers"></div></div><div class="sec"><h4>הדרגות בדרך לפסגה</h4><div class="ladder" id="ladder"></div></div><div class="sec card" style="padding:16px 18px"><h4>טבלת המחזור · היום</h4><table><tbody id="tb"></tbody></table><details id="seasonDetails"><summary>טבלת צפריר מצטברת</summary><p>סך נקודות מהגיבושים היומיים, מספר ימי משחק וממוצע לגיבוש.</p><table><thead><tr><th>#</th><th>שחקן</th><th>סך</th><th>ימים</th><th>ממוצע</th></tr></thead><tbody id="seasonStats"></tbody></table></details><p id="bnote" style="color:var(--mute);font-size:13px;margin:8px 0 0">מתחבר לטבלה…</p></div>
 </section>
 
@@ -310,6 +311,10 @@ td.s{font-weight:700;text-align:end}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .shake{animation:shake .32s}
 </style>
+<section id="summitIntro" class="hidden">
+  <div class="introText"><h2 id="summitIntroTitle">מהפסגה לזינוק</h2><p>יורדים לנקודת ההתחלה. הטיימר עוד לא התחיל.</p></div>
+  <div id="summitIntroSlot"></div><button type="button" class="ghost" id="skipSummit">לדלג ולהתחיל</button>
+</section>
 <section id="game" class="hidden">
   <div class="qp" id="qp">
     <div class="qhead">
@@ -517,11 +522,20 @@ const reducedMotion=()=>!!prefs.motion||matchMedia('(prefers-reduced-motion:redu
 function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++;
  let moving=false;S.cl.forEach(c=>{if(c.d<c.s){c.d=RM?c.s:Math.min(c.s,c.d+dt*55);moving=true;if(S.t%7===0)beep(180+c.d,.03,'triangle',.02)}});
  let target;if(S.menu){const p=(Math.sin(now/7000)+1)/2;target=(WH-S.vh)*(.15+.85*p)}else{const c=S.cl[S.fol]||S.cl[0];target=c?trail(c.d)[1]-S.vh*.62:WH-S.vh}
- target=Math.max(0,Math.min(WH-S.vh,target));S.cam+=RM?target-S.cam:(target-S.cam)*Math.min(1,dt*(S.menu?1:4));const cam=Math.round(S.cam);
+ target=Math.max(0,Math.min(WH-S.vh,target));
+ if(S.sweep){const ratio=Math.max(0,Math.min(1,(now-S.sweep.start)/S.sweep.duration)),e=ratio*ratio*(3-2*ratio);S.cam=S.sweep.to*e}
+ else S.cam+=RM?target-S.cam:(target-S.cam)*Math.min(1,dt*(S.menu?1:4));
+ const cam=Math.round(S.cam);
  cx.drawImage(OFF,0,-cam);
  // A single shared quiz backdrop gains a distinct sky and pixel landmark in each unlocked world.
  const world=PEAK_WORLDS.find(w=>w.id===activePeakId)||PEAK_WORLDS[0];
- cx.save();cx.globalAlpha=.21;cx.fillStyle=world.wash;cx.fillRect(0,0,W,S.vh);cx.restore();
+ cx.save();cx.globalAlpha=world.id==='service'?.12:.25;cx.fillStyle=world.wash;cx.fillRect(0,0,W,S.vh);cx.restore();
+ const pan=worldPanorama[world.id];
+ if(pan?.complete&&pan.naturalWidth){
+  cx.save();cx.globalAlpha=S.sweep?.20:.13;
+  const y=(cam/(WH-S.vh))*-15+S.vh*.54;
+  cx.drawImage(pan,0,y,W,W*.4);cx.restore();
+ }
  paintPeakLandmark(cx,world,W-36,Math.max(15,Math.round(S.vh*.23)));
  STARS.forEach(([x,y,i])=>{const yy=y-cam;if(yy<0||yy>=S.vh)return;const tw=(S.t+i*13)%90;cx.fillStyle=tw<6?'#ffffff':'rgba(220,226,255,.55)';cx.fillRect(x,yy,1,1);if(tw<3){cx.fillRect(x-1,yy,3,1);cx.fillRect(x,yy-1,1,3)}});
  [[300,.12,0],[430,.08,80],[560,.1,150]].forEach(([y,v,o])=>{const x=Math.round(((S.t*v+o)%(W+60))-40),yy=y-cam;if(yy<-10||yy>S.vh)return;cx.fillStyle='rgba(235,225,255,.22)';cx.fillRect(x,yy,26,3);cx.fillRect(x+5,yy-2,14,2);cx.fillRect(x+3,yy+3,20,1)});
@@ -1001,7 +1015,10 @@ const LOOKS={
  shrimp:{label:'שרימפס אגדי',cost:400,tint:{o:'#ff8a6b',r:'#b84960',w:'#ffdddd',y:'#ffcc70',Y:'#fff4b0'}}
 };
 function lookSprite(id,walk=false){const mask=MASKS[id]||MASKS.starter;return (walk?SPW:SP).map((x,i)=>mask[i]&&!(walk&&i>=17&&['starter','gurion'].includes(id))?mask[i].padEnd(16,'.'):x)}
-/* Permanent XP unlocks. These themes are cosmetic and don't affect any quiz, score or timer. */
+/* Trophy maps are cosmetic and don't affect questions, scoring or timers. */
+const worldPanorama=Object.fromEntries(['service','mechina','army','security','office'].map(id=>{
+ const image=new Image();image.src='maps/'+id+'.svg';return [id,image];
+}));
 const PEAK_WORLDS=[
  {id:'service',at:0,name:'שנת שירות',gift:'תג הבית',line:'בית קטן ואור ראשון',tone:'#6fd5ad',wash:'#1b7756',art:[
  '.....x......................','....xxx.........x...........','...xxxxx.......xxx..........','..xxxxxxx.....xxxyx.....y...','....xxx......xxxxxxx........','....xxx.....xxxxxxxxx.......','.....x.......xxwxxxx........','.....x.......xxxxxwx........','xxxxxxxxxxxxxxxxxxxxxxxxxxxx']},
@@ -1024,11 +1041,11 @@ function peakLook(xp){
  return PEAK_WORLDS.find(w=>w.id===previous&&xp>=w.at)||peakStanding(xp).current;
 }
 function choosePeak(id){
- const result=PEAK_WORLDS.find(w=>w.id===id&&getProfile().xp>=w.at);
+ const result=PEAK_WORLDS.find(w=>w.id===id&&trophyState().total>=w.at);
  if(!result)return false;
  ls.set('tz-peak-world-v1',result.id);activePeakId=result.id;return true;
 }
-function markPeakUnlock(before,after){return PEAK_WORLDS.filter(w=>before<w.at&&after>=w.at)}
+function markPeakUnlock(){return []} // XP no longer opens trophy leagues.
 function paintPeakLandmark(ctx,world,x,y,scale=1){
  const colors={x:'#15263a',y:world.tone,w:'#f7e4b3'};
  world.art.forEach((row,j)=>Array.from(row).forEach((ch,i)=>{
@@ -1045,18 +1062,19 @@ function paintPeakPreview(canvas,world){
  ctx.fillStyle='#34516a';ctx.beginPath();ctx.moveTo(0,18);ctx.lineTo(13,8);ctx.lineTo(25,19);ctx.lineTo(38,11);ctx.lineTo(48,17);ctx.lineTo(48,24);ctx.lineTo(0,24);ctx.fill();
  paintPeakLandmark(ctx,world,10,14);
 }
-function renderPeak(profile){
+function renderPeak(profile,state=trophyState(profile.xp)){
  const root=$('peakRoad');if(!root)return;
- const xp=profile.xp,{current,next}=peakStanding(xp),chosen=peakLook(xp);
+ const {stage,nextStage,nextGift,total}=roadStanding(state),chosen=peakLook(total),known=foundMapSecrets();
  activePeakId=chosen.id;
- root.innerHTML='<div class="peakHead"><div><h3>דרך הפסגה</h3><p>פותחים עולמות חדשים עם נקודות ניסיון.</p></div><strong>'+fmt(xp)+' נק׳</strong></div>'+
- (next?'<label for="nextPeak">עד '+next.name+': '+fmt(next.at-xp)+' נק׳</label><progress id="nextPeak" max="'+(next.at-current.at)+'" value="'+(xp-current.at)+'"></progress>':'<p><b>פתחת את כל העולמות!</b> אפשר לחזור לכל עולם.</p>')+
- '<ol class="peakSteps">'+PEAK_WORLDS.map(w=>{
-  const available=xp>=w.at,current=w.id===chosen.id;
-  return '<li><canvas width="48" height="24" data-peak-art="'+w.id+'" aria-hidden="true"></canvas><div><b>'+w.name+'</b><small>'+w.line+' · '+w.gift+'</small></div>'+
-   (available?'<button type="button" class="ghost" data-peak-id="'+w.id+'" aria-pressed="'+current+'">'+(current?'נבחר':'לבחור')+'</button>':'<span class="peakLocked">'+fmt(w.at)+' נק׳</span>')+'</li>';
- }).join('')+'</ol><p class="peakNote">העולמות שנפתחו נשמרים בדפדפן הזה. הם משנים את המראה בלבד.</p>';
- root.querySelectorAll('[data-peak-art]').forEach(c=>paintPeakPreview(c,PEAK_WORLDS.find(w=>w.id===c.dataset.peakArt)));
+ root.innerHTML='<div class="peakHead"><div><h3>'+esc(stage.name)+'</h3><p>'+(nextStage?fmt(nextStage.at-total)+' גביעים לליגה הבאה':'הגעתם לליגה האחרונה')+'</p></div><strong class="trophyCount">'+CUP+fmt(total)+'</strong></div>'+
+ '<div class="leagueRoadCards">'+PEAK_WORLDS.map(w=>{
+  const available=total>=w.at,current=w.id===chosen.id;
+  return '<article class="leagueRoadCard '+(available?'':'isLocked')+'"><img width="480" height="192" loading="lazy" src="maps/'+w.id+'.svg" alt="מפת '+esc(w.name)+'"><footer><div><b>'+esc(w.name)+'</b><small>'+esc(w.line)+'</small></div>'+
+    (available?'<button type="button" class="ghost" data-peak-id="'+w.id+'" aria-pressed="'+current+'">'+(current?'מפה נבחרת':'לבחור מפה')+'</button>':'<strong>🔒 '+fmt(w.at)+' גביעים</strong>')+'</footer></article>';
+ }).join('')+'</div><h4>הפתעות בדרך</h4><p>'+(nextGift?'הפתעה הבאה ב־'+fmt(nextGift.at)+' גביעים.':'פתחתם את כל ההפתעות במסלול!')+'</p><div class="roadMilestones">'+MILESTONES.map((m,i)=>{
+  const got=state.badges.includes(m.id),icons=['✶','◆','☾','▲','♨','◈','✦','◉','♛'];
+  return '<div class="roadMedal '+(got?'unlocked':'')+'"><span class="milestoneIcon">'+(got?icons[i]:'◇')+'</span><strong>'+(got?esc(m.name):'הפתעה סודית')+'</strong><small>'+fmt(m.at)+' גביעים</small></div>';
+ }).join('')+'</div><p class="roadSecretLog">סודות במפות: '+known.length+' מתוך 15. שום סוד לא נותן יתרון בניקוד.</p>';
  root.querySelectorAll('[data-peak-id]').forEach(b=>b.onclick=()=>{if(choosePeak(b.dataset.peakId)){cue('tab');renderWardrobe();root.querySelector('[data-peak-id="'+activePeakId+'"]')?.focus()}});
 }
 
@@ -1090,12 +1108,10 @@ function chooseLook(id){
 }
 function renderWardrobe(){
  const p=getProfile(),el=$('progressCard');if(!el)return;
- const world=peakLook(p.xp);renderPeak(p);
+ const state=trophyState(p.xp),world=peakLook(state.total);renderPeak(p,state);
  const overview=$('homeLook'),xp=$('experienceCard'),profile=$('settingsProfile');
  if(xp)xp.innerHTML='<b>'+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</b><span>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</span>';
- if(overview){overview.className='card homeLook worldLook';overview.style.setProperty('--peakTone',world.tone);overview.innerHTML='<div class="wardrobeTop"><canvas id="homePortrait" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+' · '+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</small><small class="homePeak">'+world.gift+' · '+world.name+'</small></div><button type="button" class="ghost" id="homeToLooks">לדמויות</button></div>';
-  paintTo($('homePortrait'),lookSprite(p.look),LOOKS[p.look].tint);$('homeToLooks').onclick=()=>openHub('characters');
- }
+ if(overview)renderLeagueHome(overview,p,world,state);
  if(profile){profile.className='card homeLook worldLook';profile.style.setProperty('--peakTone',world.tone);profile.innerHTML='<div class="wardrobeTop"><canvas id="settingPortrait" class="pixelPortrait" width="16" height="21"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+'</small></div></div>';paintTo($('settingPortrait'),lookSprite(p.look),LOOKS[p.look].tint)}
  el.innerHTML='<div class="wardrobeTop"><canvas id="mainLook" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><span>🪙 '+fmt(p.coins)+' מטבעות · '+fmt(p.xp)+' נק׳ ניסיון</span><small>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</small></div></div><div class="wardrobeGrid">'+
  Object.entries(LOOKS).map(([id,opt])=>{
@@ -1122,8 +1138,138 @@ const dailyKey=d=>'tz-daily-progress-v7-'+d;
 function dailyProgress(day){const p=ls.get(dailyKey(day));return p&&Array.isArray(p.a)&&Array.isArray(p.res)&&p.a.length===p.res.length&&p.res.length<=7&&Number.isFinite(p.s)?p:null}
 
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Pure, browser-compatible local-wallet math. No effects on XP or coins.
+const STAGES=Object.freeze([
+ {id:'service',name:'שנת שירות',at:0,xp:0},
+ {id:'mechina',name:'מכינות',at:100,xp:100},
+ {id:'army',name:'צבא',at:250,xp:250},
+ {id:'security',name:'מטה ראש השב״כ',at:500,xp:500},
+ {id:'office',name:'משרד ראש הממשלה',at:900,xp:900},
+]);
+const MILESTONES=Object.freeze([
+ {at:35,id:'first-light',name:'סיכת יציאה לדרך'},
+ {at:100,id:'compass',name:'תג המצפן'},
+ {at:170,id:'night-path',name:'מסגרת שביל לילה'},
+ {at:250,id:'ascent',name:'סיכת העלייה'},
+ {at:350,id:'gold-lantern',name:'מסגרת פנס זהב'},
+ {at:500,id:'observer',name:'תג תצפית'},
+ {at:650,id:'star-map',name:'מסגרת מפת הכוכבים'},
+ {at:750,id:'secret-seal',name:'חותם סודי'},
+ {at:900,id:'summit',name:'עיטור הפסגה'}
+]);
+const safe = v=>Number.isSafeInteger(v)&&v>=0?v:0;
+const lastWhere=(rows,p)=>[...rows].reverse().find(p);
+const matchCode=/^(?:[2-9A-HJ-NP-Z]{6}|[A-F0-9]{10})$/;
+const dateId=/^\d{4}-\d{2}-\d{2}$/;
+const validDay=d=>typeof d==='string'&&dateId.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const unlocks=t=>MILESTONES.filter(m=>m.at<=t).map(m=>m.id);
+function initTrophies(saved,existingXp=0){
+ if(saved?.version===1){
+  const total=safe(saved.total);
+  const seen=Array.isArray(saved.seen)?saved.seen.filter(x=>typeof x==='string'):[];
+  return {version:1,total,seed:safe(saved.seed),seen:[...new Set(seen)],badges:unlocks(total)};
+ }
+ const seed=lastWhere(STAGES,s=>s.xp<=safe(existingXp))?.at??0;
+ return {version:1,total:seed,seed,seen:[],badges:unlocks(seed)};
+}
+function roadStanding(input){
+ const state=initTrophies(input);
+ const stage=lastWhere(STAGES,s=>s.at<=state.total),nextStage=STAGES.find(s=>s.at>state.total)??null;
+ return {stage,nextStage,nextGift:MILESTONES.find(m=>m.at>state.total)??null,total:state.total};
+}
+function trophyAwardKey(event,cutoff){
+ if(event?.official!==true||event?.complete!==true||!cutoff)return null;
+ if(event.mode==='daily'&&validDay(event.day)&&validDay(cutoff.dailyStart)&&event.day>=cutoff.dailyStart)return 'daily:'+event.day;
+ if(event.mode==='online-duel'&&typeof event.code==='string'&&matchCode.test(event.code)
+  &&typeof event.playedAt==='string'&&typeof cutoff.duelAfter==='string'
+  &&Number.isFinite(Date.parse(cutoff.duelAfter))&&Date.parse(event.playedAt)>=Date.parse(cutoff.duelAfter))return 'duel:'+event.code;
+ return null;
+}
+function trophyDelta(event){
+ if(event.mode==='daily')return Array.isArray(event.tiers)&&event.tiers.length===7
+  &&event.tiers.every(t=>Number.isInteger(t)&&t>=-1&&t<=5)&&event.tiers.some(t=>t>=0)
+  ?8+event.tiers.filter(t=>t>=0).length:0;
+ if(event.mode==='online-duel'){
+  if(![event.mine,event.theirs].every(x=>Number.isInteger(x)&&x>=0&&x<=700))return 0;
+  // At least one scorable answer by this player, preventing idle/forfeit grinding.
+  if(event.mine===0)return 0;
+  return event.mine>event.theirs?14:event.mine===event.theirs?8:4;
+ }
+ return 0;
+}
+function addTrophies(input,event,cutoff){
+ const state=initTrophies(input),key=trophyAwardKey(event,cutoff);
+ const amount=key&&!state.seen.includes(key)?trophyDelta(event):0;
+ if(!amount)return {state,amount:0,newBadges:[]};
+ const total=state.total+amount;
+ if(!Number.isSafeInteger(total))return {state,amount:0,newBadges:[]};
+ const badges=unlocks(total),fresh=MILESTONES.filter(m=>badges.includes(m.id)&&!state.badges.includes(m.id));
+ return {state:{...state,total,badges,seen:[...state.seen,key]},amount,newBadges:fresh};
+}
+// Trophies are personal progression, separate from rare-answer coins and XP.
+const TROPHY_STATE='tz-trophy-road-v1', MAP_SECRETS='tz-map-secrets-v1';
+const TROPHY_CUTOFF={dailyStart:'2026-12-15',duelAfter:'2026-12-14T14:21:00Z'};
+const MAP_MARKS={
+ service:[[20,34,'מכתב ראשון','מישהו השאיר פתק: ״לקחת מים. לא לקחת הכול ללב.״'],[62,43,'חתול הקומונה','מצאת את האחראי האמיתי על הבית. הוא שוב ישן בתדריך.'],[83,27,'לחם של שישי','יש עוד פרוסה עם שוקולד. אל תגידו לוועדת קבלה.']],
+ mechina:[[28,36,'פינג׳אן סודי','הקפה כבר רותח. המשימה: לזהות מי שכח לכבות את הגז.'],[59,44,'סימון שביל','מישהו סימן פסגה על המפה. איפשהו ליד השביל הלא נכון.'],[82,28,'תו לילה','מצאת תו בודד מהשיר שכולם מכירים רק את הפזמון שלו.']],
+ army:[[17,45,'גרב בודדה','היא עלתה שלוש דרגות בזמן שחיפשה את הזוג השני.'],[50,35,'שריקת המסדר','התייצב למסדר גם לטאה. היא קיבלה מצטיינת.'],[79,34,'תיק מסתורי','בפנים: פנס, חצי ביסלי ופתק ״אל תשכח להחזיר״.']],
+ security:[[18,34,'התיקייה הסגולה','סודי ביותר: מישהו אכל את כל העוגיות בחדר ישיבות.'],[52,36,'יונת תצפית','היא ראתה הכול. היא מסרבת להעיד בלי פירורים.'],[83,29,'אנטנה מכוונת','קלטת תחנה אחת: מוזיקת מעליות בארבע בבוקר.']],
+ office:[[21,34,'הקומה הנסתרת','המעלית נפתחת בקומה 0.5. בפנים חדר הפסקות לפינגווינים.'],[54,41,'חותם הארכיון','חותמת נדירה: ״אושר, אבל תשאלו שוב ביום ראשון״.'],[81,30,'פסל השרימפס','על הלוחית כתוב: ״לא סתם נדיר. אגדי.״']]
+};
+const CUP='<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#d99439" d="M2 4h6v3H5c0 3 1 4 4 5v3C4 14 2 11 2 6zm24 0h-6v3h3c0 3-1 4-4 5v3c5-1 7-4 7-9z"/><path fill="#ffd374" d="M7 2h14v8a7 7 0 0 1-5 7v5h5v4H7v-4h5v-5a7 7 0 0 1-5-7z"/><path fill="#fff4bd" d="m14 5 2 3 3 .3-2.4 2.4.7 3.3-3.3-1.5-3.3 1.5.7-3.3L9 8.3l3-.3z"/></svg>';
+function trophyState(xp=getProfile().xp){
+ const stored=ls.get(TROPHY_STATE),current=initTrophies(stored,xp);
+ if(!stored)ls.set(TROPHY_STATE,current);
+ return current;
+}
+function trophyBatch(events){
+ let state=trophyState(),notices=[],amount=0;
+ for(const event of events){
+  const next=addTrophies(state,event,TROPHY_CUTOFF);state=next.state;amount+=next.amount;notices.push(...next.newBadges);
+ }
+ if(!amount)return;
+ ls.set(TROPHY_STATE,state);
+ if(notices.length){ls.set('tz-trophy-last-gift',notices.at(-1).name);cue('unlock')}
+ renderWardrobe();
+}
+function trophyDaily(entries){
+ const row=entries.find(r=>r.id===me);
+ if(!row?.d)return;
+ trophyBatch(Object.entries(row.d).filter(([day])=>day>=TROPHY_CUTOFF.dailyStart).map(([day,result])=>({
+  mode:'daily',official:true,complete:true,day,tiers:result?.res
+ })));
+}
+let trophyHistoryPending=false,lastTrophyHistory=0;
+async function syncTrophyHistory(force=false){
+ if(mode!=='supa'||!me||trophyHistoryPending||(!force&&Date.now()-lastTrophyHistory<30000))return;
+ trophyHistoryPending=true;lastTrophyHistory=Date.now();const player=me;
+ try{
+  const list=await duelRPC('history');
+  if(me!==player||!Array.isArray(list))return;
+  trophyBatch(list.map(x=>({mode:'online-duel',official:true,complete:true,code:x.match_id,playedAt:x.played_at,mine:x.mine,theirs:x.theirs})));
+ }finally{trophyHistoryPending=false}
+}
+function foundMapSecrets(){const v=ls.get(MAP_SECRETS);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}
+function renderLeagueHome(overview,profile,world,state){
+ const st=roadStanding(state),next=st.nextStage,progress=next?st.total-st.stage.at:1,goal=next?next.at-st.stage.at:1;
+ const past=foundMapSecrets(),gift=ls.get('tz-trophy-last-gift');
+ overview.className='leagueHome card';overview.style.setProperty('--leagueGold',world.tone);
+ overview.innerHTML='<div class="leagueArt"><img width="480" height="192" src="maps/'+world.id+'.svg" alt="מפת '+esc(world.name)+'"><div class="leagueTitle"><div><small>דרך הגביעים · ליגה '+(STAGES.indexOf(st.stage)+1)+'/5</small><h2>'+esc(st.stage.name)+'</h2></div><strong class="trophyCount" aria-label="'+st.total+' גביעים">'+CUP+fmt(st.total)+'</strong></div>'+
+  MAP_MARKS[world.id].map(([x,y,title],i)=>'<button class="mapHint" type="button" aria-label="לבדוק רמז '+(i+1)+' במפה" style="left:'+x+'%;top:'+y+'%" data-map-clue="'+i+'" data-found="'+past.includes(world.id+':'+i)+'">✦</button>').join('')+'</div>'+
+  '<div class="leagueInfo"><div class="leagueTop"><canvas id="homePortrait" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[profile.look].label+' · '+fmt(profile.coins)+' 🪙'+(world.id!==st.stage.id?' · מפה: '+esc(world.name):'')+'</small></div><button type="button" class="ghost" id="homeToLooks">לדמויות</button></div>'+
+  '<div class="leagueMeasure"><strong>'+(next?fmt(next.at-st.total)+' גביעים ל'+esc(next.name):'ליגת הפסגה')+'</strong><span>'+(st.nextGift?'🎁 עוד '+fmt(st.nextGift.at-st.total)+' לפרס הבא':'כל ההפתעות נפתחו')+'</span></div><progress value="'+progress+'" max="'+goal+'" aria-label="התקדמות לליגה הבאה"></progress>'+
+  '<button type="button" class="ghost" id="homeToRoad">לדרך הגביעים ←</button><p class="leagueSecretNote '+(gift?'':'hidden')+'" id="leagueSecretNote" role="status">'+(gift?'הפתעה שנפתחה: '+esc(gift):'')+'</p></div>';
+ paintTo($('homePortrait'),lookSprite(profile.look),LOOKS[profile.look].tint);
+ $('homeToLooks').onclick=()=>openHub('characters');$('homeToRoad').onclick=()=>openHub('progress');
+ overview.querySelectorAll('[data-map-clue]').forEach(btn=>btn.onclick=()=>{
+  const i=+btn.dataset.mapClue,marks=foundMapSecrets(),key=world.id+':'+i,info=MAP_MARKS[world.id][i],note=$('leagueSecretNote');
+  if(!marks.includes(key)){ls.set(MAP_SECRETS,[...marks,key]);cue('unlock')}
+  btn.dataset.found='true';note.classList.remove('hidden');note.textContent='✦ '+info[2]+' · '+info[3];
+ });
+}
+
 const HUB=['menu','social','characters','progress','settings'];
-const SCREENS=[...HUB,'welcome','focusSetup','setup','game','hand','end','party'];
+const SCREENS=[...HUB,'welcome','focusSetup','setup','summitIntro','game','hand','end','party'];
 function openHub(id){if(!HUB.includes(id)||id==='menu'){home();return}
  stopT();stopDuelView();G=null;P=null;clearInviteUrl();show(id);
  if(id==='social'){refreshDuelList();refreshDuelHistory();if(mode==='supa')refreshFriends()}
@@ -1134,7 +1280,7 @@ const returnSocial=()=>openHub('social');
 $('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{cue('tab');openHub(b.dataset.hub)});
 $('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
 $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
-function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','game','end'].includes(id));scrollTo(0,0)}
+function show(id){if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));scrollTo(0,0)}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
 function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount(slot('menu'),150);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
@@ -1147,7 +1293,20 @@ function startDive(mode,seed,names,onlineQuestions=null){
  const saved=mode==='daily'&&today>=DAILY_V7?dailyProgress(today):null;
  G={seed,qs,i:saved?.res.length||0,p:0,day:mode==='daily'?today:null,runId:crypto.randomUUID?.()||String(Date.now())+Math.random(),pl:(names||['אתה']).map(n=>({n,s:saved?.s||0,res:saved?.res||[],a:saved?.a||[]}))};
  Object.defineProperty(G,'mode',{value:mode,enumerable:true});
- S.menu=false;climbers(G.pl);beep(660,.08);if(G.i===7){G.i=6;finishDive()}else G.pl.length>1?handoff():ask()}
+ S.menu=false;climbers(G.pl);beep(660,.08);
+ if(G.i===7){G.i=6;finishDive();return}
+ const begin=()=>G.pl.length>1?handoff():ask();
+ if(!G.i&&!onlineQuestions&&!reducedMotion()&&['free','daily','local','focused'].includes(mode))showSummitIntro(G,begin);
+ else begin()
+}
+function showSummitIntro(round,begin){
+ show('summitIntro');mount(slot('summitIntro'),160);S.fol=0;S.cam=0;S.sweep={start:performance.now(),duration:1350,to:WH-S.vh};$('ov').innerHTML='';$('ovB').innerHTML='';
+ const world=PEAK_WORLDS.find(w=>w.id===activePeakId)||PEAK_WORLDS[0];
+ $('summitIntroTitle').textContent='מהפסגה לזינוק · '+world.name;
+ let used=false;
+ const done=()=>{if(used||G!==round||$('summitIntro').classList.contains('hidden'))return;used=true;S.cam=WH-S.vh;S.sweep=null;begin()};
+ $('skipSummit').onclick=done;setTimeout(done,1400);
+}
 function handoff(){const pl=G.pl[G.p];show('hand');$('hand').innerHTML=`<span style="color:var(--mute)">שאלה ${G.i+1} מתוך 7 · מעבירים את הטלפון</span><b>תור של ${esc(pl.n)}</b><span style="color:var(--mute)">בלי להציץ בתשובה של השני.</span><button id="go">אני מוכן</button>`;$('go').onclick=ask}
 function ask(){const q=G.qs[G.i],pl=G.pl[G.p];show('game');mount(slot('game'),118);S.fol=G.p;hudOv();
  $('qp').classList.remove('hidden');$('rp').classList.add('hidden');
@@ -1261,7 +1420,7 @@ $('skip').onclick=()=>answer(null,'skip');
 $('tiers').innerHTML=TIERS.map(t=>`<div><b style="color:${t.c}">${t.n}</b>+${t.p} · ${fmt(alt(t.p))} מ'<i>${t.d}</i></div>`).join('');
 $('ladder').innerHTML=RANKS.map(r=>`<div>${ins(r[2])}${r[0]}<small>${fmt(alt(r[1]))} מ'</small></div>`).join('');
 $('dIns').innerHTML=ins('s3');
-function refreshDaily(){today=israelDay();const d=ls.get('tz-daily-'+today)||myDaily(),p=dailyProgress(today);$('dTitle').textContent=d?`הגיבוש של היום: ${RANKS[rankAt(d.s)][0]}`:'הגיבוש היומי';$('dSub').textContent=d?`${d.s} נקודות, ${fmt(alt(d.s))} מ'. חוזרים מחר.`:p?`השלמת ${p.res.length} מתוך 7. אפשר להמשיך מאותה נקודה.`:'7 שאלות מנושאים שונים. אותו אתגר לכולם, פעם ביום.';$('bDaily').textContent=d?'לראות את התוצאה':p?'להמשיך בגיבוש':'לצאת למסע';$('dSub').textContent+=' לחמשת הראשונים: 5 עד 1 מטבעות אחרי סוף היום.';
+function refreshDaily(){today=israelDay();const d=ls.get('tz-daily-'+today)||myDaily(),p=dailyProgress(today);$('dTitle').textContent=d?`הגיבוש של היום: ${RANKS[rankAt(d.s)][0]}`:'תחנת היום · הגיבוש היומי';$('dSub').textContent=d?`${d.s} נקודות, ${fmt(alt(d.s))} מ'. חוזרים מחר.`:p?`השלמת ${p.res.length} מתוך 7. אפשר להמשיך מאותה נקודה.`:'אותו גיבוש לכולם, פעם ביום. תשובות נכונות מקדמות בדרך הגביעים.';$('bDaily').textContent=d?'לראות את התוצאה':p?'להמשיך בגיבוש':'לצאת למסע';$('dSub').textContent+=' לחמשת הראשונים: 5 עד 1 מטבעות אחרי סוף היום.';
  if(d)$('dIns').innerHTML=ins(RANKS[rankAt(d.s)][2]);renderPodiumNotice()}
 $('bDaily').onclick=()=>{today=israelDay();const d=ls.get('tz-daily-'+today)||myDaily();if(today>=DAILY_V15&&!NEW_CATS.length){$('dSub').textContent='המאגר היומי לא נטען. נסו לרענן כשיש חיבור.';return}if(d){G={mode:'daily',review:true,day:today,qs:CATS.length?dailyQuestions(today):null,pl:[{n:'אתה',s:d.s,res:d.res||[],a:(d.a||[]).map(c=>({c}))}]};S.menu=false;climbers(G.pl);finishDive()}else startDive('daily','tsafrir-'+today)};
 $('bFree').onclick=()=>startDive('free');
@@ -1328,7 +1487,7 @@ async function joinDuel(code,msg){
  if(room.error){if(msg)msg.textContent=duelError(room.error);else{duelHome();$('cMsg').textContent=duelError(room.error)}return}
  watchDuelRoom(room);
 }
-function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','21');return url.href}
+function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','22');return url.href}
 function showDuelLink(code){
  const link=duelLink(code),input=$('inviteLink'),note=$('roomMsg');
  if(!input||!note)return;
@@ -1488,7 +1647,7 @@ function renderLiveDuel(r){
  liveStatus.classList.toggle('liveNotice',phase==='play'&&!!mine!==!!other);
  if($('liveNext'))$('liveNext').disabled=ready||liveBusy;
  liveClock();
- if(phase==='end'){clearInterval(duelInterval);duelInterval=null}
+ if(phase==='end'){clearInterval(duelInterval);duelInterval=null;void syncTrophyHistory(true)}
 }
 
 function showDuelLobby(room){
@@ -1763,7 +1922,7 @@ async function refreshDailyPodium(){
   else credit();
  }catch{}finally{podiumChecking=false}
 }
-async function pull(){void refreshDailyPodium();try{const {data}=await sb.from('scores').select('id,name,data');rows=(data||[]).map(r=>({id:r.id,name:r.name,...(r.data||{})}));onRows()}catch(e){}}
+async function pull(){void refreshDailyPodium();try{const {data}=await sb.from('scores').select('id,name,data');rows=(data||[]).map(r=>({id:r.id,name:r.name,...(r.data||{})}));trophyDaily(rows);void syncTrophyHistory();onRows()}catch(e){}}
 function nameBox(){$('nm').value=myName;$('me').textContent=myName}
 function saveNickname(raw){
  const v=raw.trim().slice(0,16);if(!v)return false;

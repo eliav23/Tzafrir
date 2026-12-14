@@ -1,0 +1,36 @@
+.leagueHome{overflow:hidden;position:relative;background:#0d1a28;border:1px solid #405269;border-radius:20px;margin:14px 0 18px}
+.leagueArt{position:relative;isolation:isolate;aspect-ratio:2.5;min-height:128px;overflow:hidden;background:#15253a}
+.leagueArt img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.leagueArt::after{content:"";position:absolute;inset:22% 0 0;background:linear-gradient(transparent,rgba(5,13,24,.85));pointer-events:none}
+.leagueTitle{z-index:1;position:absolute;inset-inline:14px;bottom:9px;text-shadow:0 2px 8px #020710;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.leagueTitle small,.leagueTop small,.leagueRoadCard small{display:block;color:#cdd9e5;font-size:.79rem}
+.leagueTitle h2{margin:0;line-height:1.13;font-size:clamp(1.35rem,5.3vw,2rem)}
+.trophyCount{display:flex;align-items:center;gap:5px;color:#ffe5a3;white-space:nowrap;font-size:1.2rem}
+.trophyCount svg,.roadMedal svg{width:26px;height:26px;flex:none}
+.leagueInfo{padding:11px 14px 14px;display:grid;gap:9px}
+.leagueTop{display:flex;align-items:center;gap:9px}
+.leagueTop .pixelPortrait{width:32px;height:42px;flex:none}
+.leagueTop button{margin-inline-start:auto;min-height:34px;min-width:72px;padding:4px 8px;font-size:13px;box-shadow:none}
+.leagueHome progress{display:block;width:100%;height:13px;accent-color:var(--leagueGold,#f1ca73)}
+.leagueMeasure{display:flex;gap:5px;justify-content:space-between;align-items:center;font-size:13px;color:#d7e1ec}
+.leagueMeasure strong{color:#ffe6a5}
+.leagueArt .mapHint{position:absolute;z-index:2;display:grid;place-items:center;min-height:31px;width:31px;border-radius:100%;border:1px dashed #fcebcf77;padding:0;background:#07111c5c;color:#fcebcf;font-size:14px;box-shadow:none;transform:translate(-50%,-50%)}
+.mapHint[data-found=true]{background:#1a4441a6;border-color:#7fdbbc9e;color:#a5f8de}
+.leagueSecretNote{margin:0;color:#a9e9d6;font-size:13px}
+.leagueRoadCards{display:grid;gap:12px;margin:13px 0}
+.leagueRoadCard{position:relative;overflow:hidden;border:1px solid #3a505f;border-radius:14px;background:#102032}
+.leagueRoadCard img{display:block;width:100%;aspect-ratio:2.5;object-fit:cover}
+.leagueRoadCard.isLocked img{filter:saturate(.6) brightness(.72)}
+.leagueRoadCard footer{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:8px 11px}
+.leagueRoadCard footer button{min-height:34px;font-size:13px;padding:4px 9px;white-space:nowrap}
+.roadMilestones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.roadMedal{display:grid;place-items:center;gap:2px;text-align:center;background:#152336;border:1px solid #425473;border-radius:12px;padding:7px 4px;color:#b8c9de;font-size:12px}
+.roadMedal.unlocked{border-color:#d7ab58;color:#ffe5a2;background:#2b2530}
+.roadMedal strong{line-height:1.15}
+.roadMedal .milestoneIcon{font-size:22px;color:#f0b961;line-height:1.18}
+.roadSecretLog{margin-top:9px;font-size:13px;color:#b7d9d1}
+#summitIntro .introText{margin:0 0 9px}
+#summitIntro .introText h2{margin:.15em 0;color:#f2d897}
+#summitIntro .introText p{margin:0;color:#c1d1e4}
+#summitIntro .ghost{margin-top:10px;min-height:38px;padding:6px 14px}
+@media(max-width:360px){.leagueMeasure{font-size:12px}.leagueTitle h2{font-size:1.25rem}.trophyCount{font-size:1rem}.leagueInfo{padding:10px}}
