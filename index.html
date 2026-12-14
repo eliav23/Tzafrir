@@ -613,17 +613,21 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
 html[data-reduce-motion=true] .chestRevealed .chestVisual svg{animation:none}
 .chestInline{color:#ffe49c;font-size:12px}
 </style>
-<style data-home-shell="47">
+<style data-hub-shell="48">
 @media(max-width:680px) and (orientation:portrait){
- body:has(#menu:not(.hidden)):not(.mountain-viewer){display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--home-screen-height,100dvh);padding-bottom:0}
- body:has(#menu:not(.hidden)):not(.mountain-viewer)>.top{width:100%;margin:0;box-sizing:border-box}
- body:has(#menu:not(.hidden)):not(.mountain-viewer)>main{width:100%;max-width:none;margin:0;box-sizing:border-box;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
- body:has(#menu:not(.hidden)):not(.mountain-viewer) #friendNotice{grid-row:1;position:static}
- body:has(#menu:not(.hidden)):not(.mountain-viewer) #menu{grid-row:2;min-height:0;margin:0}
- body:has(#menu:not(.hidden)):not(.mountain-viewer) #menu #homeLook,
- body:has(#menu:not(.hidden)):not(.mountain-viewer) #menu .arenaStage{height:100%;min-height:0;max-height:none}
- body:has(#menu:not(.hidden)):not(.mountain-viewer) #hubNav{grid-row:3;position:relative;width:100vw;inset:auto;transform:none;margin-inline:calc((100% - 100vw)/2);padding-bottom:max(4px,min(12px,env(safe-area-inset-bottom,0px)));border-radius:0}
- body:has(#menu:not(.hidden)):not(.mountain-viewer) #hubNav::after{display:none}
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer){display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--home-screen-height,100dvh);padding-bottom:0;overflow:hidden;overscroll-behavior:none}
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer)>.top{width:100%;margin:0;box-sizing:border-box}
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer)>main{width:100%;max-width:none;margin:0;box-sizing:border-box;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer) #friendNotice{grid-row:1;position:static}
+ html:has(#social:not(.hidden)){overflow:hidden;overscroll-behavior:none}
+ body:has(#social:not(.hidden)):not(.mountain-viewer){padding-bottom:0!important}
+ body:has(#social:not(.hidden)):not(.mountain-viewer)>main{padding-bottom:0!important}
+ body:has(#social:not(.hidden)) #social{grid-row:2;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:none;margin:0;padding-bottom:12px;touch-action:pan-y}
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer) #menu{grid-row:2;min-height:0;margin:0}
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer) #menu #homeLook,
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer) #menu .arenaStage{height:100%;min-height:0;max-height:none}
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer) #hubNav{grid-row:3;position:relative;width:100vw;inset:auto;transform:none;margin-inline:calc((100% - 100vw)/2);padding-bottom:max(4px,min(12px,env(safe-area-inset-bottom,0px)));border-radius:0}
+ body:has(:is(#menu,#social):not(.hidden)):not(.mountain-viewer) #hubNav::after{display:none}
 }
 </style>
 </head>
@@ -827,6 +831,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 48</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -2609,11 +2614,20 @@ function layoutPhoneArena(){
  arenaResizeFrame=requestAnimationFrame(()=>{
    const menu=$('menu'),stage=menu.querySelector('.arenaStage'),nav=$('hubNav');
    if(!nav)return;
-   const homeShell=matchMedia('(max-width:680px) and (orientation:portrait)').matches&&!menu.classList.contains('hidden')&&!document.body.classList.contains('mountain-viewer');
-   if(homeShell){
+   const shell=matchMedia('(max-width:680px) and (orientation:portrait)').matches&&
+    (!menu.classList.contains('hidden')||!$('social').classList.contains('hidden'))&&!document.body.classList.contains('mountain-viewer');
+   if(shell){
      const v=window.visualViewport;
-     const height=v&&Math.abs(v.scale-1)<.02?Math.round(v.height+v.offsetTop):innerHeight;
-     if(height>0)document.documentElement.style.setProperty('--home-screen-height',height+'px');
+     const visual=v&&Math.abs(v.scale-1)<.02?Math.round(v.height+v.offsetTop):innerHeight;
+     const active=document.activeElement;
+     const editing=active?.matches('textarea,input:not([type=checkbox]):not([type=range]):not([type=radio]),[contenteditable=true]');
+     const iosStandalone=(navigator.standalone||matchMedia('(display-mode:standalone)').matches)&&/iPhone|iPod/.test(navigator.userAgent);
+     // The installed iPhone app has no bottom browser toolbar. A short visual
+     // viewport must not lift the dock when the layout viewport is still full-size.
+     // Do respect the visual viewport when an input/keyboard is active.
+     const layout=Math.max(innerHeight,document.documentElement.clientHeight);
+     const full=iosStandalone&&!editing&&layout-visual<=110;
+     if(visual>0)document.documentElement.style.setProperty('--home-screen-height',full?'max('+Math.max(visual,layout)+'px, 100vh)':visual+'px');
      if(!nav.classList.contains('hidden'))document.documentElement.style.setProperty('--nav-dock-height',Math.round(nav.getBoundingClientRect().height)+'px');
      return;
    }
@@ -3575,7 +3589,7 @@ const onlineReady=(async()=>{const off=()=>{$('bnote').textContent='הטבלה �
 
 /* ---------- home-screen app (website only) ---------- */
 (function(){const inClaude=!!window.claude?.use;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(inClaude||location.protocol!=='https:')return;
- try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
  if(standalone)return;
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);let ev=null;
  if(ios){$('inst').classList.remove('hidden');$('instTxt').textContent='בספארי: כפתור השיתוף (הריבוע עם החץ) > "הוספה למסך הבית".'}
