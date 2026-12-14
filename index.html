@@ -715,7 +715,19 @@ function dailyQuestions(date){
 }
 /* Sample each genuine prompt once per cycle. Vague "either/or" blends are excluded. */
 function distinctCatalog(items){return [...new Map(items.map(c=>[norm(c.p),c])).values()]}
-function expandedPool(){return distinctCatalog([...(PLAY_CATS.length?PLAY_CATS:CATS).filter(c=>!c.mixed),...freshConceptQuestions(),...NEW_CATS])}
+// Retire vague or unusually narrow prompts from new decks without mutating archived boards.
+const retiredMainPrompts=new Set([
+ 'תן שם של מאפה שממלאים לפני האפייה','תן שם של מדינת אי באירופה או באזור האוקיינוס האטלנטי',
+ 'תן שם של מקצוע קרב עשר באתלטיקה','תן שם של חפץ שמטייל לילה יכול להשתמש בו גם בלי חשמל',
+ 'תן שם של כלי עבודה ידני שמחברים איתו, מפרידים או מהדקים',
+ 'תן שם של פריט שלובשים כדי להישאר יבשים בגשם','תן שם של שפה שנכתבת בדרך כלל מימין לשמאל',
+ 'תן שם של כלי תחבורה ציבורית או מסחרית שנוסע על מסילה','תן שם של אמצעי אחסון נתונים שאפשר להוציא מהמכשיר',
+ 'תן מקום שטיילת בו בארץ','תן משהו שיש במכינה','משהו שיש בכל כיתה','מילה מהסלנג של הצבא',
+ 'תן שם של מקצוע שעוסק בצילום או בהפקת וידאו',
+].map(norm));
+function expandedPool(){
+ return distinctCatalog([...(PLAY_CATS.length?PLAY_CATS:CATS),...freshConceptQuestions(),...NEW_CATS].filter(c=>!c.mixed&&!retiredMainPrompts.has(norm(c.p))));
+}
 function drawCycle(pool,n,key){
  const old=ls.get(key)||{}, identity=c=>norm(c.p);
  const previousKey={'tz-practice-cycle-v15':'tz-practice-deck-v7','tz-party-cycle-v15':'tz-party-deck-v7','tz-focused-cycle-v15':'tz-focused-history-v1'}[key];
@@ -752,7 +764,7 @@ function focusedQuestions(topics){
  return drawCycle(focusedPool().filter(c=>tags.has(familyOf(c))),7,'tz-focused-cycle-v15');
 }
 
-const DAILY_V15='2026-12-17';
+const DAILY_V15='2026-12-15';
 let dailyCatalogV15=null;
 function expandedDaily(date){
  if(!dailyCatalogV15){
@@ -929,12 +941,21 @@ function bindAnswerField(input,getQuestion){
  },true);
  answerFields.set(input,{reset});
 }
-function examples(q){if(q.cat){
+function examples(q){
  const rubric=RUBRIC.get(rubricTopic(q));
- const all=new Map([...q.items,...(rubric?.rows||[])].map(i=>[norm(i.c),i]));
- const s=[...all.values()].filter(i=>!rubric?.rejected.has(norm(i.c))&&(!q.L||norm(i.c)[0]===q.L)).sort((a,b)=>b.z-a.z);
- return[s.filter(i=>tierAnswer(q,i)<=3).slice(0,3).map(i=>i.c),s.filter(i=>tierAnswer(q,i)>=4).slice(-3).reverse().map(i=>i.c)]}
- const r=rng(q.t),s=[...q.ids].sort((a,b)=>WZ[b]-WZ[a]);const low=s.slice(Math.floor(s.length*.93));const a=pick(low,r),b=pick(low,r);return[s.slice(0,3).map(i=>Wd[i]),(a===b?[a]:[a,b]).map(i=>Wd[i])]}
+ const options=q.cat?[...new Map([...q.items,...(rubric?.rows||[])].map(i=>[norm(i.c),i.c])).values()]:
+  [...new Set(q.ids.map(i=>Wd[i]))];
+ // Use the same acceptance, aliases, and tier calculation used on the submit path.
+ const rated=options.flatMap(c=>{const hit=judge(q,c);return hit?[{name:hit.c,t:tierAnswer(q,hit)}]:[]});
+ const unique=[...new Map(rated.map(a=>[norm(a.name),a])).values()];
+ const common=unique.filter(a=>a.t<4).sort((a,b)=>a.t-b.t).slice(0,3);
+ const rare=unique.filter(a=>a.t>=4).sort((a,b)=>b.t-a.t).slice(0,3);
+ return [common,rare]
+}
+function exampleChip(sample,rare=false){
+ const tier=TIERS[sample.t];
+ return `<span class="${rare?'g':''}">${esc(sample.name)} <small style="color:${tier.c}">· ${tier.p}</small></span>`;
+}
 
 /* ---------- shell ---------- */
 const israelDay=(d=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
@@ -1134,7 +1155,7 @@ async function aiJudge(q,raw){if(!canAI())return null;const key=JSON.stringify([
  try{const v=JUDGE_URL&&sb?await remoteJudge(q,raw):await SAMPLE.json(prompt,{modelTier:'quick'});
   if(!v||typeof v.ok!=='boolean')return null;
   if(v.ok&&(typeof v.name!=='string'||norm(v.name)!==norm(raw)))return null;
-  const res=v.ok?{c:raw,rare:Math.max(0,Math.min(3,Math.round(+v.rare||0))),tier:v.source==='catalog'&&Number.isInteger(v.tier)&&v.tier>=1&&v.tier<=5?v.tier:null,exceptional:v.source==='judge'&&v.exceptional===true,ai:1}:false;
+  const res=v.ok?{c:raw,rare:Math.max(0,Math.min(3,Math.round(+v.rare||0))),tier:v.source==='catalog'&&Number.isInteger(v.tier)&&v.tier>=0&&v.tier<=5?v.tier:null,exceptional:v.source==='judge'&&v.exceptional===true,ai:1}:false;
   if(AIC.size>=512)AIC.delete(AIC.keys().next().value);
   AIC.set(key,res);return res
  }catch(e){if(judgeFailure(e))return e;if(e&&e.code==='not_granted')SAMPLE=null;return null}}
@@ -1186,9 +1207,9 @@ function reveal(){const q=G.qs[G.i];show('game');mount(slot('game'),150);$('qp')
  $('next').onclick=()=>{if(G.i>=G.qs.length-1)finishDive();else{G.i++;G.p=0;G.pl.length>1?handoff():ask()}}}
 function ladderHtml(s){const ri=rankAt(s);return `<div class="full card">${RANKS.map((r,k)=>`<div class="${k<ri?'got':k===ri?'cur':''}">${ins(r[2],k<=ri?undefined:'#2a3550')}<span>${r[0]}</span><small>${fmt(alt(r[1]))} מ'</small></div>`).reverse().join('')}</div>`}
 const grid=pl=>pl.res.map(x=>x<0?'⬛':TIERS[x].e).join('');
-function reviewHtml(){if(!G.qs)return '';return `<div class="card rv"><h4>סיכום השאלות</h4><p class="rvh">לחצו על שאלה כדי לראות מה כולם ענו ומה היה אחד בצפריריון.</p>${G.qs.map((q,i)=>{const [com,rare]=examples(q);
+function reviewHtml(){if(!G.qs)return '';return `<div class="card rv"><h4>סיכום השאלות</h4><p class="rvh">לחצו על שאלה כדי לראות את התשובה שלכם ודוגמאות עם ניקוד.</p>${G.qs.map((q,i)=>{const [com,rare]=examples(q);
  return `<details><summary><span class="rq">${i+1}. ${esc(q.t)}</span><span class="ra">${G.pl.map(pl=>{const a=pl.a?.[i],t=pl.res[i];return `<em style="color:${t>=0?TIERS[t].c:'#7c879e'}">${G.pl.length>1?esc(pl.n)+': ':''}${t>=0?esc(a?.c||'')+' · '+TIERS[t].n:'בלי תשובה'}</em>`}).join('')}</span></summary>
- <div class="rvb"><p>דוגמאות לתשובות רגילות</p><div class="chips">${com.map(x=>`<span>${esc(x)}</span>`).join('')}</div><p>${rare.length?'דוגמאות לתשובות נדירות':'אין דוגמאות לנדירות גבוהה במאגר של השאלה'}</p><div class="chips">${rare.map(x=>`<span class="g">${esc(x)}</span>`).join('')}</div></div></details>`}).join('')}</div>`}
+ <div class="rvb"><p>דוגמאות לתשובות רגילות</p><div class="chips">${com.map(x=>exampleChip(x)).join('')}</div><p>${rare.length?'דוגמאות לתשובות נדירות':'אין דוגמאות לנדירות גבוהה במאגר של השאלה'}</p><div class="chips">${rare.map(x=>exampleChip(x,true)).join('')}</div></div></details>`}).join('')}</div>`}
 function finishDive(){show('end');mount(slot('end'),170);S.cl.forEach((c,k)=>{c.s=G.pl[k].s;c.d=c.s});const m=G.mode;let h='';
  if(G.pl.length>1){const [a,b]=G.pl;const w=a.s===b.s?null:a.s>b.s?a:b;S.fol=w?G.pl.indexOf(w):0;
   h+=`<div class="big card"><div class="rn px">${w?esc(w.n)+' הגיע גבוה יותר':'תיקו על ההר'}</div>${G.pl.map(p=>`<div style="display:flex;align-items:center;gap:10px">${ins(RANKS[rankAt(p.s)][2])}<span class="sc">${esc(p.n)} · ${RANKS[rankAt(p.s)][0]} · ${p.s}</span></div><div class="gr">${grid(p)}</div>`).join('')}</div>`;
