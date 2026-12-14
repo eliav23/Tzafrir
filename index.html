@@ -342,6 +342,16 @@ body.mountain-viewer #progress .mountainTrail:after{content:'תחילת המסל
 body.mountain-viewer #progress #mapViewerExit{display:grid;place-content:center;position:fixed;top:max(11px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:40;width:45px;height:45px;margin:0;padding:0;background:#142744eb;color:#fcf4df;border:1px solid #e6c789;border-radius:50%;font-size:26px}
 body.mountain-viewer .trailReward.isReady{cursor:default}
 </style>
+<style data-nav-edge="28">
+/* Keep the dock flush with the visible viewport; its background covers the iOS gesture area. */
+#hubNav{bottom:var(--nav-visual-inset,0px);background:#111a2a}
+@media(max-width:576px){
+ #hubNav{left:0;right:0;transform:none;width:100%;gap:0;border-inline:0;border-radius:0;padding-top:1px;padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 7px));box-shadow:0 -1px 0 #0c1428}
+ #hubNav button{min-height:49px;padding:3px 1px 1px;align-content:end;padding-bottom:4px;border-radius:0}
+ #hubNav button[aria-current=page]{border-inline:0;border-bottom:0;box-shadow:inset 0 2px 0 #efca76}
+ body:has(#hubNav:not(.hidden)):not(:has(#menu:not(.hidden))){padding-bottom:calc(54px + env(safe-area-inset-bottom,0px) + var(--nav-visual-inset,0px))}
+}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -2010,12 +2020,24 @@ $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView
 function show(id){if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));scrollTo(0,0)}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
-let arenaResizeFrame=0;
+let arenaResizeFrame=0,navVisualInset=0;
+function placePhoneDock(nav){
+ const viewport=window.visualViewport;
+ const layoutHeight=document.documentElement.clientHeight;
+ if(!nav.classList.contains('hidden')&&viewport&&matchMedia('(max-width:576px)').matches&&Math.abs(viewport.scale-1)<.01){
+   const visualBottom=viewport.offsetTop+viewport.height;
+   const gap=nav.getBoundingClientRect().bottom+navVisualInset-visualBottom;
+   navVisualInset=gap>1&&layoutHeight-viewport.height<145?Math.min(140,Math.round(gap)):0;
+ }else navVisualInset=0;
+ document.documentElement.style.setProperty('--nav-visual-inset',navVisualInset+'px');
+}
 function layoutPhoneArena(){
  cancelAnimationFrame(arenaResizeFrame);
  arenaResizeFrame=requestAnimationFrame(()=>{
    const menu=$('menu'),stage=menu.querySelector('.arenaStage'),nav=$('hubNav');
-   if(!stage||menu.classList.contains('hidden')||!nav||nav.classList.contains('hidden'))return;
+   if(!nav)return;
+   placePhoneDock(nav);
+   if(!stage||menu.classList.contains('hidden')||nav.classList.contains('hidden'))return;
    const navTop=nav.getBoundingClientRect().top;
    const stageTop=stage.getBoundingClientRect().top+scrollY;
    const available=Math.floor(navTop-stageTop);
@@ -2024,6 +2046,8 @@ function layoutPhoneArena(){
 }
 window.addEventListener('resize',layoutPhoneArena,{passive:true});
 window.visualViewport?.addEventListener('resize',layoutPhoneArena,{passive:true});
+window.visualViewport?.addEventListener('scroll',layoutPhoneArena,{passive:true});
+new MutationObserver(layoutPhoneArena).observe($('hubNav'),{attributes:true,attributeFilter:['class']});
 if(typeof ResizeObserver==='function')new ResizeObserver(layoutPhoneArena).observe($('friendNotice'));
 function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount($('homeMountain')||slot('menu'),216);layoutPhoneArena();$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
 $('logo').onclick=home;
