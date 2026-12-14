@@ -352,6 +352,13 @@ body.mountain-viewer .trailReward.isReady{cursor:default}
  body:has(#hubNav:not(.hidden)):not(:has(#menu:not(.hidden))){padding-bottom:calc(54px + env(safe-area-inset-bottom,0px) + var(--nav-visual-inset,0px))}
 }
 </style>
+<style>
+#hubNav button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#hubNav button:active{filter:brightness(1.24)}
+#peakRoad{overflow-anchor:none}
+#progress .trailHeader>button{width:auto;margin:6px 0 1px;min-height:42px;padding-inline:12px}
+#progress .trailHeader .peakHead small{color:#d2e3fb;font-size:12px}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -904,14 +911,22 @@ let DUEL_V5=[],GROWING_CATS=[],growingSnapshot=null,growingChecked=0,growingInFl
 function rubricTopic(q){return norm(String(q?.key||q?.t||q||'').replace(/,?\s*שמתחיל(?:ה|ים|ות)? באות\s+[א-ת]\s*[?.!]?\s*$/u,''))}
 function buildRubric(data){
  RUBRIC.clear();
- for(const group of Array.isArray(data)?data:[]){
+ const supplemental=[
+  {topics:['מה אפשר למצוא בערכת תפירה?'],answers:[['אצבעון',3,'אצבעון תפירה'],['סרט מדידה',2,'סרט מידה לתפירה','מטר חייטים'],['סיכות תפירה',1,'סיכות חייטים'],['פורם תפרים',4,'פורם תפר'],['כרית סיכות',3,'כרית לסיכות תפירה'],['גיר חייטים',4,'גיר סימון לתפירה']],reject:[]},
+  {topics:['גבינה שאפשר לשים על פסטה','תן שם של גבינה שאפשר לשים על פסטה'],answers:[['בוראטה',4,'בורטה','burrata'],['ריקוטה',3],['פרמזן',0,'פרמיג׳אנו'],['פקורינו',3]],reject:[]}
+ ];
+ for(const group of (Array.isArray(data)?data:[]).concat(supplemental)){
   const approved=new Map(),rows=[];
   for(const [name,t,...a] of group.answers){
    const row={c:name,t,z:t>=4?15:36,keys:[...new Set([name,...a,...(ANSWER_VARIANTS.get(norm(name))||[])].map(norm))]};
    rows.push(row);row.keys.forEach(key=>approved.set(key,row));
   }
   const rejected=new Set(group.reject.map(norm));
-  for(const topic of group.topics)RUBRIC.set(rubricTopic(topic),{approved,rejected,rows});
+  for(const topic of group.topics){
+   const key=rubricTopic(topic),old=RUBRIC.get(key);
+   if(!old)RUBRIC.set(key,{approved,rejected,rows});
+   else RUBRIC.set(key,{approved:new Map([...old.approved,...approved]),rejected:new Set([...old.rejected,...rejected]),rows:[...old.rows,...rows]});
+  }
  }
 }
 function rubricReject(q,key){return !!RUBRIC.get(rubricTopic(q))?.rejected.has(key)}
@@ -1188,13 +1203,17 @@ function isOneTypo(a,b){
  return i<a.length-1&&a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2)
 }
 function typoSuggestion(q,raw){const k=norm(raw);if(!q||!q.cat||k.length<(k.includes(' ')?5:6)||k.length>40||judge(q,raw)||WSET.has(k))return null;
+ const reviewed=RUBRIC.get(rubricTopic(q));
  let candidate=null;
- for(const it of q.items){
-  if(!it.keys.some(key=>key&&(!q.L||key[0]===q.L)&&key.split(' ').length===k.split(' ').length&&isOneTypo(k,key)))continue;
-  if(candidate&&norm(candidate)!==norm(it.c))return null;
+ for(const it of [...(q.items||[]),...(reviewed?.rows||[])]){
+  const target=norm(it.c);
+  if(!target||(q.L&&target[0]!==q.L)||!judge(q,it.c))continue;
+  const width=k.split(' ').length;
+  if(!it.keys.some(key=>key&&(!q.L||key[0]===q.L)&&key.split(' ').length===width&&isOneTypo(k,key)))continue;
+  if(candidate&&norm(candidate)!==target)return null;
   candidate=it.c
  }
- return candidate&&(!q.L||norm(candidate)[0]===q.L)?candidate:null
+ return candidate
 }
 /* Exact prompt scopes. These are equivalences or explicitly chosen category groupings. */
 const CONCEPT_GROUPS=[
@@ -1233,12 +1252,13 @@ const CONCEPT_GROUPS=[
   ['כרטיס מסך','כרטיס גרפי|מעבד גרפי נפרד'],['זיכרון RAM','זיכרון ראם|זיכרון גישה אקראית'],['לוח אם','לוח ראשי|מאתרבורד|motherboard'],
   ['ספק כוח','ספק מתח למחשב|יחידת ספק הכוח']]],
  [['מה אפשר למצוא בערכת תפירה?'],[
-  ['סרט מדידה','סרט מידה לתפירה|סרט מידה לחייטות|מטר חייטים'],['אצבעון','מגן אצבע לתפירה'],['גיר חייטים','גיר סימון לתפירה'],['כרית סיכות','כרית לסיכות תפירה']]]
+  ['סרט מדידה','סרט מידה לתפירה|סרט מידה לחייטות|מטר חייטים'],['אצבעון','מגן אצבע לתפירה'],['גיר חייטים','גיר סימון לתפירה'],['כרית סיכות','כרית לסיכות תפירה']]],
+ [['כלי שמנגבים איתו רצפה','כלי שמנגבים איתו את הרצפה','כלי שמנקים איתו רצפה','כלי שמנקים איתו את הרצפה'],[['סחבה','סמרטוט ספונגה|סחבה לספונג׳ה|מטלית ספונגה']]]
 ];
 const CONCEPT_BY_TOPIC=new Map();
 for(const [topics,links] of CONCEPT_GROUPS){
  for(const topic of topics){
-  const bySource=new Map();
+  const bySource=CONCEPT_BY_TOPIC.get(rubricTopic(topic))||new Map();
   for(const [target,sources] of links)for(const source of sources.split('|')){
    const key=norm(source);
    const old=bySource.get(key);
@@ -1248,17 +1268,15 @@ for(const [topics,links] of CONCEPT_GROUPS){
  }
 }
 function conceptSuggestion(q,raw){
- if(!q?.cat||!q.items||judge(q,raw))return null;
+ if(!q?.cat)return null;
  const key=norm(raw);
- if(key.length<2||key.length>60||rubricReject(q,key))return null;
+ if(key.length<2||key.length>60||(q.L&&key[0]!==q.L)||rubricReject(q,key))return null;
  const target=CONCEPT_BY_TOPIC.get(rubricTopic(q))?.get(key);
- if(!target)return null;
- const item=q.items.find(it=>norm(it.c)===norm(target));
- if(!item||!judge(q,item.c))return null;
- return item.c;
+ if(!target||norm(target)===key)return null;
+ return judge(q,target)?.c||null;
 }
 function answerSuggestion(q,raw){
- if(rubricReject(q,norm(raw)))return null;
+ const k=norm(raw);if(!k||(q?.L&&k[0]!==q.L)||rubricReject(q,k))return null;
  const concept=conceptSuggestion(q,raw);
  if(concept)return {value:concept,kind:'concept'};
  const typo=typoSuggestion(q,raw);
@@ -1404,20 +1422,12 @@ function paintPeakPreview(canvas,world){
  paintPeakLandmark(ctx,world,10,14);
 }
 const TRAIL_CHEST='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#a66e40" d="M3 9h18v12H3z"/><path fill="#dab16c" d="M3 9V6h3V4h12v2h3v3zm2 3h14v2H5zm5 0h4v5h-4z"/><path fill="#55412f" d="M11 14h2v2h-2z"/></svg>';
-function scrollTrophyTrail(){
- requestAnimationFrame(()=>{
-  const marker=document.querySelector('.trailMarker');
-  if(marker&&!mountainViewer&&!$('progress').classList.contains('hidden'))marker.scrollIntoView({block:'center',inline:'nearest'});
- });
-}
 function renderPeak(profile,state=trophyState(profile.xp)){
  const root=$('peakRoad');if(!root)return;
  const {stage,nextStage,nextGift,total}=roadStanding(state),chosen=peakLook(total),known=foundMapSecrets();
  const opened=new Set(openedTrophyChests(profile));
- const oldMarker=root.querySelector('.trailMarker');
- const oldMarkerTop=oldMarker&&!$('progress').classList.contains('hidden')?oldMarker.getBoundingClientRect().top:null;
  activePeakId=chosen.id;
- root.innerHTML='<div class="trailHeader"><div class="peakHead"><div><h3>'+esc(stage.name)+'</h3><p>'+(nextStage?fmt(nextStage.at-total)+' גביעים לשער הבא':'הגעתם לליגה האחרונה')+'</p></div><strong class="trophyCount">'+CUP+fmt(total)+'</strong></div><p>'+(nextGift?'התחנה הבאה: '+fmt(nextGift.at)+' גביעים.':'כל התחנות פתוחות')+'</p></div>'+
+ root.innerHTML='<div class="trailHeader"><div class="peakHead"><div><small>דרך הגביעים</small><h3>'+esc(stage.name)+'</h3><p>'+(nextStage?fmt(nextStage.at-total)+' גביעים לשער הבא':'הגעתם לליגה האחרונה')+'</p></div><strong class="trophyCount">'+CUP+fmt(total)+'</strong></div><p>'+(nextGift?'התחנה הבאה: '+fmt(nextGift.at)+' גביעים.':'כל התחנות פתוחות')+'</p><button type="button" id="exploreTrophyMap" class="ghost">למיקום שלי על ההר</button></div>'+
  '<div class="trophyTrail mountainTrail" role="region" tabindex="0" aria-label="מסלול ההרים, גוללים למעלה אל הליגות הבאות">'+PEAK_WORLDS.slice().reverse().map((w,j)=>{
   const k=PEAK_WORLDS.length-1-j,available=total>=w.at,current=w.id===chosen.id,upper=PEAK_WORLDS[k+1]?.at??Infinity;
   const visualTop=Number.isFinite(upper)?upper:Math.max(w.at+220,total+35,...trophyFriendList.filter(f=>f.trophies>=w.at).map(f=>f.trophies+25));
@@ -1443,10 +1453,11 @@ function renderPeak(profile,state=trophyState(profile.xp)){
  }).join('')+'</div><div class="trailFoot"><p id="trailOpenNote" role="status"></p><p>סודות במפות: '+known.length+' מתוך 15 · בתיבות מחכים אביזרים ומטבעות. אין תשלום או הגרלה חוזרת.</p><p>'+(trophyFriendList.length?'סמנים: חברים שאישרתם.':'הוסיפו חברים במסך חברתי כדי לראות אותם כאן.')+'</p><button id="roadToSocial" type="button" class="ghost">לחברים ולקלאן</button></div>';
  if(document.body.classList.contains('mountain-viewer'))root.querySelectorAll('button').forEach(btn=>btn.inert=true);
  const marker=root.querySelector('.trailMarker');
- if(marker&&oldMarkerTop!==null&&!document.body.classList.contains('mountain-viewer'))window.scrollBy(0,marker.getBoundingClientRect().top-oldMarkerTop);paintTrailFriends(root);
+ paintTrailFriends(root);
  const self=marker?.querySelector('canvas');if(self)dressCanvas(self,profile.look,profile.activeAccessories);
- root.querySelectorAll('[data-peak-id]').forEach(b=>b.onclick=()=>{if(choosePeak(b.dataset.peakId)){cue('tab');renderWardrobe();root.querySelector('[data-peak-id="'+activePeakId+'"]')?.focus()}});
+ root.querySelectorAll('[data-peak-id]').forEach(b=>b.onclick=()=>{if(choosePeak(b.dataset.peakId)){cue('tab');renderWardrobe();root.querySelector('[data-peak-id="'+activePeakId+'"]')?.focus({preventScroll:true})}});
  $('roadToSocial').onclick=()=>openHub('social');
+ $('exploreTrophyMap').onclick=openMountainViewer;
  root.querySelectorAll('[data-map-chest]').forEach(b=>b.onclick=async()=>{
   if(b.disabled)return;
   b.disabled=true;
@@ -1996,7 +2007,7 @@ function openHub(id){if(!HUB.includes(id)||id==='menu'){home();return}
  if(id==='social'){refreshDuelList();refreshDuelHistory();if(mode==='supa')refreshFriends()}
  else if(id==='events'){refreshDaily();paintEvents()}
  else if(id==='characters'||id==='settings'){renderWardrobe();if(id==='settings')applySettings()}
- else {renderWardrobe();renderBoard();renderSeason();if(id==='progress'){scrollTrophyTrail();void refreshTrophyMap(true)}}
+ else {renderWardrobe();renderBoard();renderSeason();if(id==='progress')void refreshTrophyMap(true)}
 }
 const returnSocial=()=>openHub('social');
 function paintEvents(){
@@ -2014,10 +2025,10 @@ $('eventPrizeClose').onclick=()=>{$('dailyPodiumClose').click();paintEvents();$(
 $('eventOpenRoad').onclick=()=>openHub('progress');
 new MutationObserver(()=>{if(!$('events').classList.contains('hidden'))paintEvents()}).observe($('menu').querySelector('.daily'),{subtree:true,attributes:true,attributeFilter:['class','disabled'],childList:true,characterData:true});
 
-$('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{cue('tab');openHub(b.dataset.hub)});
+$('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-current')==='page')return;cue('tab');openHub(b.dataset.hub)});
 $('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
 $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
-function show(id){if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));scrollTo(0,0)}
+function show(id){if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));window.scrollTo({top:0,left:0,behavior:'instant'});layoutPhoneArena()}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
 let arenaResizeFrame=0,navVisualInset=0;
