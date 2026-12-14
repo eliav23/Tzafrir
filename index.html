@@ -377,6 +377,29 @@ body.mountain-viewer #progress #mapViewerPlayer{display:flex;align-items:center;
  #hubNav button[aria-current=page]{border:1px solid #eabb7060;box-shadow:none}
 }
 </style>
+<style data-ux="31">
+body.has-events-panel #events:not(.hidden){
+ top:calc((100dvh - var(--nav-dock-height,58px))/2);bottom:auto;
+ transform:translate(-50%,-50%);width:min(calc(100vw - 24px),510px);
+ max-height:calc(100dvh - var(--nav-dock-height,58px) - 32px);
+ padding:13px 12px 8px;border:1px solid #738cac;border-radius:18px;
+ box-shadow:0 12px 33px #081321aa,0 0 0 100vmax #0b152477;
+}
+body.has-events-panel #closeEvents{top:12px;left:12px}
+#progress .mountainTrail .trailBand{height:clamp(900px,148svh,1380px)}
+#progress .mountainTrail .trailBand:nth-of-type(1){height:clamp(1160px,182svh,1780px)}
+#progress .mountainTrail .trailMarker.onMountain{transform:translate(-50%,-97%)}
+#progress .mountainTrail .trailMarker.onMountain span{position:absolute;top:-18px}
+#progress .mountainTrail .mountainHorizon{
+ display:grid;justify-items:center;align-content:center;gap:4px;min-height:clamp(165px,26svh,235px);
+ text-align:center;background:radial-gradient(ellipse at bottom,#806996,#1c2a4c 61%);
+ color:#ffe9b4;border-bottom:1px solid #ddb66e;letter-spacing:.02em
+}
+#progress .mountainHorizon small,#progress .mountainHorizon span{color:#dae8fa;font-size:13px}
+#progress .mountainHorizon b{font-size:clamp(22px,6vw,34px)}
+#progress .mountainSummit{position:absolute;z-index:1;top:var(--trailY);left:6%;padding:5px 9px;background:#322e59e6;border:1px solid #f8cf8d;color:#fff1c6;border-radius:9px;font-size:12px}
+#progress .mountainSummit small{display:block}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -534,7 +557,7 @@ td.s{font-weight:700;text-align:end}
 <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 <p id="loadmsg">טוען את המאגר…</p>
 </section>
-<section id="events" class="hidden" aria-labelledby="eventsTitle"><button type="button" id="closeEvents" class="ghost" aria-label="סגור אירועים">×</button>
+<section id="events" class="hidden" role="dialog" aria-labelledby="eventsTitle"><button type="button" id="closeEvents" class="ghost" aria-label="סגור אירועים">×</button>
  <div class="eventHeading"><small>צפריר · אתגרים ופרסים</small><h2 id="eventsTitle">אירועים</h2></div>
  <article class="eventCard eventDay"><span class="eventTag">מתחדש בחצות · שעון ישראל</span><h3 id="eventDayTitle">תחנת היום</h3><p id="eventDaySub"></p><button type="button" id="eventDayPlay" disabled>לצאת למסע</button>
  <div id="eventPrize" class="hidden"><button type="button" class="ghost" id="eventPrizeClose" aria-label="לסגור את ההודעה">×</button><span id="eventPrizeText" role="status" aria-live="polite"></span></div></article>
@@ -1440,6 +1463,7 @@ function paintPeakPreview(canvas,world){
  paintPeakLandmark(ctx,world,10,14);
 }
 const TRAIL_CHEST='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#a66e40" d="M3 9h18v12H3z"/><path fill="#dab16c" d="M3 9V6h3V4h12v2h3v3zm2 3h14v2H5zm5 0h4v5h-4z"/><path fill="#55412f" d="M11 14h2v2h-2z"/></svg>';
+const SUMMIT_TROPHIES=1800;
 function mountainPathX(y){
  // Waypoints on the painted switchback, measured on the 360×650 artwork.
  const path=[[23,57.5],[33,54.7],[41,36.1],[47,53],[53,59],[60,45],[68,31.1],[73,57.7],[80,62.5],[85,61.6],[90,65.5],[97,50.8]];
@@ -1453,12 +1477,13 @@ function renderPeak(profile,state=trophyState(profile.xp)){
  const {stage,nextStage,nextGift,total}=roadStanding(state),chosen=peakLook(total),known=foundMapSecrets();
  const opened=new Set(openedTrophyChests(profile));
  activePeakId=chosen.id;
- root.innerHTML='<div class="trailHeader"><div class="peakHead"><div><small>דרך הגביעים</small><h3>'+esc(stage.name)+'</h3><p>'+(nextStage?fmt(nextStage.at-total)+' גביעים לשער הבא':'הגעתם לליגה האחרונה')+'</p></div><strong class="trophyCount">'+CUP+fmt(total)+'</strong></div><p>'+(nextGift?'התחנה הבאה: '+fmt(nextGift.at)+' גביעים.':'כל התחנות פתוחות')+'</p><button type="button" id="exploreTrophyMap" class="ghost">למיקום שלי על ההר</button></div>'+
- '<div class="trophyTrail mountainTrail" role="region" tabindex="0" aria-label="מסלול ההרים, גוללים למעלה אל הליגות הבאות">'+PEAK_WORLDS.slice().reverse().map((w,j)=>{
+ root.innerHTML='<div class="trailHeader"><div class="peakHead"><div><small>דרך הגביעים</small><h3>'+esc(stage.name)+'</h3><p>'+(nextStage?fmt(nextStage.at-total)+' גביעים לשער הבא':total<SUMMIT_TROPHIES?fmt(SUMMIT_TROPHIES-total)+' גביעים לפסגה':'הגעתם לפסגת המסלול')+'</p></div><strong class="trophyCount">'+CUP+fmt(total)+'</strong></div><p>'+(nextGift?'התחנה הבאה: '+fmt(nextGift.at)+' גביעים.':'כל התחנות פתוחות')+'</p><button type="button" id="exploreTrophyMap" class="ghost">למיקום שלי על ההר</button></div>'+
+ '<div class="trophyTrail mountainTrail" role="region" tabindex="0" aria-label="מסלול ההרים, גוללים למעלה אל הליגות הבאות">'+('<div class="mountainHorizon"><small>מעל הפסגה</small><b>בקרוב: עוד הרים</b><span>המסלול ימשיך מכאן</span></div>')+PEAK_WORLDS.slice().reverse().map((w,j)=>{
   const k=PEAK_WORLDS.length-1-j,available=total>=w.at,current=w.id===chosen.id,upper=PEAK_WORLDS[k+1]?.at??Infinity;
-  const visualTop=Number.isFinite(upper)?upper:Math.max(w.at+220,total+35,...trophyFriendList.filter(f=>f.trophies>=w.at).map(f=>f.trophies+25));
+  const visualTop=Number.isFinite(upper)?upper:SUMMIT_TROPHIES;
   const level=at=>23+74*(1-Math.max(0,Math.min(1,(at-w.at)/(visualTop-w.at))));
   const items=MILESTONES.map((m,index)=>({...m,index,kind:'gift'})).filter(m=>m.at>=w.at&&m.at<upper);
+  if(!Number.isFinite(upper))items.push({at:SUMMIT_TROPHIES,kind:'summit'});
   if(w.id===stage.id)items.push({at:total,kind:'current'});
   const mapped=new Map();
   for(const friend of trophyFriendList.filter(f=>f.trophies>=w.at&&f.trophies<upper)){
@@ -1468,6 +1493,7 @@ function renderPeak(profile,state=trophyState(profile.xp)){
   items.sort((a,b)=>b.at-a.at);
   return '<article class="trailBand '+(available?'':'isLocked')+'" style="--trailArt:url(maps/home-'+w.id+'.svg);--trailTone:'+w.tone+'">'+
     items.map(m=>{
+     if(m.kind==='summit')return '<div class="mountainSummit" style="--trailY:'+level(m.at)+'%"><b>פסגת המסלול</b><small>'+fmt(SUMMIT_TROPHIES)+' גביעים'+(total>=SUMMIT_TROPHIES?' · הגעת!':'')+'</small></div>';
      if(m.kind==='friends')return '<div class="mountainFriendPos" style="--trailY:'+level(m.at)+'%">'+renderTrophyFriends(m.group)+'</div>';
      if(m.kind==='current')return '<div class="trailMarker onMountain" style="--trailY:'+level(m.at)+'%;--trailX:'+mountainPathX(level(m.at))+'%"><canvas width="16" height="21" data-trophy-look="'+profile.look+'" aria-hidden="true"></canvas><span aria-current="location">אתם כאן · '+fmt(total)+' גביעים</span></div>';
      const earned=state.badges.includes(m.id),seen=opened.has(m.id);
@@ -1978,7 +2004,7 @@ function renderLeagueHome(overview,profile,world,state){
  overview.innerHTML='<div class="arenaHUD"><button type="button" class="ghost arenaPlayer" id="homeToLooks"><b>'+esc(myName||'שחקן')+'<small>'+esc(LOOKS[profile.look].label)+' · '+fmt(profile.coins)+' 🪙</small></b></button><button type="button" id="homeToRoad" aria-label="לדרך הגביעים, '+st.total+' גביעים">'+CUP+'<strong>'+fmt(st.total)+'</strong><span aria-hidden="true">←</span></button></div>'+
  '<div class="arenaStage"><div class="homePaint" aria-hidden="true"><img class="homePeak" src="maps/home-'+world.id+'.svg" alt="">'+HOME_TREES.replace("SIDE","")+HOME_TREES.replace("SIDE","mirror")+'</div><div class="arenaName"><small>ליגה '+(STAGES.indexOf(st.stage)+1)+'/5'+(world.id!==st.stage.id?' · מפה נבחרת':'')+'</small><h2>'+esc(world.name)+'</h2></div><div class="arenaFigure"><canvas id="homePortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><span class="homeLabel">'+esc(myName||LOOKS[profile.look].label)+'</span></div>'+
  MAP_MARKS[world.id].map(([x,y,title],i)=>'<button class="mapHint" type="button" aria-label="לבדוק רמז '+(i+1)+' במפה" style="--clue-x:'+([55,34,62][i])+'%;--clue-y:'+([33,43,54][i])+'%" data-map-clue="'+i+'" data-found="'+past.includes(world.id+':'+i)+'">'+mapSecretMarkup(world.id,i)+'</button>').join('')+
- '<div id="homeMountain" aria-hidden="true"></div><button type="button" id="homeMountainLink" aria-label="לפתוח את מסלול ההר"></button><div class="arenaMeter"><div><div class="leagueMeasure"><strong>'+(next?fmt(next.at-st.total)+' גביעים ל'+esc(next.name):'ליגת הפסגה')+'</strong></div><progress value="'+progress+'" max="'+goal+'" aria-label="התקדמות לליגה הבאה"></progress></div>'+(st.nextGift?'<button type="button" class="nextPrize" id="homeNextPrize" aria-label="המתנה הבאה: '+prizeNames[prize]+', עוד '+fmt(st.nextGift.at-st.total)+' גביעים">'+prizeIcon(prize)+'<span><b>המתנה הבאה · '+prizeNames[prize]+'</b><small>עוד '+fmt(st.nextGift.at-st.total)+' גביעים</small></span></button>':'<small>כל ההפתעות נפתחו</small>')+'</div></div><p class="leagueSecretNote '+(gift?'':'hidden')+'" id="leagueSecretNote" role="status">'+(gift?'תיבה מחכה בדרך הגביעים':'')+'</p>';
+ '<div id="homeMountain" aria-hidden="true"></div><button type="button" id="homeMountainLink" aria-label="לפתוח את מסלול ההר"></button><div class="arenaMeter"><div><div class="leagueMeasure"><strong>'+(next?fmt(next.at-st.total)+' גביעים ל'+esc(next.name):st.total<SUMMIT_TROPHIES?fmt(SUMMIT_TROPHIES-st.total)+' גביעים לפסגה':'פסגת המסלול')+'</strong></div><progress value="'+progress+'" max="'+goal+'" aria-label="התקדמות לליגה הבאה"></progress></div>'+(st.nextGift?'<button type="button" class="nextPrize" id="homeNextPrize" aria-label="המתנה הבאה: '+prizeNames[prize]+', עוד '+fmt(st.nextGift.at-st.total)+' גביעים">'+prizeIcon(prize)+'<span><b>המתנה הבאה · '+prizeNames[prize]+'</b><small>עוד '+fmt(st.nextGift.at-st.total)+' גביעים</small></span></button>':'<small>כל ההפתעות נפתחו</small>')+'</div></div><p class="leagueSecretNote '+(gift?'':'hidden')+'" id="leagueSecretNote" role="status">'+(gift?'תיבה מחכה בדרך הגביעים':'')+'</p>';
  overview.querySelector('.arenaStage').style.setProperty('--homeArt','url(maps/'+world.id+'.svg)');
  layoutPhoneArena();
  if(homeScene)$('homeMountain').append(homeScene);
@@ -2042,7 +2068,7 @@ function setActiveTab(id){
   else b.removeAttribute('aria-current');
  });
 }
-function openEvents(){
+function openEvents(keyboard=false){
  if(eventsUnderlay)return;
  eventsUnderlay=visibleHub();
  for(const el of [$(eventsUnderlay),document.querySelector('header.top'),$('friendNotice')])if(el)el.inert=true;
@@ -2050,7 +2076,7 @@ function openEvents(){
  $('events').classList.remove('hidden');
  $('events').scrollTop=0;
  setActiveTab('events');refreshDaily();paintEvents();layoutPhoneArena();
- $('closeEvents').focus({preventScroll:true});
+ if(keyboard)$('closeEvents').focus({preventScroll:true});
 }
 function closeEvents(refocus=false){
  if(!eventsUnderlay)return;
@@ -2061,10 +2087,10 @@ function closeEvents(refocus=false){
  setActiveTab(previous);layoutPhoneArena();
  if(refocus)$('hubNav').querySelector('[data-hub="'+previous+'"]')?.focus({preventScroll:true});
 }
-$('closeEvents').onclick=()=>closeEvents(true);
+$('closeEvents').onclick=event=>closeEvents(event.detail===0);
 document.addEventListener('keydown',ev=>{if(eventsUnderlay&&ev.key==='Escape'){ev.preventDefault();closeEvents(true)}});
-function openHub(id){
- if(id==='events'){openEvents();return}
+function openHub(id,keyboard=false){
+ if(id==='events'){openEvents(keyboard);return}
  const backToUnderlying=eventsUnderlay===id;
  closeEvents();
  if(backToUnderlying)return;
@@ -2090,7 +2116,7 @@ $('eventPrizeClose').onclick=()=>{$('dailyPodiumClose').click();paintEvents();$(
 $('eventOpenRoad').onclick=()=>openHub('progress');
 new MutationObserver(()=>{if(!$('events').classList.contains('hidden'))paintEvents()}).observe($('menu').querySelector('.daily'),{subtree:true,attributes:true,attributeFilter:['class','disabled'],childList:true,characterData:true});
 
-$('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-current')==='page')return;cue('tab');openHub(b.dataset.hub)});
+$('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=event=>{if(b.getAttribute('aria-current')==='page')return;cue('tab');openHub(b.dataset.hub,event.detail===0)});
 $('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
 $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
 function show(id){closeEvents();if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));window.scrollTo({top:0,left:0,behavior:'instant'});layoutPhoneArena()}
