@@ -472,6 +472,50 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
 .answerCorrection b{color:#ffdda0}
 .answerCorrection small{display:block;color:#cdddeb;margin-top:3px}
 </style>
+<style>
+.duelScreen{display:grid;gap:10px}
+#setup:has(>.duelScreen){padding:12px;margin-top:10px}
+.duelScreen .duelLivePrompt{padding:0;background:none;border:0;box-shadow:none}
+.duelScreen .duelLiveMeta{margin:0 1px 8px;min-height:22px}
+.duelScreen .qp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;gap:12px;display:grid}
+.duelScreen .liveQuestion{font-size:clamp(24px,6.7vw,38px);line-height:1.12;font-weight:900;margin:0}
+.duelScreen .ring,.duelScreen .ring svg{width:58px;height:58px}
+.duelScreen .ring b{font-size:24px;margin:0}
+.duelScreen .field input{min-width:0;width:30px;font-size:20px;min-height:38px}
+.duelScreen .field .go{width:44px;height:44px;border-radius:14px}
+.duelScreen #liveMsg,.duelScreen #liveStatus{margin:0;color:var(--mute);font-size:13px;min-height:0;padding:0}
+.duelScreen #liveMsg:empty,.duelScreen #liveStatus:empty{display:none}
+.duelScreen #liveStatus.liveNotice{color:var(--sand);padding:0 2px;background:none;border:0}
+.duelScreen #livePlayers .duelTerrain,.duelScreen #livePlayers .duelFinalTerrain .duelTerrain{height:clamp(246px,41dvh,370px);background:#17234b}
+.duelScreen #livePlayers .duelTerrain::before{display:none}
+.duelMountain{position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelated}
+.duelScreen #livePlayers .duelAltitudeRange{inset:0;overflow:hidden}
+.duelScreen .duelTick{border-top-color:#efe1ae56}
+.duelScreen .duelTick em{left:9px;color:#f9eac2;text-shadow:1px 1px 2px #121520}
+.duelScreen .duelLane{width:43%;background:none;border:0}
+.duelScreen .duelLaneMine{right:2%}
+.duelScreen .duelLaneOther{left:2%}
+.duelScreen #livePlayers .duelAltitudeAvatar .liveLook,.duelScreen #livePlayers .duelFinalTerrain .duelAltitudeAvatar .liveLook{width:42px;height:55px;object-fit:contain;filter:drop-shadow(0 2px 0 #0b1428) drop-shadow(0 0 6px #ffe4a65c)}
+.duelScreen #livePlayers .duelAltitudeAvatar{transform:translateY(25%)}
+.duelRiderName{background:#101725eb;color:#f6f1de;border:1px solid #ccc0a179;border-radius:5px;font-size:11px;padding:2px 5px;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.duelLaneMine .duelRiderName{color:#ffd989}
+.duelScreen .duelAltitudeDelta{bottom:-5px;white-space:nowrap}
+.duelScreen #livePlayers.duelRise .duelAltitudeAvatar.hasGain{animation:duelMountainHop .78s cubic-bezier(.2,.8,.26,1) both}
+.duelScreen #livePlayers.duelRise .duelAltitudeAvatar:not(.hasGain){animation:none}
+@keyframes duelMountainHop{0%{bottom:var(--altFrom);transform:translateY(25%)}35%{transform:translateY(5%)}to{bottom:var(--altTo);transform:translateY(25%)}}
+.duelGap{position:absolute;top:8px;left:50%;transform:translateX(-50%);border-radius:6px;background:#131b2bea;color:#ffe0a1;padding:4px 9px;font-size:12px;white-space:nowrap}
+.duelScreen #livePlayers .duelScores{position:absolute;bottom:8px;inset-inline:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;padding:0}
+.duelScreen #livePlayers .duelScore{max-width:46%;min-width:62px;display:grid;gap:1px;background:#101725ee;border:1px solid #c9c2ac6e;border-radius:8px;padding:4px 7px;color:#f4e9d3;font-size:12px;direction:rtl}
+.duelScore span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duelScore b{font-size:15px;white-space:nowrap}
+.duelScore.mine{border-color:#fdcf73;color:#ffdc8d}
+.duelScreen #livePlayers>.livePlayer{text-align:start;padding:8px 10px;min-height:0;gap:4px;border-color:var(--rarity)}
+.duelScreen .livePlayer small{color:var(--mute)}
+.duelScreen .livePlayer b{font-size:16px;overflow-wrap:anywhere}
+.duelScreen .livePlayer span{color:var(--rarity)}
+.duelScreen #liveSkip,.duelScreen #liveBack{min-height:37px;font-size:13px}
+</style>
+
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -2750,9 +2794,9 @@ function livePhase(r){return r.state==='finished'?'end':r.reveal?'reveal':'play'
 function liveScore(turns){return turns.reduce((s,x)=>s+(TIERS[x.t]?.p||0),0)}
 function duelLook(raw,mine=false){
  const id=typeof raw==='string'&&Object.hasOwn(LOOKS,raw)?raw:'starter';
- return '<canvas class="liveLook" data-duel-look="'+id+'" data-my-duel-look="'+mine+'" width="40" height="40" role="img" aria-label="'+esc(LOOKS[id].label)+'"></canvas>';
+ return '<canvas class="liveLook" data-duel-look="'+id+'" data-my-duel-look="'+mine+'" width="16" height="21" role="img" aria-label="'+esc(LOOKS[id].label)+'"></canvas>';
 }
-function paintDuelLooks(node){for(const c of node.querySelectorAll('[data-duel-look]')){const id=c.dataset.duelLook;if(c.dataset.myDuelLook==='true')dressCanvas(c,id,getProfile().activeAccessories);else paintTo(c,lookSprite(id),LOOKS[id].tint)}}
+function paintDuelLooks(node){const mountain=node.querySelector('.duelMountain');if(mountain){const c=mountain.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(OFF,0,-Number(mountain.dataset.worldY));}for(const c of node.querySelectorAll('[data-duel-look]')){const id=c.dataset.duelLook;if(c.dataset.myDuelLook==='true')dressCanvas(c,id,getProfile().activeAccessories);else paintTo(c,lookSprite(id),LOOKS[id].tint)}}
 function liveCards(r){
  const phase=livePhase(r),clip=phase==='play'?r.i:r.i+1;
  const figures=[
@@ -2766,23 +2810,31 @@ function liveCards(r){
   rider.delta=rider.total-rider.previous;
  }
  const [host,guest]=figures,diff=host.total-guest.total,leader=diff>0?host:guest;
- const summary=diff===0?'שניכם באותו גובה':leader.mine?'אתם מובילים ב־'+Math.abs(diff)+' נק׳':esc(leader.name)+' מוביל/ה ב־'+Math.abs(diff)+' נק׳';
- const pos=v=>Math.max(0,Math.min(100,(v/700)*100)).toFixed(2)+'%';
- const ticks=[700,500,300,100,0].map(n=>'<span class="duelTick" style="--level:'+pos(n)+'"><em>'+(phase==='end'?fmt(alt(n))+' מ׳':n)+'</em></span>').join('');
- const riders=figures.map((f,i)=>'<span class="duelLane '+(i?'duelLaneGuest':'duelLaneHost')+'" aria-hidden="true"><span class="liveAvatar duelAltitudeAvatar'+(f.delta>0?' hasGain':'')+'" style="--altFrom:'+pos(f.previous)+';--altTo:'+pos(f.total)+'">'+
-  duelLook(f.look||(f.mine?getProfile().look:'starter'),f.mine)+(phase!=='reveal'?'':'<span class="duelAltitudeDelta '+(f.delta?'isGain':'')+'">'+(f.delta?'+'+f.delta:'0')+'</span>')+'</span></span>').join('');
- const foot=figures.map((f,i)=>{
-  const winner=phase==='end'&&f===leader&&diff!==0;
-  const result=phase==='end'?'גובה '+alt(f.total).toLocaleString('he-IL')+' מ׳':phase==='play'?(f.sent?'סיים תור ✓':'עונה…'):f.turn?.t>=0?(escapeDuelAnswer(f.turn.a,f.turn.t)+'<span class="duelTier">'+esc(TIERS[f.turn.t].n)+'</span>'):'בלי תשובה · 0 נק׳';
-  return '<div class="card livePlayer '+(i?'duelSummaryGuest':'duelSummaryHost')+(winner?' duelWinner':'')+'"><b>'+esc(f.name)+(f.mine?' (אתם)':'')+'</b><span>'+f.total+' נק׳</span><small>'+result+(phase==='reveal'&&f.ready?' · מוכן ✓':'')+(winner?' · ניצחון 🏆':'')+'</small></div>';
+ const visible=figures.flatMap(f=>[f.previous,f.total]).map(n=>trail(n)[1]);
+ const low=Math.max(0,Math.min(...visible)-74),high=Math.min(WH,Math.max(...visible)+49);
+ const viewH=Math.max(220,high-low),cam=Math.max(0,Math.min(WH-viewH,Math.round((high+low-viewH)/2)));
+ const pos=v=>((1-(trail(v)[1]-cam)/viewH)*100).toFixed(2)+'%';
+ const ticks=Array.from({length:15},(_,i)=>50*i).filter(n=>{
+  const y=trail(n)[1]-cam;return y>52&&y<viewH-45;
+ }).map(n=>'<span class="duelTick" style="--level:'+pos(n)+'"><em>'+fmt(alt(n))+' מ׳</em></span>').join('');
+ const players=[figures.find(f=>f.mine),figures.find(f=>!f.mine)];
+ const riders=players.map(f=>'<span class="duelLane '+(f.mine?'duelLaneMine':'duelLaneOther')+'" aria-hidden="true"><span class="liveAvatar duelAltitudeAvatar'+(f.delta>0?' hasGain':'')+'" style="--altFrom:'+pos(f.previous)+';--altTo:'+pos(f.total)+'">'+
+  '<span class="duelRiderName">'+(f.mine?'אני':esc(f.name))+'</span>'+duelLook(f.look||(f.mine?getProfile().look:'starter'),f.mine)+(phase!=='reveal'||!f.delta?'':'<span class="duelAltitudeDelta isGain">+'+fmt(alt(f.delta))+' מ׳</span>')+'</span></span>').join('');
+ const score=f=>'<div class="duelScore '+(f.mine?'mine':'')+'"><span>'+(f.mine?'אני':esc(f.name))+'</span><b><bdi>'+fmt(alt(f.total))+'</bdi> מ׳</b></div>';
+ const foot=phase!=='reveal'?'':players.map(f=>{
+  const t=f.turn?.t, tier=TIERS[t];
+  return '<div class="card livePlayer" style="--rarity:'+(tier?.c||'var(--mute)')+'"><small>'+(f.mine?'אני':esc(f.name))+'</small><b>'+(tier?esc(f.turn.a):'ללא תשובה')+'</b><span>'+(tier?esc(tier.n)+' · +'+fmt(alt(tier.p))+' מ׳':'0 מ׳')+'</span></div>';
  }).join('');
- return '<div class="duelComparison'+(phase==='end'?' duelFinalTerrain':'')+'"><div class="duelComparisonHead"><b>גובה משותף</b><span>'+(phase==='end'?(diff===0?'אותו גובה':'פער של '+fmt(Math.abs(alt(diff)))+' מ׳'):summary)+'</span></div><div class="duelTerrain"><div class="duelAltitudeRange">'+ticks+riders+'</div></div></div>'+foot;
+ const gap=diff===0?'אותו גובה':'פער '+fmt(Math.abs(alt(diff)))+' מ׳';
+ return '<div class="duelComparison'+(phase==='end'?' duelFinalTerrain':'')+'"><div class="duelTerrain"><canvas class="duelMountain" width="192" height="'+viewH+'" data-world-y="'+cam+'" aria-hidden="true"></canvas><div class="duelAltitudeRange">'+ticks+riders+'</div><span class="duelGap">'+gap+'</span><div class="duelScores">'+players.map(score).join('')+'</div></div></div>'+foot;
 }
 function escapeDuelAnswer(a,t){return esc(a)+' · +'+TIERS[t].p}
 function liveClock(){
  const node=$('liveClock'),r=duelRoom;if(!node||!r||livePhase(r)!=='play')return;
  const left=Math.max(0,Math.ceil((liveUntil-performance.now())/1000));
- node.textContent=left?'זמן משותף: '+left+' שנ׳':'הזמן נגמר. מחכים לתוצאה…';
+ if(node.textContent!==String(left))node.textContent=left;
+ node.parentElement.classList.toggle('low',left<=5);
+ $('liveArc')?.style.setProperty('stroke-dashoffset',201.06*(1-Math.min(1,left/25)));
  const sent=r.host?r.host_sent:r.guest_sent;
  for(const n of [$('liveAnswer'),$('liveSend'),$('liveSkip')])if(n)n.disabled=sent||!left||liveBusy;
 }
@@ -2873,12 +2925,13 @@ function renderLiveDuel(r){
   liveViewKey=key;
   const q=duelQuestions(r)[r.i];
   if(!q&&phase!=='end'){setup('<h3>ראש בראש</h3><p>'+duelError('update_required')+'</p><button id="liveBack">לתפריט</button>');$('liveBack').onclick=returnSocial;return}
-  setup((phase==='end'?duelFinishHeadline(r):
-    '<div class="duelLivePrompt"><div class="duelLiveMeta"><small>ראש בראש · שאלה '+(r.i+1)+' מתוך 7</small><div class="duelInRun" aria-label="ההתקדמות שלי">'+liveRoundStrip(r)+'</div></div><p class="liveQuestion">'+esc(questionDisplay(q))+'</p>'+(phase==='play'?'<p id="liveClock"></p>':'')+'</div>')+
-   '<div id="livePlayers" class="duo" aria-live="polite"></div>'+
-   (phase==='play'?'<form id="liveForm"><div class="field"><input id="liveAnswer" class="tin" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" aria-label="התשובה שלכם" placeholder="התשובה שלכם"><button id="liveSend">לשלוח תשובה</button></div></form><button class="ghost" id="liveSkip">לוותר על השאלה</button>':
+  const liveForm=phase==='play'?'<form id="liveForm" autocomplete="off"><div class="field"><input id="liveAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" aria-label="תשובה" placeholder="הקלד תשובה…"><button class="go" id="liveSend" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></form>':'';
+  setup('<div class="duelScreen '+phase+'">'+(phase==='end'?duelFinishHeadline(r):
+    '<div class="duelLivePrompt"><div class="duelLiveMeta"><small>מול '+esc(r.host?r.guest_name:r.host_name)+'</small><div class="duelInRun" aria-label="ההתקדמות שלי">'+liveRoundStrip(r)+'</div></div><div class="qp"><div class="qhead"><div><span class="pill">שאלה '+(r.i+1)+' מתוך 7</span><p class="liveQuestion">'+esc(questionDisplay(q))+'</p></div>'+(phase==='play'?'<div class="ring" aria-label="זמן משותף"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bgc" cx="38" cy="38" r="32"/><circle class="fg" id="liveArc" cx="38" cy="38" r="32" stroke-dasharray="201.06"/></svg><b class="px" id="liveClock">25</b></div>':'')+'</div>'+liveForm+'</div></div>')+
+   '<p id="liveMsg" role="status"></p><p id="liveStatus" role="status"></p><div id="livePlayers" class="duo"></div>'+
+   (phase==='play'?'<button class="ghost" id="liveSkip">לוותר על השאלה</button>':
    phase==='reveal'?'<button id="liveNext">לשאלה הבאה</button>':duelFinishDetails(r)+'<button class="ghost" id="duelAddFriend">לשלוח בקשת חברות</button><p id="duelFriendStatus" role="status"></p>')+
-   '<p id="liveStatus" role="status"></p><p id="liveMsg" role="status"></p><button id="liveBack" class="ghost">לתפריט</button>');
+   '<button id="liveBack" class="ghost">לחברתי</button></div>');
   if(phase==='play'){
    $('liveForm').onsubmit=e=>{e.preventDefault();const raw=$('liveAnswer').value.trim();if(raw)liveAction('turn',r.i,raw)};
    $('liveSkip').onclick=()=>liveAction('turn',r.i,null);
@@ -2915,7 +2968,7 @@ function renderLiveDuel(r){
   }
  }
  const mine=r.host?r.host_sent:r.guest_sent,other=r.host?r.guest_sent:r.host_sent,ready=r.host?r.host_ready:r.guest_ready;
- const status=phase==='play'?(mine&&!other?'סיימתם ראשונים! מחכים לשחקן השני.':other&&!mine?'היריב סיים את התור לפניכם. עדיין אפשר לענות.':'התשובות ייחשפו ביחד.'):
+ const status=phase==='play'?(mine&&!other?'סיימתם ראשונים! מחכים לשחקן השני.':other&&!mine?'היריב סיים. עדיין אפשר לענות.':mine&&other?'שניכם סיימתם. חושפים את התשובות…':''):
              phase==='reveal'?(ready?'מחכים שהשחקן השני יעבור לשאלה הבאה.':'שניכם סיימתם או שהזמן נגמר. ממשיכים כשתהיו מוכנים.'):'';
  const liveStatus=$('liveStatus');
  if(liveStatus.textContent!==status)liveStatus.textContent=status;
