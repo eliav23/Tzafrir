@@ -529,6 +529,41 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
  @media(max-height:640px){#menu .arenaStage #homeAvatarMap{bottom:133px}}
 }
 </style>
+<style data-duel-reference>
+/* Solo input layout during typing; the shared track replaces it only after locking in. */
+#setup:has(>.duelScreen){padding:0;background:none;border:none;box-shadow:none;max-width:570px;margin-inline:auto}
+.duelScreen{gap:10px}
+.duelScreen .duelLiveMeta{padding:1px 3px;margin-bottom:12px}
+.duelScreen .duelRoundPoints{color:var(--mute);font-variant-numeric:tabular-nums}
+.duelScreen .qp{padding:0;background:none;border:none;border-radius:0}
+.duelScreen .qhead{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.duelScreen .qhead .pill{max-width:100%;overflow-wrap:anywhere}
+.duelScreen.play:not(.waiting) #livePlayers{display:none}
+.duelScreen.waiting :is(#liveForm,#liveSkip){display:none}
+.duelScreen #liveSkip,.duelScreen #liveBack{justify-self:center;width:auto;min-width:100px;background:none;border:none;box-shadow:none}
+.duelScreen :is(#liveStatus,#liveMsg):not(:empty){background:#14243c;border:1px solid #51657a;border-radius:10px;padding:7px 9px}
+.duelScreen #livePlayers>.duelComparison{border-radius:10px}
+.duelScreen #livePlayers .duelTerrain,.duelScreen #livePlayers .duelFinalTerrain .duelTerrain{height:clamp(224px,39svh,365px)}
+.duelScreen #livePlayers>.livePlayer{min-width:0;min-height:74px;padding:9px 10px;background:var(--card)}
+.duelScreen #livePlayers>.livePlayer b{line-height:1.2}
+.duelScreen .duelFinishHead h3{font-size:clamp(40px,13vw,58px);line-height:1.06}
+.duelScreen .duelResultStrips{padding:8px}
+.duelScreen .duelFinishActions{grid-template-columns:1fr}
+@media (max-width:350px){.duelScreen .qhead{padding:10px}.duelScreen .qhead .pill{font-size:11px;padding-inline:5px}}
+</style>
+
+<style data-duel-solo="44">
+.duelScreen.play #livePlayers,.duelScreen.play .duelLiveMeta{display:none}
+#duelSoloScene #sceneWrap{position:relative;inset:auto;height:auto;overflow:hidden;opacity:1;background:#20314e;border:1px solid #647591;border-radius:16px;box-shadow:0 5px 0 #081125}
+#duelSoloScene #sceneWrap canvas{display:block;width:100%;height:auto;object-fit:contain;background:#223452}
+#duelSoloScene #steps span{width:9px;height:9px;border-radius:2px;background:var(--round-color,#395071)}
+#duelSoloScene #steps span.current{outline:1px solid var(--ink)}
+.duelScreen.play .qhead{background:none;border:0;padding:0}
+.duelScreen.play .ring,.duelScreen.play .ring svg{width:76px;height:76px}
+.duelScreen.play .ring b{font-size:30px}
+.duelScreen.play .field .go{width:54px;height:54px}
+.duelScreen.play .field input{font-size:23px;min-height:50px}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -2698,7 +2733,7 @@ function openFocused(){
 }
 $('bFocused').onclick=openFocused;
 $('focusBack').onclick=home;
-function setup(html){show('setup');$('setup').innerHTML=html}
+function setup(html){const scenery=$('sceneWrap');if(scenery?.closest('#setup'))document.body.append(scenery);show('setup');$('setup').innerHTML=html}
 /* ---------- online duel lobby ---------- */
 const DUEL_CODE=/^(?:[2-9A-HJ-NP-Z]{6}|[A-F0-9]{10})$/i;
 function inviteFromURL(url){const q=url.searchParams.get('duel')||url.hash.match(/^#duel-([^#]+)$/i)?.[1]||'';return DUEL_CODE.test(q)?q.toUpperCase():null}
@@ -2850,6 +2885,12 @@ function liveClock(){
  node.parentElement.classList.toggle('low',left<=5);
  $('liveArc')?.style.setProperty('stroke-dashoffset',201.06*(1-Math.min(1,left/25)));
  const sent=r.host?r.host_sent:r.guest_sent;
+ const surface=node.closest('.duelScreen');
+ if(!left&&!surface.classList.contains('waiting')){
+   if(document.activeElement===$('liveAnswer'))$('liveAnswer').blur();
+   surface.classList.add('waiting');
+   if($('liveStatus'))$('liveStatus').textContent='הזמן נגמר. מחכים לתוצאות…';
+ }
  for(const n of [$('liveAnswer'),$('liveSend'),$('liveSkip')])if(n)n.disabled=sent||!left||liveBusy;
 }
 async function liveAction(action,index,raw){
@@ -2898,7 +2939,7 @@ function duelFinishHeadline(r){
  const distance=Math.abs(alt(m.diff)).toLocaleString('he-IL');
  return '<header class="duelFinishHead"><small>ראש בראש · תוצאות</small><h3>'+win+'</h3><p>'+(m.diff===0?'שניכם סיימתם באותו גובה':esc(m.diff>0?r.host_name:r.guest_name)+' הגיע/ה '+distance+' מ׳ גבוה יותר · פער של '+Math.abs(m.diff)+' נק׳')+'</p></header>';
 }
-function duelFinishDetails(r){
+function duelFinishDetails(r,part='details'){
  const m=duelFinishModel(r,duelQuestions(r)),nameA=esc(r.host_name),nameB=esc(r.guest_name);
  const strips=[['a',nameA,m.hs],['b',nameB,m.gs]].map(([side,name,score])=>
   `<div class="duelStrip"><strong>${name}</strong><div class="duelTiles">${m.rounds.map((x,i)=>{
@@ -2908,7 +2949,8 @@ function duelFinishDetails(r){
  const turn=(x,n)=>`<div><b>${n}</b><span>${x.t===null?'לא זמין':x.t<0?'לא ענה':x.a?esc(x.a):'התשובה לא זמינה'}</span><small>${x.t>=0?esc(TIERS[x.t].n)+' · +'+x.p+' נק׳':x.t===null?'':'0 נק׳'}</small></div>`;
  const qbody=q=>`<div class="duelFinishAnswers">${turn(q.a,nameA)}${turn(q.b,nameB)}</div>`;
  const featured=m.highlight?`<article class="duelFocus card"><small>${m.decisive?'השאלה שהכריעה':'הפער הגדול ביותר בשאלה אחת'} · שאלה ${m.highlight.i+1}</small><h4>${esc(m.highlight.q)}</h4>${qbody(m.highlight)}</article>`:'';
- return `<section class="duelFinish card" aria-label="תוצאות לפי שאלה">${strips}</section>${featured}
+ if(part==='strips')return `<section class="duelFinish card duelResultStrips" aria-label="תוצאות לפי שאלה">${strips}</section>`;
+ return `${featured}
  <div class="duelFinishActions"><button id="duelRematch">רימאץ׳ עם שאלות חדשות</button><button id="duelShareResult" class="ghost">לשתף תוצאה</button></div>
  <details class="duelFinish card"><summary>כל שבע השאלות</summary>${m.rounds.map(q=>`<div class="duelFinishRound"><h4>${q.i+1}. ${q.q?esc(q.q):'השאלה לא זמינה'}</h4>${qbody(q)}</div>`).join('')}</details>`;
 }
@@ -2940,13 +2982,22 @@ function renderLiveDuel(r){
   const q=duelQuestions(r)[r.i];
   if(!q&&phase!=='end'){setup('<h3>ראש בראש</h3><p>'+duelError('update_required')+'</p><button id="liveBack">לתפריט</button>');$('liveBack').onclick=returnSocial;return}
   const liveForm=phase==='play'?'<form id="liveForm" autocomplete="off"><div class="field"><input id="liveAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" aria-label="תשובה" placeholder="הקלד תשובה…"><button class="go" id="liveSend" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></form>':'';
-  setup('<div class="duelScreen '+phase+'">'+(phase==='end'?duelFinishHeadline(r):
-    '<div class="duelLivePrompt"><div class="duelLiveMeta"><small>מול '+esc(r.host?r.guest_name:r.host_name)+'</small><div class="duelInRun" aria-label="ההתקדמות שלי">'+liveRoundStrip(r)+'</div></div><div class="qp"><div class="qhead"><div><span class="pill">שאלה '+(r.i+1)+' מתוך 7</span><p class="liveQuestion">'+esc(questionDisplay(q))+'</p></div>'+(phase==='play'?'<div class="ring" aria-label="זמן משותף"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bgc" cx="38" cy="38" r="32"/><circle class="fg" id="liveArc" cx="38" cy="38" r="32" stroke-dasharray="201.06"/></svg><b class="px" id="liveClock">25</b></div>':'')+'</div>'+liveForm+'</div></div>')+
+  const myTurns=r.host?r.host_turns:r.guest_turns;
+  const score=fmt(liveScore((myTurns||[]).slice(0,r.i+(phase==='reveal'?1:0))));
+  setup('<div class="duelScreen '+phase+'">'+(phase==='play'?'<div id="duelSoloScene"></div>':'')+(phase==='end'?duelFinishHeadline(r)+duelFinishDetails(r,'strips'):
+    '<div class="duelLivePrompt"><div class="duelLiveMeta"><small class="duelRoundPoints"><b>'+score+'</b> נק׳</small><div class="duelInRun" aria-label="ההתקדמות שלי">'+liveRoundStrip(r)+'</div></div><div class="qp"><div class="qhead"><div><span class="pill">שאלה '+(r.i+1)+' מתוך 7</span><p class="liveQuestion">'+esc(questionDisplay(q))+'</p></div>'+(phase==='play'?'<div class="ring" aria-label="זמן משותף"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bgc" cx="38" cy="38" r="32"/><circle class="fg" id="liveArc" cx="38" cy="38" r="32" stroke-dasharray="201.06"/></svg><b class="px" id="liveClock">25</b></div>':'')+'</div>'+liveForm+'</div></div>')+
    '<p id="liveMsg" role="status"></p><p id="liveStatus" role="status"></p><div id="livePlayers" class="duo"></div>'+
    (phase==='play'?'<button class="ghost" id="liveSkip">לוותר על השאלה</button>':
    phase==='reveal'?'<button id="liveNext">לשאלה הבאה</button>':duelFinishDetails(r)+'<button class="ghost" id="duelAddFriend">לשלוח בקשת חברות</button><p id="duelFriendStatus" role="status"></p>')+
    '<button id="liveBack" class="ghost">לחברתי</button></div>');
   if(phase==='play'){
+   const own=liveScore((myTurns||[]).slice(0,r.i));
+   S.menu=false;S.fol=0;climbers([{n:myName||'אתם',s:own}]);
+   mount($('duelSoloScene'),118);
+   S.cam=Math.max(0,Math.min(WH-S.vh,trail(own)[1]-S.vh*.62));
+   $('sceneWrap').classList.remove('hidden');$('ovB').innerHTML='';hudOv();
+   const marks=$('steps');
+   if(marks)marks.innerHTML=liveRoundStrip(r);
    $('liveForm').onsubmit=e=>{e.preventDefault();const raw=$('liveAnswer').value.trim();if(raw)liveAction('turn',r.i,raw)};
    $('liveSkip').onclick=()=>liveAction('turn',r.i,null);
    bindAnswerField($('liveAnswer'),()=>duelRoom?.i===r.i&&livePhase(duelRoom)==='play'&&!liveBusy?q:null);
@@ -2982,11 +3033,15 @@ function renderLiveDuel(r){
   }
  }
  const mine=r.host?r.host_sent:r.guest_sent,other=r.host?r.guest_sent:r.host_sent,ready=r.host?r.host_ready:r.guest_ready;
- const status=phase==='play'?(mine&&!other?'סיימתם ראשונים! מחכים לשחקן השני.':other&&!mine?'היריב סיים. עדיין אפשר לענות.':mine&&other?'שניכם סיימתם. חושפים את התשובות…':''):
+ const status=phase==='play'?(mine?'התשובה נשמרה. מחכים לתוצאות…':''):
              phase==='reveal'?(ready?'מחכים שהשחקן השני יעבור לשאלה הבאה.':'שניכם סיימתם או שהזמן נגמר. ממשיכים כשתהיו מוכנים.'):'';
  const liveStatus=$('liveStatus');
  if(liveStatus.textContent!==status)liveStatus.textContent=status;
  liveStatus.classList.toggle('liveNotice',phase==='play'&&!!mine!==!!other);
+ const surface=$('livePlayers').closest('.duelScreen');
+ const waiting=phase==='play'&&(!!mine||!(r.ms_left>0));
+ if(waiting&&!surface.classList.contains('waiting')&&document.activeElement===$('liveAnswer'))$('liveAnswer').blur();
+ surface.classList.toggle('waiting',waiting);
  if($('liveNext'))$('liveNext').disabled=ready||liveBusy;
  liveClock();
  if(phase==='end'){clearInterval(duelInterval);duelInterval=null;void syncTrophyHistory(true);void refreshTrophyMap(true)}
