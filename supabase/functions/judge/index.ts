@@ -41,6 +41,7 @@ const matchColorTopic=(topic:string) => {
  return color ? {color, food:m![1]==="מאכל"||m![1]==="אוכל"} : null;
 };
 const rubricIndex=new Map<string,{items:Map<string,number>;blocked:Set<string>}>();
+const officialDisplayMap=new Map<string,string>();
 for(const row of rubric){
  const items=new Map<string,number>();
  for(const [raw,grade,...aliases] of row.answers){
@@ -48,7 +49,12 @@ for(const row of rubric){
   for(const alias of [raw,...aliases])if(typeof alias==="string")items.set(normalizedAnswer(alias),grade);
  }
  const blocked=new Set(row.reject.map(normalizedAnswer));
- for(const topic of row.topics)rubricIndex.set(baseTopic(topic),{items,blocked});
+ for(const topic of row.topics){
+  const key=baseTopic(topic),prior=rubricIndex.get(key);
+  rubricIndex.set(key,prior?{items:new Map([...prior.items,...items]),blocked:new Set([...prior.blocked,...blocked])}:{items,blocked});
+  const displays="display_topics" in row&&Array.isArray(row.display_topics)?row.display_topics as unknown[]:[];
+  for(const label of displays)if(typeof label==="string")officialDisplayMap.set(baseTopic(label),key);
+ }
 }
 const figureType=(topic:string): "color"|"fact"|"open" => {
   if(matchColorTopic(topic)) return "color";
@@ -167,7 +173,7 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "bad_input" }, 400);
   }
   if (!input || typeof input !== "object") return reply({ error: "bad_input" }, 400);
-  const { q, a, choices } = input as Record<string, unknown>;
+  const { q, a, choices, q_key } = input as Record<string, unknown>;
   if (typeof q !== "string" || typeof a !== "string" || !q.trim() || !a.trim() ||
       q.length > 200 || a.length > 60) {
     return reply({ error: "bad_input" }, 400);
@@ -192,11 +198,14 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: false, name: "", rare: 0 });
     }
 
-    const calibrated=rubricIndex.get(baseTopic(q));
+    const topic=baseTopic(q),mappedTopic=officialDisplayMap.get(topic);
+    const claimed=typeof q_key==="string"&&q_key.length<=200?baseTopic(q_key):null;
+    const keyForCatalog=mappedTopic&&(!claimed||claimed===mappedTopic)?mappedTopic:topic;
+    const calibrated=rubricIndex.get(keyForCatalog);
     if(calibrated?.blocked.has(normalized))return reply({ok:false,name:"",rare:0,source:"catalog"});
     const exact=calibrated?.items.get(normalized);
     if(exact!==undefined)return reply({ok:true,name:answer,rare:exact>=4?3:exact>=3?1:0,tier:exact,source:"catalog"});
-    const known = localDecision(q, normalized);
+    const known = localDecision(keyForCatalog, normalized);
     if (known !== null) return reply({ ok: known, name: known ? answer : "", rare: known ? 1 : 0 });
 
     if (!key) return reply({ error: "judge_unavailable" }, 503);
