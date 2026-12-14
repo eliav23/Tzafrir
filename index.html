@@ -356,7 +356,7 @@ body.mountain-viewer #progress #peakRoad{margin-bottom:0}
 body.mountain-viewer :is(#progress,#mountainOverlay) .mountainTrail{padding-bottom:0;background:#142538}
 body.mountain-viewer :is(#progress,#mountainOverlay) .mountainTrail:after{content:'תחילת המסלול';display:grid;place-items:start center;padding-top:20px;min-height:38svh;box-sizing:border-box;font-weight:900;color:#f5d893;background:linear-gradient(#142c3a1a,#142538f3),url(maps/home-service.svg) center bottom/100% auto;border-top:1px solid #b9bc8370}
 body.mountain-viewer #progress #mapViewerExit{display:grid;place-content:center;position:fixed;top:max(11px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));z-index:40;width:45px;height:45px;margin:0;padding:0;background:#142744eb;color:#fcf4df;border:1px solid #e6c789;border-radius:50%;font-size:26px}
-body.mountain-viewer .trailReward.isReady{cursor:default}
+body.mountain-viewer .trailReward.isReady{cursor:pointer}
 </style>
 <style data-nav-edge="28">
 /* Keep the dock flush with the visible viewport; its background covers the iOS gesture area. */
@@ -597,6 +597,22 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
 <style>.socialWa{display:inline-grid;place-content:center;min-height:43px;padding:4px 12px;border:1px solid #7bbfa4;background:#173b36;border-radius:12px;color:#e4fff2;text-decoration:none;font-weight:800}.socialWa.hidden{display:none}</style>
 <style>.duelScreen.solo-climb #livePlayers,.duelScreen.solo-climb #liveNext,.duelScreen.solo-climb #liveStatus{display:none}</style>
 <style>.duelScreen.end #livePlayers .duelTerrain{height:clamp(285px,48svh,420px)}</style>
+<style data-chest-celebration>
+#chestCelebration{width:min(91%,380px);padding:0;color:#fff4d2;border:2px solid #eecc7c;border-radius:19px;background:#17264c;box-shadow:0 14px 0 #091225;text-align:center}
+#chestCelebration::backdrop{background:#060c20d9}
+.chestPanel{display:grid;gap:14px;padding:22px;background:radial-gradient(circle at 50% 46%,#4e57a9,#1e315a 62%,#132343)}
+.chestPanel h2{font-size:34px;line-height:1;margin:0}.chestPanel small{color:#d4d9f0}
+.chestVisual{display:grid;place-items:center;min-height:104px}.chestVisual svg{width:100px;height:100px;filter:drop-shadow(0 4px 2px #0c122c) drop-shadow(0 0 18px #ffcb686d)}
+#chestItems{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+#chestItems>div{background:#152746;border:1px solid #8390c1;border-radius:11px;padding:8px;display:grid;justify-items:center;align-items:center}
+#chestItems b{color:#ffdc72;font-size:30px}
+#chestItems svg{width:36px;height:36px}
+.chestRevealed .chestVisual{min-height:48px}.chestRevealed .chestVisual svg{width:52px;height:52px;animation:chestBurst .55s ease-out both}
+@keyframes chestBurst{0%{transform:scale(.6) rotate(-10deg)}42%{transform:scale(1.5) rotate(6deg);filter:drop-shadow(0 0 30px gold)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.chestRevealed .chestVisual svg{animation:none}}
+html[data-reduce-motion=true] .chestRevealed .chestVisual svg{animation:none}
+.chestInline{color:#ffe49c;font-size:12px}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -763,7 +779,7 @@ td.s{font-weight:700;text-align:end}
   <div class="modes"><button class="mode" id="bDuel" disabled><b>ראש בראש</b><span>שני שחקנים באותו סיבוב, שאלה־שאלה.</span><i>2 שחקנים</i></button><button class="mode" id="bParty" disabled><b>פינג'אן רותח</b><span>מעבירים את הטלפון במעגל. הפינג'אן רותח בזמן אקראי, ומי שמחזיק אותו נכווה.</span><i>3–10 שחקנים</i></button></div>
   <button type="button" class="mode hidden" id="groupLaunch"><b>חדר חברים</b><span>אותן שאלות יחד · 2–4 שחקנים</span></button><div class="sec card hidden" id="groupInbox" aria-label="חדרים והזמנות"></div>
   <details class="sec card socialRank" id="duelHistoryPanel"><summary>משחקים קודמים</summary><p id="duelHistoryStatus" role="status"></p><div id="duelHistoryList"></div></details>
-  <div class="sec card hidden" id="duelNotices"></div><div class="sec card" id="friendsBox"><h4>חברים</h4><p>טוען…</p></div><div class="sec card clan" id="clanBox"></div>
+  <div class="sec card hidden" id="duelNotices"></div><div class="sec card" id="friendsBox"><h4>חברים</h4><p>טוען…</p></div><div class="sec card clan" id="clanBox"></div><button type="button" class="mode hidden" id="clanChatLaunch">צ׳אט לקלאן</button>
   <div class="sec card socialRank"><h4 style="margin:18px 0 6px">טבלת הקלאנים · היום</h4><table><tbody id="ctb"></tbody></table></div>
 </section>
 <section id="characters" class="hidden">
@@ -1881,20 +1897,46 @@ function renderPeak(profile,state=trophyState(profile.xp)){
  root.querySelectorAll('[data-peak-id]').forEach(b=>b.onclick=()=>{if(choosePeak(b.dataset.peakId)){cue('tab');renderWardrobe();root.querySelector('[data-peak-id="'+activePeakId+'"]')?.focus({preventScroll:true})}});
  $('roadToSocial').onclick=()=>openHub('social');
  $('exploreTrophyMap').onclick=openMountainViewer;
- root.querySelectorAll('[data-map-chest]').forEach(b=>b.onclick=async()=>{
-  if(b.disabled)return;
-  b.disabled=true;
-  const id=b.dataset.mapChest,result=await claimTrophyChest(id);
-  if(result.status!=='opened'){
-   b.disabled=false;
-   const note=$('trailOpenNote');if(note)note.textContent=result.status==='already_open'?'התיבה כבר נפתחה.':'לא הצלחנו לפתוח את התיבה כרגע. אפשר לנסות שוב.';
-   return;
-  }
-  cue('unlock');renderWardrobe();
-  const {coins,accessory}=result.reward;
-  const items=[coins?coins+' מטבעות':'',accessory?CHEST_ACCESSORIES[accessory].name:''].filter(Boolean);
-  $('trailOpenNote').textContent='בתיבה חיכו: '+items.join(' ו־')+'.';
- });
+ root.querySelectorAll('[data-map-chest]').forEach(b=>b.onclick=()=>openTrailChest(b));
+}
+
+async function openTrailChest(button){
+ if(button.disabled||document.getElementById('chestCelebration'))return;
+ button.disabled=true;
+ const id=button.dataset.mapChest,result=await claimTrophyChest(id);
+ if(result.status!=='opened'){
+  button.disabled=false;
+  const text=result.status==='already_open'?'התיבה כבר נפתחה.':result.status==='locked'?'צריך עוד גביעים כדי לפתוח.':'לא הצלחנו לשמור את הפרס. נסו שוב.';
+  const msg=document.createElement('span');msg.setAttribute('role','status');msg.className='chestInline';msg.textContent=text;button.after(msg);setTimeout(()=>msg.remove(),3000);return;
+ }
+ const {coins,accessory}=result.reward;
+ const item=accessory?CHEST_ACCESSORIES[accessory]:null;
+ const items=[coins?coins+' מטבעות':'',item?.name].filter(Boolean);
+ const overlay=button.closest('#mountainScroll');
+ if(overlay&&button.isConnected){
+  const opened=document.createElement('div');opened.className='trailReward opened';opened.innerHTML=TRAIL_CHEST+'<span><b>התיבה נפתחה</b></span>';
+  button.replaceWith(opened);
+ }
+ renderWardrobe();
+ const dialog=document.createElement('dialog');dialog.id='chestCelebration';dialog.setAttribute('aria-labelledby','chestTitle');
+ dialog.innerHTML='<div class="chestPanel"><small>דרך הגביעים</small><h2 id="chestTitle">תיבת פסגה</h2>'+
+  '<div class="chestVisual" aria-hidden="true">'+TRAIL_CHEST+'</div>'+
+  '<button type="button" id="chestShow">לפתוח!</button><div id="chestItems" class="hidden" role="status">'+
+  (coins?'<div><b>+'+fmt(coins)+'</b><span>מטבעות</span></div>':'')+
+  (item?'<div>'+prizeIcon(item.slot)+'<span>'+esc(item.name)+'</span></div>':'')+
+  '</div><button type="button" class="hidden" id="chestClose">מעולה</button></div>';
+ document.body.append(dialog);
+ const close=()=>{dialog.remove();const f=overlay?$('mapViewerExit'):$('exploreTrophyMap');f?.focus({preventScroll:true});};
+ dialog.addEventListener('close',close,{once:true});
+ const show=$('chestShow'),finish=$('chestClose');
+ show.onclick=()=>{
+  dialog.classList.add('chestRevealed');show.classList.add('hidden');$('chestItems').classList.remove('hidden');finish.classList.remove('hidden');
+  $('chestTitle').textContent='הפרס שלך';cue('unlock');finish.focus();
+ };
+ finish.onclick=()=>dialog.close();
+ const note=$('trailOpenNote');
+ if(note)note.textContent='בתיבה חיכו: '+items.join(' ו־')+'.';
+ if(typeof dialog.showModal==='function'){dialog.showModal();show.focus();}else close();
 }
 
 // Earned, browser-local trophy chests. No purchases, rerolls or transferable balances.
@@ -2414,7 +2456,7 @@ function openMountainViewer(ev){
  if(!trail)return;
  for(const btn of trail.querySelectorAll('button')){
   if(btn.hasAttribute('data-peak-id'))btn.remove();
-  else{const label=document.createElement('div');label.className=btn.className;label.innerHTML=btn.innerHTML;btn.replaceWith(label);}
+  else if(btn.hasAttribute('data-map-chest')){btn.inert=false;btn.onclick=()=>openTrailChest(btn);}
  }
  const bands=[...trail.querySelectorAll('.trailBand')];
  bands.forEach((el,i)=>el.dataset.ascentZone=PEAK_WORLDS.at(-1-i).id);
@@ -3703,6 +3745,81 @@ async function receiveLink(){
 document.addEventListener('tz-online-deck-ready',receiveLink);
 document.addEventListener('tz-profile-ready',receiveLink);
 void receiveLink();void receiveFriend();
+// Private clan chats. They do not use the public, legacy clan code as authorization.
+const clanLaunch=$('clanChatLaunch');
+let clanEpoch=0, clanTick=null;
+function leaveClanView(){clanEpoch++;clearInterval(clanTick);clanTick=null;}
+async function crpc(op,tid=null,data={}){
+ if(mode!=='supa'||!sb||!me)return {error:'auth'};
+ try{const r=await sb.rpc('tsafrir_clan_chat',{op,tid,payload:{name:myName||'מכניסט',...data}});return r.error?{error:'network'}:r.data||{error:'network'};}catch{return {error:'network'};}
+}
+const clanError=e=>({already:'יש לך כבר צ׳אט לקלאן.',owner:'רק מי שפתח את הצ׳אט יכול להזמין.',invite:'צריך לקבל את ההזמנה לפני שנכנסים.'}[e]||err(e));
+function clanBack(){leaveClanView();back();}
+function clanFrame(html){frame(html);$('groupBack').onclick=clanBack;}
+async function clanList(){
+ stop();stopDuelView();leaveClanView();
+ clanFrame('<h3>צ׳אט לקלאן</h3><p>צ׳אט פרטי לחברים שמוזמנים ומאשרים. קוד הקלאן הקיים לא פותח את הצ׳אט.</p><div id="clanThreads">טוען…</div><form id="clanThreadCreate"><input id="clanThreadName" class="tin" maxlength="24" aria-label="שם הצ׳אט" placeholder="שם הצ׳אט"><button type="submit">לפתוח צ׳אט פרטי</button></form>');
+ const e=clanEpoch,listNode=$('clanThreads');
+ if(myClan()?.n)$('clanThreadName').value=myClan().n;
+ $('clanThreadCreate').onsubmit=async event=>{event.preventDefault();const button=event.submitter,label=$('clanThreadName').value.trim();if(!label||button.disabled)return;button.disabled=true;
+  const r=await crpc('create',null,{label});if(!button.isConnected)return;
+  if(r.error){say(clanError(r.error));button.disabled=false;}else void showClan(r.id);
+ };
+ const list=await crpc('list');if(e!==clanEpoch||!listNode.isConnected)return;
+ if(!Array.isArray(list)){listNode.textContent=clanError(list.error);return;}
+ listNode.innerHTML=list.map(t=>'<div class="row"><b>'+esc(t.label)+'</b><button class="ghost" data-clan-thread="'+esc(t.id)+'" data-accepted="'+t.accepted+'">'+(t.accepted?'לפתוח צ׳אט':'לאשר הצטרפות')+'</button>'+(t.accepted?'':'<button class="ghost" data-clan-decline="'+esc(t.id)+'">לדחות</button>')+'</div>').join('')||'עוד אין צ׳אטים.';
+ for(const b of listNode.querySelectorAll('[data-clan-thread]'))b.onclick=async()=>{b.disabled=true;const id=b.dataset.clanThread;if(b.dataset.accepted!=='true'){const a=await crpc('accept',id);if(!b.isConnected)return;if(a.error){say(clanError(a.error));b.disabled=false;return;}}void showClan(id);};
+ for(const b of listNode.querySelectorAll('[data-clan-decline]'))b.onclick=async()=>{b.disabled=true;const a=await crpc('leave',b.dataset.clanDecline);if(!b.isConnected)return;if(a.error){say(clanError(a.error));b.disabled=false;}else void clanList();};
+}
+async function showClan(id){
+ leaveClanView();const e=clanEpoch;
+ const data=await crpc('read',id);
+ if(e!==clanEpoch||!$('clanThreads'))return;
+ if(data.error){say(clanError(data.error));return;}
+ clanFrame('<h3>'+esc(data.label)+'</h3><small id="clanMemberCount"></small><div id="groupChatLog" role="log" aria-label="צ׳אט הקלאן"></div><form id="groupChatForm"><input id="clanSay" class="tin" maxlength="180" aria-label="הודעה" placeholder="הודעה לקלאן"><button type="submit">לשלוח</button></form>'+
+  '<button id="clanOpenGame">לפתוח משחק לקלאן · עד 4</button>'+(data.owner?'<details><summary>להזמין חברים לצ׳אט</summary><div id="clanInviteChoices"></div></details>':'<button class="ghost" id="clanLeaveChat">לצאת מהצ׳אט</button>')+'<button class="ghost" id="clanChatList">כל הצ׳אטים</button>');
+ $('clanChatList').onclick=clanList;
+ function refresh(data){
+  if(e!==clanEpoch||!$('clanChatList'))return;
+  if(data.error){say(clanError(data.error));return;}
+  $('clanMemberCount').textContent=data.members+' בצ׳אט';
+  const log=$('groupChatLog'),signature=JSON.stringify(data.feed);
+  if(log.dataset.signature===signature)return;log.dataset.signature=signature;
+  log.innerHTML=data.feed.map(f=>'<p><b>'+esc(f.nickname)+':</b> '+esc(f.body)+(f.active_room?' <button class="ghost" data-clan-game="'+esc(f.active_room)+'">להצטרף</button>':f.invitation?' <small>ההזמנה כבר לא פתוחה</small>':'')+'</p>').join('')||'<p>אין הודעות בשבעת הימים האחרונים.</p>';log.scrollTop=log.scrollHeight;
+  for(const button of log.querySelectorAll('[data-clan-game]'))button.onclick=async()=>{button.disabled=true;const joined=await rpc('join',button.dataset.clanGame);if(!button.isConnected)return;if(joined.error){say(err(joined.error));button.disabled=false;}else {leaveClanView();watch(joined);}};
+ }
+ refresh(data);
+ let sending=false;
+ $('groupChatForm').onsubmit=async event=>{event.preventDefault();const field=$('clanSay'),body=field.value.trim();if(sending||!body)return;sending=true;
+  try{const result=await crpc('post',id,{body});if(!field.isConnected)return;if(!result.error&&field.value.trim()===body)field.value='';refresh(result);}
+  finally{sending=false;}
+ };
+ $('clanOpenGame').onclick=async()=>{const button=$('clanOpenGame');if(button.disabled)return;button.disabled=true;
+  const opened=await rpc('create',null,{cap:4});if(!button.isConnected)return;
+  if(opened.error){say(err(opened.error));button.disabled=false;return;}
+  const sent=await crpc('game',id,{room:opened.code});if(!button.isConnected)return;
+  leaveClanView();watch(opened);say(sent.error?'החדר נפתח, אבל ההצעה לא פורסמה בצ׳אט.': 'הצעת המשחק פורסמה בקלאן.');
+ };
+ if($('clanLeaveChat'))$('clanLeaveChat').onclick=async()=>{const r=await crpc('leave',id);if(r.error)say(clanError(r.error));else void clanList();};
+ if(data.owner){
+  const f=await friendsRPC('list_v2'),box=$('clanInviteChoices');if(e!==clanEpoch||!box)return;
+  box.innerHTML=(f.links||[]).filter(x=>x.state==='accepted').map(x=>'<button class="ghost" data-clan-invite="'+esc(x.friend_id)+'">'+esc(x.nickname||'חבר/ה')+'</button>').join('')||'<p>אין חברים מאושרים להזמנה.</p>';
+  for(const b of box.querySelectorAll('[data-clan-invite]'))b.onclick=async()=>{b.disabled=true;const r=await crpc('invite',id,{target:b.dataset.clanInvite});if(!b.isConnected)return;if(r.error){say(clanError(r.error));b.disabled=false;}else{b.textContent='נשלחה הזמנה';say('ההזמנה מופיעה אצל החבר בצ׳אט לקלאן.');}};
+ }
+ if(e!==clanEpoch)return;
+ clanTick=setInterval(async()=>{if(e!==clanEpoch||!$('clanChatList')||local.classList.contains('hidden')){leaveClanView();return;}if(document.hidden||sending)return;refresh(await crpc('read',id));},2900);
+}
+async function probeClan(){
+ const r=await crpc('list');if(!Array.isArray(r))return;
+ clanLaunch.classList.remove('hidden');
+ const count=r.filter(x=>!x.accepted).length;
+ clanLaunch.textContent=count?'צ׳אט לקלאן · '+count+' הזמנות':'צ׳אט לקלאן';
+}
+clanLaunch.onclick=clanList;
+document.addEventListener('tz-online-deck-ready',probeClan);
+setInterval(()=>{if(!document.hidden&&!$('social').classList.contains('hidden'))void probeClan();},8000);
+void probeClan();
+
 })();
 
 }
