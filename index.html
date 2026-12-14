@@ -117,6 +117,13 @@ main{max-width:760px;margin:0 auto;padding:0 16px 48px}
 #seasonDetails{margin-top:14px}
 #seasonDetails summary{font-size:14px;color:var(--ink);cursor:pointer;padding:8px 0}
 
+ .hubNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 16px}
+.hubNav button{font-size:clamp(12px,3.6vw,16px);padding:9px 2px;min-height:44px;white-space:nowrap}
+.hubNav button[aria-current=page]{color:#dcfff2;border-color:#5ecda3;background:#284b49}
+.hubTitle{margin:8px 0 16px}.hubTitle h2{margin:0}.hubTitle p{margin:5px 0 0;color:var(--mute)}
+.homeLook,.socialRank{padding:12px 15px;margin:10px 0}
+.homeLook .wardrobeTop{margin:0}.homeLook .ghost{font-size:13px;align-self:center;flex:none}
+#experienceCard{margin:12px 0}
 #loadmsg{color:var(--mute);font-size:13px;margin:12px 0 0;text-align:center}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td{padding:9px 4px;border-bottom:1px solid var(--line)}
@@ -124,30 +131,42 @@ td.n{color:var(--sand);font-weight:900;width:28px}
 td.r{color:var(--mute);font-size:13px}
 td.s{font-weight:700;text-align:end}
 </style>
+<nav id="hubNav" class="hubNav" aria-label="מסכי המשחק">
+  <button type="button" class="ghost" data-hub="menu" aria-current="page">בית</button>
+  <button type="button" class="ghost" data-hub="social">חברתי</button>
+  <button type="button" class="ghost" data-hub="characters">דמויות</button>
+  <button type="button" class="ghost" data-hub="progress">התקדמות</button>
+</nav>
 <section id="menu">
-  <div class="hero">
+<div class="hero">
     <h1>אתה <em>אחד בצפריריון</em>?</h1>
     <p>שאלה פתוחה ו-25 שניות. תשובה טובה מקדמת אותך. תשובה נדירה מקדמת אותך יותר ונותנת מטבעות לדמויות. הפסגה שמורה לרמטכ"ל.</p>
   </div>
-  <div class="card hidden" id="nameBox" style="padding:14px 16px;display:grid;gap:8px;margin-bottom:14px"><b>איך קוראים לך בטבלה?</b><div style="display:flex;gap:8px"><input class="tin" id="nm" maxlength="16" placeholder="כינוי"><button id="nameSave" style="flex:none">שמור</button></div></div>
-  <div class="card" id="progressCard" aria-label="הדמות וההתקדמות שלי"></div>
-  <div class="daily card">
+<div class="card hidden" id="nameBox" style="padding:14px 16px;display:grid;gap:8px;margin-bottom:14px"><b>איך קוראים לך בטבלה?</b><div style="display:flex;gap:8px"><input class="tin" id="nm" maxlength="16" placeholder="כינוי"><button id="nameSave" style="flex:none">שמור</button></div></div>
+<div id="homeLook"></div>
+<div class="daily card">
     <div class="t"><span id="dIns"></span><div><h3 id="dTitle">הגיבוש היומי</h3><p id="dSub">7 שאלות, אותן שאלות לכל החבר'ה. ניסיון אחד ביום.</p></div></div>
     <button id="bDaily" disabled>לצאת למסע</button>
   </div>
-  <div class="modes">
-    <button class="mode" id="bFree" disabled><b>אימון חופשי</b><span>מאגר מתחלף, בלי לחזור לנושאים ששיחקת לאחרונה כשיש חלופות.</span><i>סולו</i></button>
-    <button class="mode" id="bDuel" disabled><b>ראש בראש</b><span>שני שחקנים באותו סיבוב, שאלה־שאלה.</span><i>2 שחקנים</i></button>
-    <button class="mode" id="bParty" disabled><b>פינג'אן רותח</b><span>מעבירים את הטלפון במעגל. הפינג'אן רותח בזמן אקראי, ומי שמחזיק אותו נכווה.</span><i>3–10 שחקנים</i></button>
-  </div>
-  <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
-  <p id="loadmsg">טוען את המאגר…</p>
-  <div class="sec"><h4>תשובות ועדת הקבלה</h4><div class="tiers" id="tiers"></div></div>
-  <div class="sec"><h4>הדרגות בדרך לפסגה</h4><div class="ladder" id="ladder"></div></div>
-  <div class="sec card hidden" id="duelNotices"></div>
-  <div class="sec card" id="friendsBox"><h4>חברים</h4><p>טוען…</p></div>
-  <div class="sec card clan" id="clanBox"></div>
-  <div class="sec card" style="padding:16px 18px"><h4>טבלת המחזור · היום</h4><table><tbody id="tb"></tbody></table><h4 style="margin:18px 0 6px">טבלת הקלאנים · היום</h4><table><tbody id="ctb"></tbody></table><details id="seasonDetails"><summary>טבלת צפריר מצטברת</summary><p>סך נקודות מהגיבושים היומיים, מספר ימי משחק וממוצע לגיבוש.</p><table><thead><tr><th>#</th><th>שחקן</th><th>סך</th><th>ימים</th><th>ממוצע</th></tr></thead><tbody id="seasonStats"></tbody></table></details><p id="bnote" style="color:var(--mute);font-size:13px;margin:8px 0 0">מתחבר לטבלה…</p></div>
+<div class="modes"><button class="mode" id="bFree" disabled><b>אימון חופשי</b><span>מאגר מתחלף, בלי לחזור לנושאים ששיחקת לאחרונה כשיש חלופות.</span><i>סולו</i></button></div>
+<div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
+<p id="loadmsg">טוען את המאגר…</p>
+</section>
+<section id="social" class="hidden">
+  <div class="hubTitle"><h2>חברתי</h2><p>ראש בראש משני טלפונים, או פינג׳אן סביב טלפון אחד.</p></div>
+  <div class="modes"><button class="mode" id="bDuel" disabled><b>ראש בראש</b><span>שני שחקנים באותו סיבוב, שאלה־שאלה.</span><i>2 שחקנים</i></button><button class="mode" id="bParty" disabled><b>פינג'אן רותח</b><span>מעבירים את הטלפון במעגל. הפינג'אן רותח בזמן אקראי, ומי שמחזיק אותו נכווה.</span><i>3–10 שחקנים</i></button></div>
+  <div class="sec card hidden" id="duelNotices"></div><div class="sec card" id="friendsBox"><h4>חברים</h4><p>טוען…</p></div><div class="sec card clan" id="clanBox"></div>
+  <div class="sec card socialRank"><h4 style="margin:18px 0 6px">טבלת הקלאנים · היום</h4><table><tbody id="ctb"></tbody></table></div>
+</section>
+<section id="characters" class="hidden">
+  <div class="hubTitle"><h2>דמויות</h2><p>בוחרים מי יטפס איתך. דמויות חדשות נפתחות במטבעות מהמשחק.</p></div>
+  <div class="card" id="progressCard" aria-label="הדמות וההתקדמות שלי"></div>
+</section>
+<section id="progress" class="hidden">
+  <div class="hubTitle"><h2>התקדמות</h2><p>ניסיון מצטבר, דרגות וניקוד מול שאר השחקנים.</p></div>
+  <div id="experienceCard" class="card rewards"></div>
+  <div class="sec card rewards"><b>איך מתקדמים?</b><span>בכל אימון או גיבוש שהשלמת עם תשובה תקינה אחת לפחות: 10 נק׳ ניסיון לסיבוב ועוד 5 לכל תשובה תקינה.</span><span>מטבע אחד על ״קרייזי סיירות״ ושניים על ״אחד בצפריריון״. הניסיון והמטבעות נשמרים כאן בדפדפן; תוצאות הגיבוש נכנסות לטבלה המשותפת כשיש חיבור.</span></div>
+  <div class="sec"><h4>תשובות ועדת הקבלה</h4><div class="tiers" id="tiers"></div></div><div class="sec"><h4>הדרגות בדרך לפסגה</h4><div class="ladder" id="ladder"></div></div><div class="sec card" style="padding:16px 18px"><h4>טבלת המחזור · היום</h4><table><tbody id="tb"></tbody></table><details id="seasonDetails"><summary>טבלת צפריר מצטברת</summary><p>סך נקודות מהגיבושים היומיים, מספר ימי משחק וממוצע לגיבוש.</p><table><thead><tr><th>#</th><th>שחקן</th><th>סך</th><th>ימים</th><th>ממוצע</th></tr></thead><tbody id="seasonStats"></tbody></table></details><p id="bnote" style="color:var(--mute);font-size:13px;margin:8px 0 0">מתחבר לטבלה…</p></div>
 </section>
 
 <style>
@@ -569,7 +588,7 @@ function practiceQuestions(n,party=false){
  const key=party?'tz-party-deck-v7':'tz-practice-deck-v7';
  const old=ls.get(key),history=Array.isArray(old)?old.filter(x=>typeof x==='string').slice(-180):[];
  const index=new Map(history.map((k,i)=>[k,i]));
- const pool=shuffle(PLAY_CATS.length?PLAY_CATS:CATS,Math.random).sort((a,b)=>(index.get(a.p)??-1)-(index.get(b.p)??-1));
+ const pool=shuffle([...(PLAY_CATS.length?PLAY_CATS:CATS),...freshConceptQuestions()],Math.random).sort((a,b)=>(index.get(a.p)??-1)-(index.get(b.p)??-1));
  const out=[],used=new Set();
  let mixed=0;
  for(const c of pool){
@@ -628,7 +647,74 @@ function typoSuggestion(q,raw){const k=norm(raw);if(!q||!q.cat||k.length<5||k.le
  }
  return candidate&&(!q.L||norm(candidate)[0]===q.L)?candidate:null
 }
-/* ---------- answer field: typo previews before submit, never on submit ---------- */
+/* Category suggestions match this question and a canonical playable answer, not merely similar-looking text. */
+const CONCEPT_RULES=[
+ [/בריכה|בריכת שחייה/,[
+  ['כימיקלים','יוד|כלור|ברום|טבליות כלור|כלור נוזלי|כלור גרגירי|היפוכלוריט|נתרן היפוכלוריט|סידן היפוכלוריט|חומצה ציאנורית|חומר חיטוי|חומרי חיטוי|מייצב כלור|סודיום היפוכלוריט'],
+  ['ציוד הצלה','מוט הצלה|חבל הצלה|גלגל הצלה|מצוף הצלה'],
+  ['ציוד ניקוי','סקימר|מברשת בריכה|רובוט לניקוי הבריכה|רובוט ניקוי'],
+  ['משקפת','משקפי שחייה|משקפת שחייה']]],
+ [/בספרייה|ספרייה/,[
+  ['ספרים','רומן מתח|ספר דקדוק|ספר בלשי|ספר מדע בדיוני|אנציקלופדיה|מילון'],
+  ['עמדת השאלה','מחשב השאלה|קורא כרטיסי ספרייה']]],
+ [/בשדה תעופה|בשדה התעופה/,[
+  ['בידוק ביטחוני','סורק מזוודות|שער מגנומטר|שיקוף מזוודות|מגש בידוק'],
+  ['לוח טיסות','מסך המראות|מסך נחיתות|לוח שערים']]],
+ [/משהו שמחברים לחשמל/,[
+  ['מחשב','מחשב גיימינג|מחשב נייח|מחשב שולחני'],
+  ['מקרר','מקרר יינות|מקרר משרדי|מיני מקרר'],
+  ['מנורה','מנורת קריאה|מנורת שולחן|מנורת לילה']]],
+ [/מחוץ לבית|לוקחים לשטח|לטיול מכינה/,[
+  ['פנס','פנס לד|פנס לדים|פנס כיס'],
+  ['שק שינה','שק שינה פוך|שק שינה חורפי|שק שינה לקיץ'],
+  ['אוהל','אוהל ארבעה אנשים|אוהל מתקפל|אוהל קמפינג']]],
+ [/כלי כתיבה|בכל כיתה/,[
+  ['טוש','טוש מחיק|טוש פרמננט|טוש ללוח|טוש לורד'],
+  ['מחברת','מחברת שורות|מחברת ספירלה|מחברת משבצות']]],
+ [/ספורט שמשחקים בו עם מחבט|ענף ספורט/,[
+  ['טניס','טניס זוגות|טניס יחידים'],
+  ['פינג פונג','טניס שולחן']]],
+ [/יסוד כימי/,[['חמצן','או2|oxygen'],['נתרן','סודיום'],['אשלגן','פוטסיום']]],
+ [/כלי נגינה|כלי מיתר/,[
+  ['גיטרה','גיטרה קלאסית|גיטרה אקוסטית|גיטרה חשמלית|גיטרה שבעה מיתרים'],
+  ['פסנתר','פסנתר כנף|פסנתר עומד']]],
+ [/משהו שיש לו גלגלים|כלי תחבורה/,[
+  ['אוטובוס','אוטובוס קומותיים|אוטובוס מפרקי'],
+  ['משאית','משאית ארגז|משאית קירור|משאית הובלה']]]
+].map(([question,links])=>[question,links.map(([target,sources])=>[target,new Set(sources.split('|').map(norm))])]);
+function conceptSuggestion(q,raw){
+ if(!q?.cat||!q.items||judge(q,raw))return null;
+ const key=norm(raw);if(key.length<2||key.length>60)return null;
+ for(const [question,links] of CONCEPT_RULES){
+  if(!question.test(q.key||q.t))continue;
+  for(const [target,sources] of links){
+   if(!sources.has(key))continue;
+   const it=q.items.find(item=>norm(item.c)===norm(target));
+   if(it&&(!q.L||norm(it.c)[0]===q.L))return it.c;
+  }
+ }
+ return null;
+}
+function answerSuggestion(q,raw){
+ const concept=conceptSuggestion(q,raw);
+ if(concept)return {value:concept,kind:'concept'};
+ const typo=typoSuggestion(q,raw);
+ return typo?{value:typo,kind:'typo'}:null;
+}
+function freshConceptQuestions(){
+ // Practice-only: do not change previously published daily decks or synchronized duels.
+ const make=(family,p,rows)=>({n:family,family,p,k:0,letters:[],items:rows.map(([c,t])=>({c,t,z:t>=4?20:38,keys:[norm(c)]}))});
+ return [
+  make('חיים','מה אפשר למצוא בבריכה ציבורית?',[
+   ['מים',2],['מציל',2],['כימיקלים',3],['משקפת',3],['מסלולי שחייה',3],['סולם',3],['קרש שחייה',3],['ציוד הצלה',3],['ציוד ניקוי',3],['בור ניקוז',4],['תעלת גלישה',4],['שעון קצב לשחייה',4],['מיכל איזון',5]]),
+  make('תרבות','מה אפשר למצוא בספרייה ציבורית?',[
+   ['ספרים',2],['ספרנים',2],['מדפים',2],['כרטיס ספרייה',3],['שולחן קריאה',3],['עמדת השאלה',3],['מועדון קריאה',3],['מחשבים',3],['עגלת החזרת ספרים',4],['קורא מיקרופילם',5],['ספרים בכתב ברייל',4],['תיבת החזרות',4]]),
+  make('תחבורה','מה אפשר למצוא בשדה תעופה?',[
+   ['מטוסים',2],['מזוודות',2],['מסוע מזוודות',3],['לוח טיסות',3],['בידוק ביטחוני',3],['דלפק צ׳ק אין',3],['שער עלייה למטוס',3],['מגדל פיקוח',3],['דיוטי פרי',3],['גשר עלייה למטוס',4],['גורר מטוסים',4],['רכב לכיול אורות מסלול',5]])
+ ];
+}
+
+/* ---------- answer field: optional suggestions before submit ---------- */
 const typoFields=new WeakMap();
 function bindTypo(input,getQuestion){
  let st=typoFields.get(input);
@@ -648,9 +734,10 @@ function bindTypo(input,getQuestion){
    if(!input.isConnected||input.closest('.hidden')||qFor()!==q||input.value!==raw||composing)return;
    // Do not replace text during an edit in the middle of the input.
    if(document.activeElement===input&&(input.selectionStart!==raw.length||input.selectionEnd!==raw.length))return;
-   const fixed=typoSuggestion(q,raw);if(!fixed)return;
-   original=raw;applied=fixed;
-   label.textContent='התכוונת ל־'+fixed+'?';
+   const suggested=answerSuggestion(q,raw);if(!suggested)return;
+   original=raw;applied=suggested.value;
+   label.textContent=suggested.kind==='concept'?'בקטגוריה הזאת: '+suggested.value:'התכוונת ל־'+suggested.value+'?';
+   accept.textContent='להשתמש בהצעה';
    notice.hidden=false;notice.style.display='flex'
   },450)
  }
@@ -669,6 +756,10 @@ function examples(q){if(q.cat){const s=[...q.items].sort((a,b)=>b.z-a.z);
 const israelDay=(d=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 let today=israelDay();
 const MASKS={
+ capybara:{"0":".......g........","1":"......oo........","2":".....oooo.......","3":"......oo........","4":"....bb..........","5":"...bkkb.........","6":"..bkkkkkkkb.....","7":"..bkkkkkkkkb....","8":"..bkkekkkkkb....","9":"..bkkkkKKKKKb...","10":"..bkkkkKKKKKeb..","11":"..bkkkkkKKKKKb..","12":"...bkkkkkkkkb...","13":"..bkkkkkkkkb....","14":"..bkkkkkkkkb....","15":"..bkkkkkkkkkb...","16":"..bkkkkkkkkkb...","17":"..bbkkkkkkkbb...","18":"...bKbbKbbKb....","19":"...bb.bb.bb.....","20":"................"},
+ axolotl:{"0":"................","1":".bK.......Kb....","2":"..bK......Kb....","3":"..bKKkkkkKKb....","4":".bbKkkkkkkKbb...","5":"..bKkekekKb.....","6":".bKKkkkkkkKKb...","7":"...kkwKwwk......","8":"....kkkkk.......","9":"....kkkkk.......","10":"...kkkkkkk......","11":"..KkkkkkkKh.....","12":"...kkkkkkKhh....","13":"...kkkkkkkkhh...","14":"...kkkkkkkkh....","15":"....kkkkkhh.....","16":"....Kk.Kk.......","17":"....Kk.Kk.......","18":"...KK..KK.......","19":"................","20":"................"},
+ owl:{"0":"..b..........b..","1":"..bh........hb..","2":"..bhhbbbbbbhhb..","3":"..bhhhhhhhhhhb..","4":"..bkkkhhhkkkhb..","5":"..bkwwkhkwwkb...","6":"..bkwekkkewkb...","7":"..bkwwkykwwkb...","8":"...bkkkykkkb....","9":"...bhhkkkhhb....","10":"..bHhhkhhhHb....","11":"..bHhhkhhhHb....","12":"..bHhkkkhhHb....","13":"..bHhhkhhhHb....","14":"...bhhhhhhb.....","15":"....bhhhhb......","16":"....bHHHHb......","17":".....y..y.......","18":"....yy..yy......","19":"................","20":"................"},
+ dragon:{"0":".......w......w.","1":".......hw....hw.","2":".......hwwhhhw..","3":".......Hhhhhhh..","4":"........hkekh...","5":"...g....hhhhhh..","6":"..ggg...hhhhKKh.","7":".ggggg...hhHHH..","8":".gghggg.Hhhh....","9":"..ghhgg.Hhhh....","10":"...ghggHhhhh....","11":"....gHHhhhhhy...","12":".b..HHhhhhhh....","13":".bH.HHhhhhhh....","14":"..bHHHhhhhh.....","15":"...HHhhhhhh.....","16":"....HhhHhh......","17":"....Hh..Hh......","18":"...whh.whh......","19":"................","20":"................"},
  starter:{0:'.......y........',1:'......hhh.......',2:'....hhhhhhhh....',3:'...HHHHHHHHHH...',8:'....bBggBbb.....',9:'....gYggYgg.G...',10:'...hggggggghG...',11:'..khgwwwwgghgk..',12:'..khgwwwwgghgk..',13:'..Khggggggghgk..',14:'...hgggggghgg...'},
  shrimp:{0:'........y.....y.',1:'.......Y.....Y..',2:'......y....yy...',3:'...rroooooor....',4:'..roowwoeoor....',5:'..roooooooor....',6:'.orroorrrrr.....',7:'..rroorrrooo....',8:'...rrooorrro....',9:'....rroororro...',10:'.....rroorrooo..',11:'......rrrooor...',12:'......Yorrrro...',13:'.....rr.Yorro...',14:'....rr..rrro....',15:'...rr..rro......',16:'..or..rrr.......',17:'..ooooro........',18:'..oooo..........',19:'.oo.ooo.........',20:'oooo.oooo.......'},
  gurion:{0:'..ww......ww....',1:'.wWww....wwWw...',2:'.wwwwkkkkwwww...',3:'..wwkkkkkkww....',4:'..wwkekekww.....',5:'...WkkkkkkW.....',6:'....kkKkk.......',7:'....kkKkk.......',8:'...hhhhhhhhh....',9:'...hwhhhwhh.....',10:'..hhwhhhwhhh....',11:'..KhwhhwWhhK....',12:'..KhhhYhhhKk....',13:'..Khhhhhhhhk....',14:'...HHHHHHHH.....'},
@@ -682,6 +773,10 @@ const LOOKS={
  penguin:{label:'הפינגווין',cost:55,tint:{h:'#61c4e8',o:'#ffc95d'}},
  gurion:{label:'בן־גוריון',cost:100,tint:{h:'#697756',H:'#45523c',s:'#605a4e',w:'#faf6e7'}},
  astronaut:{label:'אסטרונאוט',cost:180,tint:{h:'#638dcd',H:'#344f82',o:'#ef8a54'}},
+ capybara:{"label":"קפיברה עם מנדרינה","cost":15,"tint":{"k":"#d5a478","K":"#a56d50","b":"#613b31","e":"#322321","o":"#ff9a43","g":"#83a955"}},
+ axolotl:{"label":"אקסולוטל ורוד","cost":38,"tint":{"k":"#ffa9cd","K":"#e25497","b":"#9b3678","e":"#482642","w":"#fff2f7","h":"#78e0d1"}},
+ owl:{"label":"ינשוף ערפל","cost":75,"tint":{"b":"#6a58a0","h":"#897aba","H":"#514773","k":"#d4caf3","e":"#2b2547","y":"#ffcc68","w":"#fff8e9"}},
+ dragon:{"label":"דרקון הקרח","cost":245,"tint":{"h":"#49dae4","H":"#176590","k":"#b4f9ea","w":"#e8ffff","b":"#27476d","g":"#5366b5","y":"#e9bbff","e":"#192242"}},
  shrimp:{label:'שרימפס אגדי',cost:400,tint:{o:'#ff8a6b',r:'#b84960',w:'#ffdddd',y:'#ffcc70',Y:'#fff4b0'}}
 };
 function lookSprite(id,walk=false){const mask=MASKS[id]||MASKS.starter;return (walk?SPW:SP).map((x,i)=>mask[i]&&!(walk&&i>=17&&['starter','gurion'].includes(id))?mask[i].padEnd(16,'.'):x)}
@@ -713,6 +808,11 @@ function chooseLook(id){
 }
 function renderWardrobe(){
  const p=getProfile(),el=$('progressCard');if(!el)return;
+ const overview=$('homeLook'),xp=$('experienceCard');
+ if(xp)xp.innerHTML='<b>'+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</b><span>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</span>';
+ if(overview){overview.className='card homeLook';overview.innerHTML='<div class="wardrobeTop"><canvas id="homePortrait" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><small>'+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</small></div><button type="button" class="ghost" id="homeToLooks">לדמויות</button></div>';
+  paintTo($('homePortrait'),lookSprite(p.look),LOOKS[p.look].tint);$('homeToLooks').onclick=()=>openHub('characters');
+ }
  el.innerHTML='<div class="wardrobeTop"><canvas id="mainLook" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><span>🪙 '+fmt(p.coins)+' מטבעות · '+fmt(p.xp)+' נק׳ ניסיון</span><small>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</small></div></div><div class="wardrobeGrid">'+
  Object.entries(LOOKS).map(([id,opt])=>{
   const mine=p.owned.includes(id),active=id===p.look;
@@ -738,8 +838,17 @@ const dailyKey=d=>'tz-daily-progress-v7-'+d;
 function dailyProgress(day){const p=ls.get(dailyKey(day));return p&&Array.isArray(p.a)&&Array.isArray(p.res)&&p.a.length===p.res.length&&p.res.length<=7&&Number.isFinite(p.s)?p:null}
 
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const SCREENS=['menu','setup','game','hand','end','party'];
-function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('sceneWrap').classList.toggle('hidden',!['menu','game','end'].includes(id));scrollTo(0,0)}
+const HUB=['menu','social','characters','progress'];
+const SCREENS=[...HUB,'setup','game','hand','end','party'];
+function openHub(id){if(!HUB.includes(id)||id==='menu'){home();return}
+ stopT();stopDuelView();G=null;P=null;clearInviteUrl();show(id);
+ if(id==='social'){refreshDuelList();if(mode==='supa')refreshFriends()}
+ else if(id==='characters'){renderWardrobe()}
+ else {renderWardrobe();renderBoard();renderSeason()}
+}
+const returnSocial=()=>openHub('social');
+$('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>openHub(b.dataset.hub));
+function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','game','end'].includes(id));scrollTo(0,0)}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
 function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount(slot('menu'),150);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
@@ -762,9 +871,9 @@ let SAMPLE=null;const AIC=new Map();
 (async()=>{try{if(window.claude?.use)SAMPLE=await claude.use('sample')}catch(e){}})();
 const JUDGE_URL=(window.TZ_CONFIG&&window.TZ_CONFIG.judgeUrl)||'';
 const canAI=()=>!!SAMPLE||!!(JUDGE_URL&&sb);
-const JUDGE_UNAVAILABLE=Symbol('judge unavailable'),JUDGE_LIMIT=Symbol('judge limit'),JUDGE_UNCERTAIN=Symbol('judge uncertain');
-const judgeFailure=h=>[JUDGE_UNAVAILABLE,JUDGE_LIMIT,JUDGE_UNCERTAIN].includes(h);
-const judgeIssue=h=>h===JUDGE_UNCERTAIN?'הבודק לא הצליח להכריע בתשובה הזאת. אפשר לנסות ניסוח אחר.':h===JUDGE_LIMIT?'הבודק הגיע למגבלת בדיקות. אפשר לכתוב תשובה מהמאגר או לדלג.':'בודק התשובות לא זמין כרגע. אפשר לנסות שוב או לכתוב תשובה אחרת.';
+const JUDGE_UNAVAILABLE=Symbol('judge unavailable'),JUDGE_LIMIT=Symbol('judge limit'),JUDGE_UNCERTAIN=Symbol('judge uncertain'),JUDGE_REPHRASE=Symbol('use category suggestion');
+const judgeFailure=h=>[JUDGE_UNAVAILABLE,JUDGE_LIMIT,JUDGE_UNCERTAIN,JUDGE_REPHRASE].includes(h);
+const judgeIssue=h=>h===JUDGE_REPHRASE?'זו דוגמה לאותה קטגוריה. אפשר לבחור בניסוח שהוצע, או לכתוב תשובה אחרת.':h===JUDGE_UNCERTAIN?'הבודק לא הצליח להכריע בתשובה הזאת. אפשר לנסות ניסוח אחר.':h===JUDGE_LIMIT?'הבודק הגיע למגבלת בדיקות. אפשר לכתוב תשובה מהמאגר או לדלג.':'בודק התשובות לא זמין כרגע. אפשר לנסות שוב או לכתוב תשובה אחרת.';
 async function remoteJudge(q,raw){const auth=await sb?.auth.getSession();const token=auth?.data?.session?.access_token;
  if(!token)throw new Error('Missing Supabase player session');
  const r=await fetch(JUDGE_URL,{method:'POST',signal:AbortSignal.timeout(22000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({q:q.t,a:raw})});if(r.status===429)throw JUDGE_LIMIT;if(r.status===422)throw JUDGE_UNCERTAIN;if(!r.ok)throw new Error('judge '+r.status);return r.json()}
@@ -788,6 +897,8 @@ function logAnswer(q,raw,r){try{if(typeof mode!=='undefined'&&mode==='supa'&&sb)
 async function resolve(q,raw,busy){raw=String(raw).trim();const k=norm(raw);
  if(!k||raw.length>60||(q.L&&k[0]!==q.L))return null;
  let h=judge(q,raw);if(h)return h;
+ // Repeated variants of the same familiar concept do not consume a paid check or gain a rarity bonus.
+ if(conceptSuggestion(q,raw))return JUDGE_REPHRASE;
  if(!/[\p{L}\p{N}]/u.test(k))return null;
  if(!canAI()){logAnswer(q,raw,null);return JUDGE_UNAVAILABLE}
  busy(true);let r;try{r=await aiJudge(q,raw)}finally{busy(false)}
@@ -848,7 +959,7 @@ function finishDive(){show('end');mount(slot('end'),170);S.cl.forEach((c,k)=>{c.
  hudOv();
  h+=`<div class="row"><button id="copy">העתק תוצאה</button>${m==='free'||m==='local'?'<button id="again" class="ghost">עוד מסע</button>':''}<button id="home2" class="ghost">לתפריט</button></div>`;
  const box=document.createElement('div');box.style.cssText='display:grid;gap:12px';box.innerHTML=h;$('end').querySelectorAll(':scope>div:not(#endSlot)').forEach(n=>n.remove());$('end').append(box);
- $('home2').onclick=home;if($('again'))$('again').onclick=()=>m==='local'?startDive('local',null,G.pl.map(p=>p.n)):startDive('free');
+ $('home2').onclick=(m==='duel'||m==='local')?returnSocial:home;if($('again'))$('again').onclick=()=>m==='local'?startDive('local',null,G.pl.map(p=>p.n)):startDive('free');
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(G.share);$('copy').textContent='הועתק'}catch(e){$('copy').textContent='לא הצלחתי להעתיק'}setTimeout(()=>{if($('copy'))$('copy').textContent='העתק תוצאה'},1800)};
  if(m==='duel'){renderDuel();submitDuelRun(G.code,G.pl[0].res)}}
 $('f').addEventListener('submit',e=>{e.preventDefault();answer($('ans').value)});
@@ -884,7 +995,7 @@ async function duelRPC(p_action,p_code=null,p_target=null,p_res=null){
 function duelHome(){
  stopDuelView();
  setup(`<h3>ראש בראש</h3><p>משחקים משני טלפונים, עם אותן 7 שאלות. המשחק מתחיל רק כששניכם בחדר.</p><button id="oNew">לפתוח חדר ולהזמין חבר</button><form id="onlineJoin" style="display:flex;gap:8px"><input class="tin" id="code" aria-label="קוד אתגר" placeholder="קוד אתגר" spellcheck="false" autocorrect="off" autocapitalize="characters" style="direction:ltr;text-align:center"><button class="ghost" style="flex:none">הצטרף</button></form><p id="cMsg" role="status"></p><button id="oLocal" class="ghost">לשחק על אותו טלפון</button><button class="ghost" id="back">חזרה</button>`);
- $('back').onclick=home;$('oLocal').onclick=()=>names(2,2,ns=>startDive('local',null,ns));
+ $('back').onclick=returnSocial;$('oLocal').onclick=()=>names(2,2,ns=>startDive('local',null,ns));
  $('oNew').onclick=()=>createDuel(null,$('oNew'),$('cMsg'));
  $('onlineJoin').onsubmit=e=>{e.preventDefault();const c=typedDuelCode($('code').value);if(!c){$('cMsg').textContent='הזינו קוד בן 6 תווים או הדביקו את הקישור.';return}joinDuel(c,$('cMsg'))};
 }
@@ -1020,7 +1131,7 @@ function renderLiveDuel(r){
    bindTypo($('liveAnswer'),()=>duelRoom?.i===r.i&&livePhase(duelRoom)==='play'&&!liveBusy?q:null);
   }else if(phase==='reveal')$('liveNext').onclick=()=>liveAction('next',r.i);
   else bindRematch(r,$('liveMsg'));
-  $('liveBack').onclick=home;
+  $('liveBack').onclick=returnSocial;
   clearInterval(liveTick);liveTick=phase==='play'?setInterval(liveClock,200):null;
  }
  const cards=liveCards(r);
@@ -1048,7 +1159,7 @@ function showDuelLobby(room){
  ${room.mine||['finished','declined','cancelled'].includes(room.state)?duelResultHtml(room):''}
  <p id="roomMsg" role="status">${msg}</p><button class="ghost" id="backRoom">לתפריט</button>
  ${active&&!room.mine?'<button class="ghost" id="cancelRoom">לבטל את האתגר</button>':''}`);
- $('backRoom').onclick=home;bindRematch(room,$('roomMsg'));
+ $('backRoom').onclick=returnSocial;bindRematch(room,$('roomMsg'));
  if($('shareRoom'))$('shareRoom').onclick=()=>showDuelLink(room.code);
  if($('copyRoom'))$('copyRoom').onclick=async()=>{
   try{await navigator.clipboard.writeText(duelLink(room.code));$('roomMsg').textContent='הקישור הועתק.'}
@@ -1096,10 +1207,10 @@ function bindRematch(room,msg){
  };
 }
 async function refreshDuelList(){
- if(mode!=='supa'||!CATS.length||document.hidden||$('menu').classList.contains('hidden'))return;
+ if(mode!=='supa'||!CATS.length||document.hidden||$('social').classList.contains('hidden'))return;
  const seq=++duelListSerial;
  const list=await duelRPC('list');const box=$('duelNotices');
- if(seq!==duelListSerial||!box||!Array.isArray(list)||$('menu').classList.contains('hidden'))return;
+ if(seq!==duelListSerial||!box||!Array.isArray(list)||$('social').classList.contains('hidden'))return;
  box.classList.toggle('hidden',!list.length);
  box.innerHTML=list.length?`<h4>אתגרי ראש בראש</h4>${list.map(d=>`<div class="row" style="margin:8px 0"><span>${d.invite?esc(d.host_name)+' מזמין אותך לראש בראש':'חדר '+esc(d.code)}${d.guest_name?' · '+esc(d.guest_name):''}</span><button class="ghost" data-duel-join="${esc(d.code)}">${d.invite?'לקבל את האתגר' : d.state==='finished'?'לתוצאות':'לחזור לחדר'}</button>${d.invite?`<button class="ghost" data-duel-decline="${esc(d.code)}">לדחות</button>`:''}</div>`).join('')}<p id="duelNoticeMsg" role="status"></p>`:'';
  box.querySelectorAll('[data-duel-join]').forEach(b=>b.onclick=()=>{
@@ -1120,7 +1231,7 @@ function names(min,max,go){let list=Array.from({length:min},()=>'');const draw=(
   $('setup').querySelectorAll('input').forEach(n=>n.oninput=()=>list[+n.dataset.i]=n.value);
   $('setup').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.x,1);draw()});
   if($('add'))$('add').onclick=()=>{list.push('');draw();$('setup').querySelector(`[data-i="${list.length-1}"]`).focus()};
-  $('back').onclick=home;$('goP').onclick=()=>go(list.map((v,i)=>v.trim()||'שחקן '+(i+1)))};show('setup');draw()}
+  $('back').onclick=returnSocial;$('goP').onclick=()=>go(list.map((v,i)=>v.trim()||'שחקן '+(i+1)))};show('setup');draw()}
 
 /* ---------- party: פינג'אן רותח ---------- */
 $('bParty').onclick=()=>names(3,10,startParty);
@@ -1162,7 +1273,7 @@ function partyTurn(){if(!P)return;if(P.fuse<60)P.fuse=60;show('party');const p=P
  <div class="pcard card"><span class="pill" style="justify-self:center">${esc(P.q.sub)}</span><div class="who">${esc(p.n)}, הפינג'אן אצלך!</div><p class="q">${esc(P.q.t)}</p></div>
  <form id="pf" autocomplete="off"><div class="field" id="pfield"><span class="toast" id="ptoast"></span><input id="pa" placeholder="תשובה ולהעביר…" enterkeyhint="send" spellcheck="false" autocomplete="off"><button class="go" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></form>
  <div class="embers">${P.usedList.map(x=>`<span>${esc(x)}</span>`).join('')}</div><button class="ghost" id="pq">לסיים משחק</button>`;
- $('pq').onclick=()=>{stopT();P=null;home()};
+ $('pq').onclick=returnSocial;
  bindTypo($('pa'),()=>P&&!P.judging&&!P.boom?P.q:null);
  const pt=(m,stay)=>{const t=$('ptoast');if(!t)return;t.textContent=m;t.style.cssText='';t.classList.toggle('on',!!m);if(m&&!stay)setTimeout(()=>t&&t.classList.remove('on'),1400)};
  const take=(h,raw)=>{const t=h.t??tierOf(P.q,h.z);P.used.add(norm(h.c));P.usedList.push(h.c);p.s+=TIERS[t].p;jingle(t);stopT();
@@ -1186,7 +1297,7 @@ function boil(){const p=P.pl[P.cur];p.l--;beep(120,.6,'sawtooth',.07);setTimeout
  const ctl=document.createElement('div');ctl.className='row';
  if(over){jingle(5);ctl.innerHTML=`<button id="pAgain">עוד סיבוב</button><button class="ghost" id="home3">לתפריט</button>`;
   const tbl=document.createElement('div');tbl.className='full card';tbl.innerHTML=[...P.pl].sort((a,b)=>b.l-a.l||b.s-a.s).map((x,i)=>`<div class="got"><b style="color:var(--sand);width:24px">${i+1}</b><span>${esc(x.n)}</span><small>${x.s} נק'</small></div>`).join('');
-  $('pf').after(tbl);tbl.after(ctl);$('home3').onclick=()=>{P=null;home()};$('pAgain').onclick=()=>startParty(P.pl.map(x=>x.n))}
+  $('pf').after(tbl);tbl.after(ctl);$('home3').onclick=returnSocial;$('pAgain').onclick=()=>startParty(P.pl.map(x=>x.n))}
  else{ctl.innerHTML=`<button id="go">סיבוב חדש</button>`;$('pf').after(ctl);$('go').onclick=()=>{if(p.l<=0)do{P.cur=(P.cur+1)%P.pl.length}while(P.pl[P.cur].l<=0);newRound()}}}
 
 /* ---------- clans ---------- */
@@ -1379,7 +1490,7 @@ if(initialDuel){
  $('oNew').disabled=true;
 }
 const inviteReadyEpoch=duelEpoch;
-load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent=`${PLAY_CATS.length} שאלות לאימון · ${fmt(CATS.reduce((n,c)=>n+c.items.length,0))} תשובות במאגר`+(canAI()?' · צפריר בודק בזמן אמת תשובות שלא במאגר':'');['bDaily','bFree','bDuel','bParty'].forEach(i=>$(i).disabled=false);refreshDaily();
+load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent=`${PLAY_CATS.length+freshConceptQuestions().length} שאלות לאימון · ${fmt(CATS.reduce((n,c)=>n+c.items.length,0))} תשובות במאגר`+(canAI()?' · צפריר בודק בזמן אמת תשובות שלא במאגר':'');['bDaily','bFree','bDuel','bParty'].forEach(i=>$(i).disabled=false);refreshDaily();
  onlineReady.then(()=>{
   if(initialDuel&&duelEpoch===inviteReadyEpoch&&$('cMsg')){
    $('oNew').disabled=false;joinDuel(initialDuel,$('cMsg'));
