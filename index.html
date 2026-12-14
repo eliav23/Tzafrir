@@ -116,6 +116,32 @@ main{max-width:760px;margin:0 auto;padding:0 16px 48px}
 .mode b{font-size:19px}
 .mode span{color:var(--mute);font-size:14px;line-height:1.45}
 .mode i{font-style:normal;color:var(--sand);font-size:12px;font-weight:700}
+.practiceButtons{grid-template-columns:1fr}
+.practiceButtons .mode{position:relative;padding:13px 16px;min-height:86px}
+.practiceButtons .mode b{font-size:clamp(17px,4.7vw,22px)}
+.practiceButtons .mode span{color:inherit;font-weight:500;font-size:13px}
+.practiceButtons .mode i{color:inherit;font-weight:800}
+#bFree b{font-size:27px;line-height:1.08} #bFree i{position:absolute;inset-inline-end:16px;top:13px;font-size:28px;line-height:1.15}
+#bFree{margin-bottom:12px;background:#f2c46d;color:#241706;border:2px solid #ffdf95;box-shadow:0 4px 0 #aa7934}
+#bFocused{background:#1d5b61;color:#f7ffff;border:2px solid #70d5cb;box-shadow:0 4px 0 #123c46}
+#bFree:active,#bFocused:active{box-shadow:none}
+@media(max-width:340px){.practiceButtons{grid-template-columns:1fr}.practiceButtons .mode{min-height:auto}}
+.peakHead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.peakHead h3,.peakHead p,.peakRoad p{margin:0}
+.peakHead strong{color:var(--sand);white-space:nowrap}
+.peakHead p,.peakNote{color:var(--mute);font-size:13px}
+#peakRoad{padding:15px;display:grid;gap:9px;margin:14px 0}
+#peakRoad label{font-size:14px;font-weight:700}
+#peakRoad progress{width:100%;height:12px;accent-color:var(--sand)}
+.peakSteps{list-style:none;padding:0;margin:2px 0;display:grid;gap:7px}
+.peakSteps li{display:grid;grid-template-columns:63px minmax(0,1fr) auto;align-items:center;gap:9px;background:var(--card2);border:1px solid var(--line);padding:8px;border-radius:13px}
+.peakSteps li canvas{width:63px;height:32px;image-rendering:pixelated;border-radius:5px}
+.peakSteps li small{display:block;color:var(--mute);font-size:11px}
+.peakSteps button{min-height:35px;padding:4px 7px;font-size:12px}
+.peakSteps button[aria-pressed=true]{outline:1px solid var(--sand);color:var(--sand)}
+.peakLocked{font-size:12px;color:var(--sand);white-space:nowrap}
+.homePeak{color:var(--peakTone,#d6f0dc)!important;font-weight:700}
+.homeLook.worldLook{border-inline-start:3px solid var(--peakTone,#d6f0dc)}
 .sec{margin-top:28px}
 .sec h4{margin:0 0 10px;font-size:17px}
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -169,11 +195,12 @@ td.s{font-weight:700;text-align:end}
   </div>
 
 <div id="homeLook"></div>
+<div class="modes practiceButtons playPrimary"><button class="mode" id="bFree" disabled><b>שחק</b><span>סיבוב רגיל: 7 שאלות מנושאים שונים.</span><i aria-hidden="true">←</i></button></div>
 <div class="daily card">
     <div class="t"><span id="dIns"></span><div><h3 id="dTitle">הגיבוש היומי</h3><p id="dSub">7 שאלות, אותן שאלות לכל החבר'ה. ניסיון אחד ביום.</p></div></div>
     <button id="bDaily" disabled>לצאת למסע</button>
   </div>
-<div class="modes"><button class="mode" id="bFree" disabled><b>אימון מעורב</b><span>7 שאלות מנושאים שונים. צוברים ניסיון ומטבעות על תשובות נדירות.</span><i>סולו</i></button><button class="mode" id="bFocused" disabled><b>אימון ממוקד</b><span>בוחרים נושאים. צוברים ניסיון, בלי מטבעות.</span><i>סולו</i></button></div>
+<div class="modes practiceButtons"><button class="mode" id="bFocused" disabled><b>אימון ממוקד</b><span>אתם בוחרים נושאים. ניסיון, בלי מטבעות.</span><i>לבחור נושאים ←</i></button></div>
 <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 <p id="loadmsg">טוען את המאגר…</p>
 </section>
@@ -191,6 +218,7 @@ td.s{font-weight:700;text-align:end}
 <section id="progress" class="hidden">
   <div class="hubTitle"><h2>התקדמות</h2><p>ניסיון מצטבר, דרגות וניקוד מול שאר השחקנים.</p></div>
   <div id="experienceCard" class="card rewards"></div>
+  <section id="peakRoad" class="card peakRoad" aria-label="דרך הפסגה"></section>
   <div class="sec card rewards"><b>איך מתקדמים?</b><span>בכל אימון או גיבוש שהשלמת עם תשובה תקינה אחת לפחות: 10 נק׳ ניסיון לסיבוב ועוד 5 לכל תשובה תקינה.</span><span>באימון מעורב ובגיבוש היומי: מטבע אחד על ״קרייזי סיירות״ ושניים על ״אחד בצפריריון״. באימון ממוקד אין מטבעות. הניסיון והמטבעות נשמרים כאן בדפדפן; תוצאות הגיבוש נכנסות לטבלה המשותפת כשיש חיבור.</span></div>
   <div class="sec"><h4>תשובות ועדת הקבלה</h4><div class="tiers" id="tiers"></div></div><div class="sec"><h4>הדרגות בדרך לפסגה</h4><div class="ladder" id="ladder"></div></div><div class="sec card" style="padding:16px 18px"><h4>טבלת המחזור · היום</h4><table><tbody id="tb"></tbody></table><details id="seasonDetails"><summary>טבלת צפריר מצטברת</summary><p>סך נקודות מהגיבושים היומיים, מספר ימי משחק וממוצע לגיבוש.</p><table><thead><tr><th>#</th><th>שחקן</th><th>סך</th><th>ימים</th><th>ממוצע</th></tr></thead><tbody id="seasonStats"></tbody></table></details><p id="bnote" style="color:var(--mute);font-size:13px;margin:8px 0 0">מתחבר לטבלה…</p></div>
 </section>
@@ -477,6 +505,10 @@ function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/
  let target;if(S.menu){const p=(Math.sin(now/7000)+1)/2;target=(WH-S.vh)*(.15+.85*p)}else{const c=S.cl[S.fol]||S.cl[0];target=c?trail(c.d)[1]-S.vh*.62:WH-S.vh}
  target=Math.max(0,Math.min(WH-S.vh,target));S.cam+=RM?target-S.cam:(target-S.cam)*Math.min(1,dt*(S.menu?1:4));const cam=Math.round(S.cam);
  cx.drawImage(OFF,0,-cam);
+ // A single shared quiz backdrop gains a distinct sky and pixel landmark in each unlocked world.
+ const world=PEAK_WORLDS.find(w=>w.id===activePeakId)||PEAK_WORLDS[0];
+ cx.save();cx.globalAlpha=.21;cx.fillStyle=world.wash;cx.fillRect(0,0,W,S.vh);cx.restore();
+ paintPeakLandmark(cx,world,W-36,Math.max(15,Math.round(S.vh*.23)));
  STARS.forEach(([x,y,i])=>{const yy=y-cam;if(yy<0||yy>=S.vh)return;const tw=(S.t+i*13)%90;cx.fillStyle=tw<6?'#ffffff':'rgba(220,226,255,.55)';cx.fillRect(x,yy,1,1);if(tw<3){cx.fillRect(x-1,yy,3,1);cx.fillRect(x,yy-1,1,3)}});
  [[300,.12,0],[430,.08,80],[560,.1,150]].forEach(([y,v,o])=>{const x=Math.round(((S.t*v+o)%(W+60))-40),yy=y-cam;if(yy<-10||yy>S.vh)return;cx.fillStyle='rgba(235,225,255,.22)';cx.fillRect(x,yy,26,3);cx.fillRect(x+5,yy-2,14,2);cx.fillRect(x+3,yy+3,20,1)});
  const best=S.cl.length?Math.max(...S.cl.map(c=>c.d)):0;
@@ -892,6 +924,65 @@ const LOOKS={
  shrimp:{label:'שרימפס אגדי',cost:400,tint:{o:'#ff8a6b',r:'#b84960',w:'#ffdddd',y:'#ffcc70',Y:'#fff4b0'}}
 };
 function lookSprite(id,walk=false){const mask=MASKS[id]||MASKS.starter;return (walk?SPW:SP).map((x,i)=>mask[i]&&!(walk&&i>=17&&['starter','gurion'].includes(id))?mask[i].padEnd(16,'.'):x)}
+/* Permanent XP unlocks. These themes are cosmetic and don't affect any quiz, score or timer. */
+const PEAK_WORLDS=[
+ {id:'service',at:0,name:'שנת שירות',gift:'תג הבית',line:'בית קטן ואור ראשון',tone:'#6fd5ad',wash:'#1b7756',art:[
+ '.....x......................','....xxx.........x...........','...xxxxx.......xxx..........','..xxxxxxx.....xxxyx.....y...','....xxx......xxxxxxx........','....xxx.....xxxxxxxxx.......','.....x.......xxwxxxx........','.....x.......xxxxxwx........','xxxxxxxxxxxxxxxxxxxxxxxxxxxx']},
+ {id:'mechina',at:100,name:'מכינות',gift:'תג המדורה',line:'אוהלים ואור מדורה',tone:'#f7bf6a',wash:'#8a421f',art:[
+ '..................y.........','.................yy.........','.....x............y.........','....xxx........yyyy.........','...xxxxx.......yyy..........','..xxwxxxx.....yyyyy....x....','.xxxwwxxxx....xxxxx...xxx...','xxxxwwxxxxx..........xxwxx..','xxxxxxxxxxxxxxxxxxxxxxxxxxxx']},
+ {id:'army',at:250,name:'צבא',gift:'תג הקשר',line:'מחנה לילי ואנטנת קשר',tone:'#d0e091',wash:'#59682a',art:[
+ '.....................y......','.....................x......','....................xxx.....','.....................x......','....xxxxxxxxxx......xxx.....','...xxxxxxxxxxxx......x......','....xwxxwxxwxx.......x......','....xxxxxxxxxx......xxx.....','xxxxxxxxxxxxxxxxxxxxxxxxxxxx']},
+ {id:'security',at:500,name:'מטה ראש השב״כ',gift:'תג הלילה',line:'מגדל מואר בקו הרקיע',tone:'#cdb4ff',wash:'#472070',art:[
+ '...........y................','...........x................','..........xxx...............','.........xxxxx..............','.........xwxwx.......xxxxx..','...xxxxx.xxxxx.......xwxwx..','...xwxwx.xwxwx..xxx..xxxxx..','...xxxxx.xxxxx..xwx..xwxwx..','xxxxxxxxxxxxxxxxxxxxxxxxxxxx']},
+ {id:'office',at:900,name:'משרד ראש הממשלה',gift:'תג הפסגה',line:'מדרגות אבן וזריחה זהובה',tone:'#ffdb82',wash:'#966022',art:[
+ '......................yyy...','.......y..............yyy...','.......x....................','.....xxxxx..................','...xxxxxxxxxxx..............','..xxxxxxxxxxxxx.............','...x.x.x.x.x.x..............','...x.x.x.x.x.x..............','..xxxxxxxxxxxxx.............','xxxxxxxxxxxxxxxxxxxxxxxxxxxx']}
+];
+let activePeakId='service';
+function peakStanding(xp){
+ const index=PEAK_WORLDS.reduce((out,w,i)=>xp>=w.at?i:out,0);
+ return {current:PEAK_WORLDS[index],next:PEAK_WORLDS[index+1]||null,index};
+}
+function peakLook(xp){
+ const previous=ls.get('tz-peak-world-v1');
+ return PEAK_WORLDS.find(w=>w.id===previous&&xp>=w.at)||peakStanding(xp).current;
+}
+function choosePeak(id){
+ const result=PEAK_WORLDS.find(w=>w.id===id&&getProfile().xp>=w.at);
+ if(!result)return false;
+ ls.set('tz-peak-world-v1',result.id);activePeakId=result.id;return true;
+}
+function markPeakUnlock(before,after){return PEAK_WORLDS.filter(w=>before<w.at&&after>=w.at)}
+function paintPeakLandmark(ctx,world,x,y,scale=1){
+ const colors={x:'#15263a',y:world.tone,w:'#f7e4b3'};
+ world.art.forEach((row,j)=>Array.from(row).forEach((ch,i)=>{
+  if(colors[ch]){ctx.fillStyle=colors[ch];ctx.fillRect(x+i*scale,y+j*scale,scale,scale)}
+ }));
+}
+function paintPeakPreview(canvas,world){
+ const ctx=canvas.getContext('2d');
+ const g=ctx.createLinearGradient(0,0,0,24);
+ g.addColorStop(0,'#0b1829');g.addColorStop(1,world.wash);
+ ctx.fillStyle=g;ctx.fillRect(0,0,48,24);
+ ctx.fillStyle=world.tone;
+ [[6,5],[20,4],[35,7],[44,3]].forEach(([x,y])=>ctx.fillRect(x,y,1,1));
+ ctx.fillStyle='#34516a';ctx.beginPath();ctx.moveTo(0,18);ctx.lineTo(13,8);ctx.lineTo(25,19);ctx.lineTo(38,11);ctx.lineTo(48,17);ctx.lineTo(48,24);ctx.lineTo(0,24);ctx.fill();
+ paintPeakLandmark(ctx,world,10,14);
+}
+function renderPeak(profile){
+ const root=$('peakRoad');if(!root)return;
+ const xp=profile.xp,{current,next}=peakStanding(xp),chosen=peakLook(xp);
+ activePeakId=chosen.id;
+ root.innerHTML='<div class="peakHead"><div><h3>דרך הפסגה</h3><p>פותחים עולמות חדשים עם נקודות ניסיון.</p></div><strong>'+fmt(xp)+' נק׳</strong></div>'+
+ (next?'<label for="nextPeak">עד '+next.name+': '+fmt(next.at-xp)+' נק׳</label><progress id="nextPeak" max="'+(next.at-current.at)+'" value="'+(xp-current.at)+'"></progress>':'<p><b>פתחת את כל העולמות!</b> אפשר לחזור לכל עולם.</p>')+
+ '<ol class="peakSteps">'+PEAK_WORLDS.map(w=>{
+  const available=xp>=w.at,current=w.id===chosen.id;
+  return '<li><canvas width="48" height="24" data-peak-art="'+w.id+'" aria-hidden="true"></canvas><div><b>'+w.name+'</b><small>'+w.line+' · '+w.gift+'</small></div>'+
+   (available?'<button type="button" class="ghost" data-peak-id="'+w.id+'" aria-pressed="'+current+'">'+(current?'נבחר':'לבחור')+'</button>':'<span class="peakLocked">'+fmt(w.at)+' נק׳</span>')+'</li>';
+ }).join('')+'</ol><p class="peakNote">העולמות שנפתחו נשמרים בדפדפן הזה. הם משנים את המראה בלבד.</p>';
+ root.querySelectorAll('[data-peak-art]').forEach(c=>paintPeakPreview(c,PEAK_WORLDS.find(w=>w.id===c.dataset.peakArt)));
+ root.querySelectorAll('[data-peak-id]').forEach(b=>b.onclick=()=>{if(choosePeak(b.dataset.peakId)){cue('tab');renderWardrobe();root.querySelector('[data-peak-id="'+activePeakId+'"]')?.focus()}});
+}
+
 function getProfile(){
  const v=ls.get('tz-rewards-v7')||{},num=k=>Number.isSafeInteger(v[k])&&v[k]>=0?v[k]:0;
  const owned=['starter',...(Array.isArray(v.owned)?v.owned.filter(x=>Object.hasOwn(LOOKS,x)):[])];
@@ -921,12 +1012,13 @@ function chooseLook(id){
 }
 function renderWardrobe(){
  const p=getProfile(),el=$('progressCard');if(!el)return;
+ const world=peakLook(p.xp);renderPeak(p);
  const overview=$('homeLook'),xp=$('experienceCard'),profile=$('settingsProfile');
  if(xp)xp.innerHTML='<b>'+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</b><span>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</span>';
- if(overview){overview.className='card homeLook';overview.innerHTML='<div class="wardrobeTop"><canvas id="homePortrait" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+' · '+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</small></div><button type="button" class="ghost" id="homeToLooks">לדמויות</button></div>';
+ if(overview){overview.className='card homeLook worldLook';overview.style.setProperty('--peakTone',world.tone);overview.innerHTML='<div class="wardrobeTop"><canvas id="homePortrait" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+' · '+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</small><small class="homePeak">'+world.gift+' · '+world.name+'</small></div><button type="button" class="ghost" id="homeToLooks">לדמויות</button></div>';
   paintTo($('homePortrait'),lookSprite(p.look),LOOKS[p.look].tint);$('homeToLooks').onclick=()=>openHub('characters');
  }
- if(profile){profile.className='card homeLook';profile.innerHTML='<div class="wardrobeTop"><canvas id="settingPortrait" class="pixelPortrait" width="16" height="21"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+'</small></div></div>';paintTo($('settingPortrait'),lookSprite(p.look),LOOKS[p.look].tint)}
+ if(profile){profile.className='card homeLook worldLook';profile.style.setProperty('--peakTone',world.tone);profile.innerHTML='<div class="wardrobeTop"><canvas id="settingPortrait" class="pixelPortrait" width="16" height="21"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+'</small></div></div>';paintTo($('settingPortrait'),lookSprite(p.look),LOOKS[p.look].tint)}
  el.innerHTML='<div class="wardrobeTop"><canvas id="mainLook" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><span>🪙 '+fmt(p.coins)+' מטבעות · '+fmt(p.xp)+' נק׳ ניסיון</span><small>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</small></div></div><div class="wardrobeGrid">'+
  Object.entries(LOOKS).map(([id,opt])=>{
   const mine=p.owned.includes(id),active=id===p.look;
@@ -1070,7 +1162,8 @@ function finishDive(){show('end');mount(slot('end'),170);S.cl.forEach((c,k)=>{c.
    save(d=>{d.d={...(d.d||{})};if(d.d[day]==null)d.d[day]=result});
   }
   if(!G.review&&['daily','free','focused'].includes(m)&&p.res.length===G.qs.length){
-   const reward=awardRun(m==='daily'?'d-'+G.day:G.runId,p.res,m,G.qs.length);
+    const before=getProfile().xp,reward=awardRun(m==='daily'?'d-'+G.day:G.runId,p.res,m,G.qs.length);
+   for(const world of reward?markPeakUnlock(before,before+reward.xp):[])h+='<div class="card rewards"><b>עולם חדש נפתח: '+world.name+'</b><span>'+world.gift+' מחכה לך בדרך הפסגה.</span></div>';
    if(reward)h+= '<div class="card rewards"><b>קיבלת '+reward.xp+' נק׳ ניסיון</b><span>'+(reward.coins?'🪙 '+reward.coins+' מטבעות מתשובות נדירות':m==='focused'?'אימון ממוקד מעניק ניסיון בלבד':'לא נצברו מטבעות בסיבוב הזה')+'</span></div>';
   }
   if(m==='focused')h+='<div class="card rewards">באימון ממוקד אין מטבעות. אפשר לצבור אותם באימון מעורב או בגיבוש היומי.</div>';
