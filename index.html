@@ -217,6 +217,12 @@ body:has(#menu:not(.hidden)),body:has(#progress:not(.hidden)){background:#101e36
 .accessoryCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .accessoryItem{display:grid;place-items:center;gap:4px;min-height:79px;padding:5px;font-size:12px}
 .accessoryItem[aria-pressed=true]{outline:2px solid #f5cb72}.accessoryItem canvas{width:32px;height:42px;image-rendering:pixelated}
+.accessoryFit{display:flex;align-items:center;gap:12px;margin-block:10px;padding:8px 12px;border-radius:12px;background:#122b41;color:#fff0c5}
+.accessoryFit canvas{width:48px;height:63px;image-rendering:pixelated;flex:none}
+.accessoryFit p{margin:0}.accessoryShortcut{margin:8px 0;width:100%;min-height:42px;color:#ffdda4}
+.accessoryCards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.accessoryItem[data-owned=false]{border:1px dashed #6c86a1;background:#1c3047}
+.accessoryItem[data-owned=false] small{color:#e0bc86}
 .accessoryItem small{color:#c5d8ed;font-size:10px}#accessoriesToRoad{min-height:39px;padding:5px 9px;font-size:13px}
 #progress #trailOpenNote:not(:empty){position:fixed;z-index:30;bottom:calc(71px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(92vw,480px);background:#243f56;border:2px solid #ffd477;border-radius:14px;color:#fff4d7;font-size:14px;text-align:center;padding:10px;pointer-events:none;box-shadow:0 5px 17px #061525;animation:duelNotice .35s ease-out}
 </style>
@@ -865,7 +871,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 50</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 51</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -2040,7 +2046,7 @@ async function openTrailChest(button){
 // Earned, browser-local trophy chests. No purchases, rerolls or transferable balances.
 const CHEST_ACCESSORIES=Object.freeze({
  'hat-crown':{slot:'hat',name:'כתר זהב',color:'#f5ca65'},
- 'hat-beanie':{slot:'hat',name:'כובע צמר ירוק',color:'#69cb95'},
+ 'hat-beanie':{slot:'hat',name:'כובע צמר ורוד',color:'#fa88c7'},
  'hat-sun':{slot:'hat',name:'כובע שמש',color:'#f9aa70'},
  'wings-frost':{slot:'wings',name:'כנפי קרח',color:'#8be9fd'},
  'wings-moth':{slot:'wings',name:'כנפי ירח',color:'#d9c5f7'},
@@ -2218,26 +2224,34 @@ function dressCanvas(canvas,id,equipped){
 function renderAccessoryDrawer(profile){
  const root=$('accessoryDrawer');if(!root)return;
  const expanded=root.open,slots={hat:'כובעים',shoes:'נעליים',wings:'כנפיים'},pinned=profile.activeAccessories;
+ const selected=Object.values(pinned).map(id=>CHEST_ACCESSORIES[id]?.name).filter(Boolean);
  root.innerHTML='<summary><span>מגירת האביזרים</span><span>'+profile.accessories.length+' / '+Object.keys(CHEST_ACCESSORIES).length+'</span></summary>'+
- '<p>מוצאים אביזרים בתיבות במסלול. אפשר ללבוש אביזר אחד מכל סוג, עם כל סקין.</p>'+
- Object.entries(slots).map(([slot,label])=>{
-  const found=profile.accessories.filter(id=>CHEST_ACCESSORIES[id]?.slot===slot);
-  return '<section class="accessoryGroup"><h4>'+label+'</h4>'+
-   (found.length?'<div class="accessoryCards">'+found.map(id=>{
-    const opt=CHEST_ACCESSORIES[id],on=pinned[slot]===id;
-    return '<button type="button" class="ghost accessoryItem" data-accessory="'+id+'" data-slot="'+slot+'" aria-pressed="'+on+'"><canvas width="16" height="21" aria-hidden="true"></canvas><b>'+esc(opt.name)+'</b><small>'+(on?'על הדמות · להסיר':'ללבוש')+'</small></button>';
-   }).join('')+'</div>':'<p class="accessoryEmpty">עוד לא מצאתם פריט מהסוג הזה.</p>')+'</section>';
- }).join('')+'<button type="button" class="ghost" id="accessoriesToRoad">לתיבות בדרך הגביעים</button>';
+ '<div class="accessoryFit"><canvas id="accessoryFitCanvas" width="16" height="21" aria-hidden="true"></canvas><div><b>על הדמות שלי</b><p role="status">'+esc(selected.join(' · ')||'עדיין לא לבשת אביזרים')+'</p></div></div>'+
+ '<p>אביזרים נפתחים מתיבות בדרך הגביעים. אפשר ללבוש פריט אחד מכל סוג עם כל סקין.</p>'+
+ Object.entries(slots).map(([slot,label])=>
+  '<section class="accessoryGroup"><h4>'+label+'</h4><div class="accessoryCards">'+
+  Object.entries(CHEST_ACCESSORIES).filter(([,opt])=>opt.slot===slot).map(([id,opt])=>{
+   const owned=profile.accessories.includes(id),on=pinned[slot]===id;
+   return '<button type="button" class="ghost accessoryItem" data-accessory="'+id+'" data-slot="'+slot+'" data-owned="'+owned+'" '+(owned?'aria-pressed="'+on+'"':'aria-label="'+esc(opt.name)+' · נעול, תצוגה בלבד"')+'><canvas width="16" height="21" aria-hidden="true"></canvas><b>'+esc(opt.name)+'</b><small>'+(on?'לבוש · להסיר':owned?'ללבוש':'נעול · תצוגה')+'</small></button>';
+  }).join('')+'</div></section>'
+ ).join('')+'<button type="button" class="ghost" id="accessoriesToRoad">לתיבות בדרך הגביעים</button>';
  root.open=expanded;
+ const fit=$('accessoryFitCanvas');
+ dressCanvas(fit,profile.look,pinned);
  root.querySelectorAll('[data-accessory]').forEach(btn=>{
   const id=btn.dataset.accessory,slot=btn.dataset.slot,canvas=btn.querySelector('canvas');
-  dressCanvas(canvas,profile.look,{[slot]:id});
+  dressCanvas(canvas,profile.look,{...pinned,[slot]:id});
   btn.onclick=()=>{
+   if(btn.dataset.owned!=='true'){
+    dressCanvas(fit,profile.look,{...pinned,[slot]:id});
+    root.querySelector('[role=status]').textContent='תצוגה: '+CHEST_ACCESSORIES[id].name+' · נפתח מתיבה בדרך הגביעים';
+    return;
+   }
    if(setChestAccessory(slot,getProfile().activeAccessories[slot]===id?null:id)){
     if(S.cl[0])S.cl[0].accessories=getProfile().activeAccessories;
     renderWardrobe();
-    root.querySelector('[data-accessory="'+id+'"]')?.focus();
-   }
+    root.querySelector('[data-accessory="'+id+'"]')?.focus({preventScroll:true});
+   }else root.querySelector('[role=status]').textContent='לא הצלחנו לשמור את השינוי. נסו שוב.';
   };
  });
  $('accessoriesToRoad').onclick=()=>openHub('progress');
@@ -2284,6 +2298,11 @@ function renderWardrobe(){
   return '<button type="button" data-look="'+id+'" aria-pressed="'+active+'" '+(!mine&&p.coins<opt.cost?'disabled':'')+'><canvas width="16" height="21" class="pixelPortrait"></canvas><b>'+opt.label+'</b><small>'+(active?'הדמות שלי':mine?'לבחור':opt.cost+' 🪙')+'</small></button>';
  }).join('')+'</div><p id="wardrobeTip">קרייזי סיירות = מטבע אחד · אחד בצפריריון = 2 · בלי כסף אמיתי. הדמויות נשמרות בדפדפן הזה.</p>';
  dressCanvas($('mainLook'),p.look,p.activeAccessories);renderAccessoryDrawer(p);
+ const jump=document.createElement('button');
+ jump.type='button';jump.className='ghost accessoryShortcut';jump.textContent='להלביש אביזרים · '+p.accessories.length+' נפתחו';
+ jump.onclick=()=>{const drawer=$('accessoryDrawer');drawer.open=true;drawer.scrollIntoView({block:'start'});drawer.querySelector('summary')?.focus({preventScroll:true})};
+ el.querySelector('.wardrobeTop')?.after(jump);
+
  el.querySelectorAll('button[data-look]').forEach(btn=>{
   const id=btn.dataset.look;paintTo(btn.querySelector('canvas'),lookSprite(id),LOOKS[id].tint);
   btn.onclick=()=>{if(chooseLook(id))renderWardrobe()}
