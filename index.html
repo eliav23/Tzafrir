@@ -516,6 +516,19 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
 .duelScreen #liveSkip,.duelScreen #liveBack{min-height:37px;font-size:13px}
 </style>
 
+<style data-home-viewport="43">
+@media(max-width:680px) and (orientation:portrait){
+ html:has(#menu:not(.hidden)),body:has(#menu:not(.hidden)){overflow:hidden;overscroll-behavior:none}
+ body:has(#menu:not(.hidden)) main{padding-bottom:0!important}
+ #menu .arenaStage{height:var(--phone-arena-height,calc(100dvh - 137px));margin-bottom:0}
+ #menu .arenaStage>.playPrimary{bottom:72px}
+ #menu .arenaQuick{bottom:13px}
+ #menu .arenaStage #homeAvatarMap{bottom:153px}
+ #menu #loadmsg:not(:empty){position:fixed;z-index:31;bottom:calc(var(--nav-dock-height,54px) + var(--nav-visual-inset,0px));inset-inline:12px;margin:0;pointer-events:none}
+ #hubNav{padding-bottom:max(4px,env(safe-area-inset-bottom,0px))}
+ @media(max-height:640px){#menu .arenaStage #homeAvatarMap{bottom:133px}}
+}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -669,7 +682,6 @@ td.s{font-weight:700;text-align:end}
     </div>
   </div>
 <div class="modes practiceButtons"><button class="mode" id="bFocused" disabled><b>אימון ממוקד</b><span>אתם בוחרים נושאים. ניסיון, בלי מטבעות.</span><i>לבחור נושאים ←</i></button></div>
-<div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 <p id="loadmsg">טוען את המאגר…</p>
 </section>
 <section id="events" class="hidden" role="dialog" aria-labelledby="eventsTitle">
@@ -717,6 +729,8 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
+  <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
+
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
  <div class="settingsGrid">
   <div id="settingsProfile"></div>
@@ -2474,11 +2488,11 @@ function layoutPhoneArena(){
    keepDockVisible(nav);
    if(!nav.classList.contains('hidden'))document.documentElement.style.setProperty('--nav-dock-height',Math.round(nav.getBoundingClientRect().height)+'px');
    if(!stage||menu.classList.contains('hidden')||nav.classList.contains('hidden'))return;
-   // Keep the scenery height independent of browser chrome hiding/showing.
-   const navTop=nav.getBoundingClientRect().top+dockOffset;
-   const stageTop=stage.getBoundingClientRect().top+scrollY;
+   const locked=matchMedia('(max-width:680px) and (orientation:portrait)').matches;
+   const navTop=nav.getBoundingClientRect().top+(locked?0:dockOffset);
+   const stageTop=stage.getBoundingClientRect().top+(locked?0:scrollY);
    const available=Math.floor(navTop-stageTop);
-   stage.style.setProperty('--phone-arena-height',Math.max(385,Math.min(820,available))+'px');
+   stage.style.setProperty('--phone-arena-height',(locked?Math.max(0,available):Math.max(385,Math.min(820,available)))+'px');
  });
 }
 window.addEventListener('resize',layoutPhoneArena,{passive:true});
