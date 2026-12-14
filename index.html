@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .livePlayer{display:grid;gap:5px;text-align:center;min-width:0;overflow-wrap:anywhere}
-.livePlayer span{font-weight:800}.livePlayer small{color:var(--mute)}
+.liveLook{width:40px;height:40px;justify-self:center;image-rendering:pixelated}.livePlayer span{font-weight:800}.livePlayer small{color:var(--mute)}
 .liveQuestion{font-size:1.22rem;font-weight:700}.livePlayer b{font-size:1rem}
 </style>
 </head>
@@ -571,6 +571,7 @@ const ANSWER_VARIANTS=new Map(Object.entries({
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));m=Math.min(m,c[j])}if(m>max)return 9;p=c}return p[b.length]}
 let CATS=[],DUEL_CATS=[],PLAY_CATS=[],NEW_CATS=[],Wd=[],WZ=[],WSET=new Map(),PAIR=[],LENS=[];
 const RUBRIC=new Map();
+let DUEL_V5=[];
 function rubricTopic(q){return norm(String(q?.key||q?.t||q||'').replace(/,?\s*שמתחיל(?:ה|ים|ות)? באות\s+[א-ת]\s*[?.!]?\s*$/u,''))}
 function buildRubric(data){
  RUBRIC.clear();
@@ -587,7 +588,8 @@ function buildRubric(data){
 function rubricReject(q,key){return !!RUBRIC.get(rubricTopic(q))?.rejected.has(key)}
 
 async function load(){
- const [c,w,recipes,grades,newPack]=await Promise.all([fetch('cats.json').then(r=>r.json()),fetch('words.txt').then(r=>r.text()),fetch('question-recipes.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('supabase/functions/judge/answer-rubric.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('questions-extra-v15.json').then(r=>r.ok?r.json():[]).catch(()=>[])]);
+ const [c,w,recipes,grades,newPack,duelPack]=await Promise.all([fetch('cats.json').then(r=>r.json()),fetch('words.txt').then(r=>r.text()),fetch('question-recipes.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('supabase/functions/judge/answer-rubric.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('questions-extra-v15.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('duel-deck-v5.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
+ DUEL_V5=duelPack?.version===5&&duelPack.questions?.length===223?duelPack.questions:[];
  NEW_CATS=Array.isArray(newPack)?newPack.filter(r=>typeof r.prompt==='string'&&r.answers?.length>=7).map(formatRecipe):[];dailyCatalogV15=null;
  buildRubric(grades);
  // Keep the original catalog; verified fixes are scoped to the exact question.
@@ -1273,14 +1275,17 @@ function clearInviteUrl(){
   u.searchParams.delete('duel');if(u.hash.startsWith('#duel-'))u.hash='';history.replaceState(null,'',u);
  }
 }
-const DUEL_ERRORS={expired:'החדר נסגר כי לא התחלתם תוך 30 דקות. אפשר לפתוח חדר חדש.',missing:'לא מצאתי את האתגר. בדקו את הקוד או בקשו קישור חדש.',auth:'עוד אין חיבור למשחק ברשת. נסו לרענן.',network:'לא הצלחנו להתחבר. נסו שוב.',unavailable:'החדר כבר תפוס או שההזמנה לא מיועדת לכם.',not_ready:'אי אפשר להתחיל עד ששני השחקנים בחדר.',limit:'נפתחו יותר מדי אתגרים בשעה האחרונה. נסו שוב מאוחר יותר.',clan:'אפשר להזמין חבר מאושר או שחקן שנמצא איתכם בקלאן.',already_invited:'כבר יש ביניכם אתגר פתוח. אפשר לחזור אליו מהתפריט.',bad_score:'לא הצלחתי לשמור את התוצאה. נסו שוב.'};
-function duelQuestions(room){return deckQuestions('duel-'+room.series,7*(room.round_no-1),DUEL_CATS,room.series.startsWith('v4:'))}
+const DUEL_ERRORS={update_required:'החדר נפתח בגרסה חדשה יותר. רעננו או פתחו את הקישור שקיבלתם.',expired:'החדר נסגר כי לא התחלתם תוך 30 דקות. אפשר לפתוח חדר חדש.',missing:'לא מצאתי את האתגר. בדקו את הקוד או בקשו קישור חדש.',auth:'עוד אין חיבור למשחק ברשת. נסו לרענן.',network:'לא הצלחנו להתחבר. נסו שוב.',unavailable:'החדר כבר תפוס או שההזמנה לא מיועדת לכם.',not_ready:'אי אפשר להתחיל עד ששני השחקנים בחדר.',limit:'נפתחו יותר מדי אתגרים בשעה האחרונה. נסו שוב מאוחר יותר.',clan:'אפשר להזמין חבר מאושר או שחקן שנמצא איתכם בקלאן.',already_invited:'כבר יש ביניכם אתגר פתוח. אפשר לחזור אליו מהתפריט.',bad_score:'לא הצלחתי לשמור את התוצאה. נסו שוב.'};
+function duelQuestions(room){
+ if(room.series.startsWith('v5:'))return Array.isArray(room.deck)?room.deck.map(id=>DUEL_V5[id-1]):[];
+ return deckQuestions('duel-'+room.series,7*(room.round_no-1),DUEL_CATS,room.series.startsWith('v4:'))
+}
 let duelInterval=null,duelEpoch=0,duelListSerial=0,duelRoom=null,lobbySignature='',duelPendingSave=null;
 function stopDuelView(){clearInterval(duelInterval);duelInterval=null;duelRoom=null;lobbySignature='';stopLiveDuel();duelEpoch++;}
 function duelError(code){return DUEL_ERRORS[code]||DUEL_ERRORS.network}
 async function duelRPC(p_action,p_code=null,p_target=null,p_res=null){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
- try{const {data,error}=await sb.rpc('tsafrir_duel',{p_action:'v4_'+p_action,p_code,p_target,p_name:myName||'מכניסט',p_res});return error||!data?{error:'network'}:data}
+ try{const {data,error}=await sb.rpc('tsafrir_duel',{p_action:(DUEL_V5.length?'v5_':'v4_')+p_action,p_code,p_target,p_name:myName||'מכניסט',p_res:['create_live','join','rematch'].includes(p_action)?{look:getProfile().look}:p_res});return error||!data?{error:'network'}:data}
  catch{return {error:'network'}}
 }
 function duelHome(){
@@ -1307,7 +1312,7 @@ async function joinDuel(code,msg){
  if(room.error){if(msg)msg.textContent=duelError(room.error);else{duelHome();$('cMsg').textContent=duelError(room.error)}return}
  watchDuelRoom(room);
 }
-function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);return url.href}
+function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','19');return url.href}
 function showDuelLink(code){
  const link=duelLink(code),input=$('inviteLink'),note=$('roomMsg');
  if(!input||!note)return;
@@ -1365,13 +1370,18 @@ function stopLiveDuel(){
 }
 function livePhase(r){return r.state==='finished'?'end':r.reveal?'reveal':'play'}
 function liveScore(turns){return turns.reduce((s,x)=>s+(TIERS[x.t]?.p||0),0)}
+function duelLook(raw){
+ const id=typeof raw==='string'&&Object.hasOwn(LOOKS,raw)?raw:'starter';
+ return '<canvas class="liveLook" data-duel-look="'+id+'" width="40" height="40" role="img" aria-label="'+esc(LOOKS[id].label)+'"></canvas>';
+}
+function paintDuelLooks(node){for(const c of node.querySelectorAll('[data-duel-look]')){const id=c.dataset.duelLook;paintTo(c,lookSprite(id),LOOKS[id].tint)}}
 function liveCards(r){
  const phase=livePhase(r);
- return [[r.host_name,r.host_turns,r.host_sent,r.host_ready,r.host],
-         [r.guest_name,r.guest_turns,r.guest_sent,r.guest_ready,!r.host]].map(([n,turns,sent,ready,mine])=>{
+ return [[r.host_name,r.host_turns,r.host_sent,r.host_ready,r.host,r.host?r.host_look||getProfile().look:r.host_look],
+         [r.guest_name,r.guest_turns,r.guest_sent,r.guest_ready,!r.host,!r.host?r.guest_look||getProfile().look:r.guest_look]].map(([n,turns,sent,ready,mine,look])=>{
   const turn=turns[r.i];
   const result=phase==='play'?(sent?'ענה ✓':'עונה…'):turn?.t>=0?escapeDuelAnswer(turn.a,turn.t):'בלי תשובה · 0 נק׳';
-  return '<div class="card livePlayer"><b>'+esc(n)+(mine?' (אתם)':'')+'</b><span>'+liveScore(turns)+' נק׳</span><small>'+result+(phase==='reveal'&&ready?' · מוכן ✓':'')+'</small></div>';
+  return '<div class="card livePlayer">'+duelLook(look)+'<b>'+esc(n)+(mine?' (אתם)':'')+'</b><span>'+liveScore(turns)+' נק׳</span><small>'+result+(phase==='reveal'&&ready?' · מוכן ✓':'')+'</small></div>';
  }).join('');
 }
 function escapeDuelAnswer(a,t){return esc(a)+' · +'+TIERS[t].p}
@@ -1411,6 +1421,7 @@ function renderLiveDuel(r){
  if(key!==liveViewKey||!$('livePlayers')){
   liveViewKey=key;
   const q=duelQuestions(r)[r.i];
+  if(!q){setup('<h3>ראש בראש</h3><p>'+duelError('update_required')+'</p><button id="liveBack">לתפריט</button>');$('liveBack').onclick=returnSocial;return}
   setup('<h3>ראש בראש · שאלה '+(r.i+1)+' מתוך 7</h3><div id="livePlayers" class="duo" aria-live="polite"></div>'+
    '<p class="liveQuestion">'+esc(q.t)+'</p>'+
    (phase==='play'?'<p id="liveClock"></p><form id="liveForm"><div class="field"><input id="liveAnswer" class="tin" autocomplete="off" maxlength="60" aria-label="התשובה שלכם" placeholder="התשובה שלכם"><button id="liveSend">לשלוח תשובה</button></div></form><button class="ghost" id="liveSkip">לוותר על השאלה</button>':
@@ -1441,7 +1452,7 @@ function renderLiveDuel(r){
   clearInterval(liveTick);liveTick=phase==='play'?setInterval(liveClock,200):null;
  }
  const cards=liveCards(r);
- if($('livePlayers').innerHTML!==cards)$('livePlayers').innerHTML=cards;
+ if($('livePlayers').dataset.rendered!==cards){const players=$('livePlayers');players.innerHTML=cards;players.dataset.rendered=cards;paintDuelLooks(players)}
  const mine=r.host?r.host_sent:r.guest_sent,ready=r.host?r.host_ready:r.guest_ready;
  const status=phase==='play'?(mine?'התשובה נשמרה. מחכים לשחקן השני.':'התשובות ייחשפו ביחד.'):
              phase==='reveal'?(ready?'מחכים שהשחקן השני יעבור לשאלה הבאה.':'שניכם עניתם או שהזמן נגמר. ממשיכים כשתהיו מוכנים.'):'';
