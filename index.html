@@ -102,6 +102,21 @@ main{max-width:760px;margin:0 auto;padding:0 16px 48px}
 .ladder div{flex:none;width:64px;text-align:center;font-size:12px;color:var(--mute);line-height:1.25}
 .ladder svg{width:40px;height:40px;display:block;margin:0 auto 4px}
 .ladder small{display:block;color:#5d6880}
+#progressCard{padding:16px;margin:12px 0}
+.wardrobeTop{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.wardrobeTop>div{display:grid;gap:5px;flex:1;min-width:0}
+.pixelPortrait{width:64px;height:84px;image-rendering:pixelated;background:linear-gradient(#173047,#35496a);border-radius:12px;border:1px solid var(--line);flex:none}
+.wardrobeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+.wardrobeGrid button{display:grid;justify-items:center;align-content:start;gap:4px;min-height:100px;padding:7px 2px;border:1px solid var(--line);font-size:13px;color:var(--ink);background:var(--card2)}
+.wardrobeGrid button[aria-pressed=true]{border-color:#72e0ae;box-shadow:inset 0 0 0 1px #72e0ae}
+.wardrobeGrid canvas{width:36px;height:47px;background:none;border:0}
+.wardrobeTop small,.wardrobeGrid small,#wardrobeTip,#seasonDetails{color:var(--mute);font-size:12px}
+.wardrobeGrid button:disabled{opacity:.67}
+#wardrobeTip{margin:10px 0 0}
+.rewards{padding:14px;display:grid;gap:5px}
+#seasonDetails{margin-top:14px}
+#seasonDetails summary{font-size:14px;color:var(--ink);cursor:pointer;padding:8px 0}
+
 #loadmsg{color:var(--mute);font-size:13px;margin:12px 0 0;text-align:center}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td{padding:9px 4px;border-bottom:1px solid var(--line)}
@@ -112,15 +127,16 @@ td.s{font-weight:700;text-align:end}
 <section id="menu">
   <div class="hero">
     <h1>אתה <em>אחד בצפריריון</em>?</h1>
-    <p>שאלה פתוחה ו-25 שניות. תשובה שכולם נותנים היא לארפ. ככל שהתשובה נדירה יותר, צפריר מטפס גבוה יותר על ההר. הפסגה שמורה לרמטכ"ל.</p>
+    <p>שאלה פתוחה ו-25 שניות. תשובה טובה מקדמת אותך. תשובה נדירה מקדמת אותך יותר ונותנת מטבעות לדמויות. הפסגה שמורה לרמטכ"ל.</p>
   </div>
   <div class="card hidden" id="nameBox" style="padding:14px 16px;display:grid;gap:8px;margin-bottom:14px"><b>איך קוראים לך בטבלה?</b><div style="display:flex;gap:8px"><input class="tin" id="nm" maxlength="16" placeholder="כינוי"><button id="nameSave" style="flex:none">שמור</button></div></div>
+  <div class="card" id="progressCard" aria-label="הדמות וההתקדמות שלי"></div>
   <div class="daily card">
     <div class="t"><span id="dIns"></span><div><h3 id="dTitle">הגיבוש היומי</h3><p id="dSub">7 שאלות, אותן שאלות לכל החבר'ה. ניסיון אחד ביום.</p></div></div>
     <button id="bDaily" disabled>לצאת למסע</button>
   </div>
   <div class="modes">
-    <button class="mode" id="bFree" disabled><b>אימון חופשי</b><span>עוד ועוד מסעות, עם שאלות חדשות בכל פעם.</span><i>סולו</i></button>
+    <button class="mode" id="bFree" disabled><b>אימון חופשי</b><span>מאגר מתחלף, בלי לחזור לנושאים ששיחקת לאחרונה כשיש חלופות.</span><i>סולו</i></button>
     <button class="mode" id="bDuel" disabled><b>ראש בראש</b><span>שני שחקנים באותו סיבוב, שאלה־שאלה.</span><i>2 שחקנים</i></button>
     <button class="mode" id="bParty" disabled><b>פינג'אן רותח</b><span>מעבירים את הטלפון במעגל. הפינג'אן רותח בזמן אקראי, ומי שמחזיק אותו נכווה.</span><i>3–10 שחקנים</i></button>
   </div>
@@ -131,7 +147,7 @@ td.s{font-weight:700;text-align:end}
   <div class="sec card hidden" id="duelNotices"></div>
   <div class="sec card" id="friendsBox"><h4>חברים</h4><p>טוען…</p></div>
   <div class="sec card clan" id="clanBox"></div>
-  <div class="sec card" style="padding:16px 18px"><h4>טבלת המחזור · היום</h4><table><tbody id="tb"></tbody></table><h4 style="margin:18px 0 6px">טבלת הקלאנים · היום</h4><table><tbody id="ctb"></tbody></table><p id="bnote" style="color:var(--mute);font-size:13px;margin:8px 0 0">מתחבר לטבלה…</p></div>
+  <div class="sec card" style="padding:16px 18px"><h4>טבלת המחזור · היום</h4><table><tbody id="tb"></tbody></table><h4 style="margin:18px 0 6px">טבלת הקלאנים · היום</h4><table><tbody id="ctb"></tbody></table><details id="seasonDetails"><summary>טבלת צפריר מצטברת</summary><p>סך נקודות מהגיבושים היומיים, מספר ימי משחק וממוצע לגיבוש.</p><table><thead><tr><th>#</th><th>שחקן</th><th>סך</th><th>ימים</th><th>ממוצע</th></tr></thead><tbody id="seasonStats"></tbody></table></details><p id="bnote" style="color:var(--mute);font-size:13px;margin:8px 0 0">מתחבר לטבלה…</p></div>
 </section>
 
 <style>
@@ -357,7 +373,7 @@ const EAGLE=[['k.....k','kk...kk','.kkdkk.','...d...'],['.......','kkkdkkk','k..
 function burst(k,n,cols){const c=S.cl[k];if(!c)return;const [x,y]=trail(c.s);for(let i=0;i<n;i++)S.pt.push({x,y:y-12,vx:(Math.random()-.5)*60,vy:-30-Math.random()*50,l:1+Math.random()*.6,c:pick(cols)})}
 function floater(txt,col){const f=document.createElement('div');f.className='flo';f.textContent=txt;f.style.color=col;$('sceneWrap').append(f);setTimeout(()=>f.remove(),1700)}
 function mount(slot,vh){S.vh=vh;cv.height=vh;cx.imageSmoothingEnabled=false;slot.prepend($('sceneWrap'));S.cam=Math.max(0,Math.min(WH-vh,S.cam))}
-function climbers(list){S.cl=list.map((c,i)=>({n:c.n,s:c.s||0,d:c.s||0,hat:i?{h:'#d94a3b',H:'#9a2a22'}:{}}))}
+function climbers(list){S.cl=list.map((c,i)=>({n:c.n,s:c.s||0,d:c.s||0,look:i?'starter':getProfile().look,hat:i?{h:'#d94a3b',H:'#9a2a22'}:{}}))}
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function frame(now){const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++;
  let moving=false;S.cl.forEach(c=>{if(c.d<c.s){c.d=RM?c.s:Math.min(c.s,c.d+dt*55);moving=true;if(S.t%7===0)beep(180+c.d,.03,'triangle',.02)}});
@@ -375,7 +391,7 @@ function frame(now){const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++
  if(best>=700&&S.t%24===0){S.pt.push(...Array.from({length:14},()=>({x:96+(Math.random()-.5)*60,y:60+Math.random()*30,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,l:.9,c:pick(['#ff6b3d','#ecc66e','#c48bff','#fff'])})))}
  S.pt=S.pt.filter(p=>{p.l-=dt;p.vy+=60*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)return false;const yy=Math.round(p.y-cam);cx.fillStyle=p.c;cx.fillRect(Math.round(p.x),yy,p.l>.4?2:1,p.l>.4?2:1);return true});
  S.cl.forEach((c,i)=>{const [x,y]=trail(c.d);const [x2]=trail(c.d+3);const walk=c.d<c.s;const yy=y-cam-21+(walk&&(S.t>>2)%2?-1:0);
-  if(yy>-24&&yy<S.vh)blit(cx,walk&&(S.t>>2)%2?SPW:SP,x-8+(i?6:0),yy,x2<x,c.hat)});
+  if(yy>-24&&yy<S.vh)blit(cx,lookSprite(c.look,walk&&(S.t>>2)%2),x-8+(i?6:0),yy,x2<x,{...LOOKS[c.look]?.tint,...c.hat})});
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 function hudOv(){const c=S.cl[S.fol]||S.cl[0];if(!c||S.menu){$('ov').innerHTML='';return}
@@ -424,9 +440,9 @@ const ANSWER_VARIANTS=new Map(Object.entries({
  'פייסבוק':['Facebook'], 'טיקטוק':['טיק טוק','TikTok'], 'רדיט':['Reddit'], 'דיסקורד':['Discord']
 }).map(([k,v])=>[norm(k),v]));
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));m=Math.min(m,c[j])}if(m>max)return 9;p=c}return p[b.length]}
-let CATS=[],DUEL_CATS=[],Wd=[],WZ=[],WSET=new Map(),PAIR=[],LENS=[];
+let CATS=[],DUEL_CATS=[],PLAY_CATS=[],Wd=[],WZ=[],WSET=new Map(),PAIR=[],LENS=[];
 async function load(){
- const [c,w]=await Promise.all([fetch('cats.json').then(r=>r.json()),fetch('words.txt').then(r=>r.text())]);
+ const [c,w,recipes]=await Promise.all([fetch('cats.json').then(r=>r.json()),fetch('words.txt').then(r=>r.text()),fetch('question-recipes.json').then(r=>r.ok?r.json():[]).catch(()=>[])]);
  // Keep the original catalog; verified fixes are scoped to the exact question.
  const vagueColorEntries=new Map(Object.entries({
   "משהו ירוק":["ביצה","ג'לי","מכסחה","בקבוק בירה","בקבוק יין","מסטיק מנטה","סמל מחזור","מחזור","שלט כביש","לוח גיר","מגרש","אירלנד","סנט פטריק"],
@@ -439,6 +455,18 @@ async function load(){
   exclude ? k.a.filter(([answer])=>!exclude.has(norm(answer))) : k.a;
  const items=rows.map(([c,z,...al])=>({c,z,keys:[...new Set([c,...al,...(ANSWER_VARIANTS.get(norm(c))||[])].map(norm))]}));const by={};items.forEach(it=>{const L=it.keys[0][0];(by[L]=by[L]||[]).push(it)});return{n:k.n,p:k.p,k:k.k,items,letters:Object.keys(by).map(L=>[L,by[L]])}});
  DUEL_CATS=JSON.parse(JSON.stringify(CATS));
+ const nba=CATS.find(x=>x.n==='קבוצות NBA');
+ const towns=['לוס אנג׳לס לייקרס','בוסטון','גולדן סטייט','שיקגו','ניו יורק','ברוקלין','מיאמי','סן אנטוניו','דאלאס','יוסטון','פיניקס','לוס אנג׳לס קליפרס','סקרמנטו','פורטלנד','יוטה','דנבר','אוקלהומה סיטי','מינסוטה','ניו אורלינס','ממפיס','אטלנטה','שארלוט','אורלנדו','וושינגטון','פילדלפיה','טורונטו','אינדיאנה','דטרויט','קליבלנד','מילווקי'];
+ const cityOnly=new Set([0,16,11]); // Los Angeles is ambiguous; retain only the full team names.
+ const cityAlt={8:['דאלאס מאבריקס'],16:['אוקלהומה','אוקלהומה סיטי ת׳אנדר','אוקלהומה סיטי תאנדר','אוקלהומה סיטי'],18:['פלקינס','ניו אורליאנס','ניו אורלינס פליקנס','ניו אורלינס פלקינס','New Orleans','New Orleans Pelicans','Pelicans'],24:['76ers','פילדלפיה 76','פילדלפיה סבנטי סיקסרס']};
+ for(const [i,it] of (nba?.items||[]).entries()){
+  const city=towns[i];if(!city)continue;
+  it.keys=[...new Set([...it.keys,...[...(!cityOnly.has(i)||i===0||i===11?[city]:[]),...(i===0||i===11?[]:[city+' '+it.c]),...(cityAlt[i]||[])].map(norm)])];
+ }
+ // Keep the old online decks unchanged, but resolve aliases in old rooms too.
+ const extras=makeRecipePool(Array.isArray(recipes)?recipes:[]);
+ PLAY_CATS=[...CATS.filter(c=>!practiceOmit.has(c.n)),...extras];
+
  const P=new Map(),L=new Map();
  w.split('\n').forEach(l=>{const [z,...ws]=l.split(' ');ws.forEach(x=>{const i=Wd.length;Wd.push(x);WZ.push(+z);WSET.set(norm(x),i);
   if(x[0]!=='ו'&&x.length>=3){const k=x[0]+x[x.length-1];(P.get(k)||P.set(k,[]).get(k)).push(i)}
@@ -474,20 +502,97 @@ function deckQuestions(seed,offset,pool=DUEL_CATS,balanced=false){
   return {sub:c.n,t:c.p,key:c.p,items:c.items.slice(),cat:1};
  });
 }
+const practiceOmit=new Set(['מיליון','ראש','שבירה','חורים','פחד','דברים שאומרים במעגל שיחה','רעש','ירוק','לבן','אדום','שקט','ריח','ארוך','רך','עגול','מתוק','סיר','מתחת לאדמה','חגים','צבעים']);
+function makeRecipePool(recipes){
+ const format=(r)=>({n:r.family,family:r.family,p:r.prompt,k:0,letters:[],items:r.answers.map(([c,t])=>({c,t,z:[0,0,0,36,21,12][t],keys:[...new Set([c,...(ANSWER_VARIANTS.get(norm(c))||[])].map(norm))]}))});
+ const result=recipes.map(format);
+ // Make new prompts only from curated answer sets, never ask the paid judge to invent questions.
+ const mix={
+  מוזיקה:[[0,'כלי נשיפה'],[1,'כלי הקשה'],[2,'כלי מיתר שמנגנים בו בקשת']],
+  אוכל:[[0,'פרי הדר'],[1,'קטנייה'],[2,'קינוח קפוא'],[4,'תבלין שמשתמשים בו בקינוחים']],
+  טבע:[[0,'יונק שחי בעיקר במים'],[1,'ציפור שלא עפה'],[4,'זוחל']],
+  מדע:[[0,'יסוד כימי מתכתי'],[1,'יחידת מדידה'],[2,'חלק בתא חי'],[3,'ירח טבעי במערכת השמש']],
+  ספורט:[[0,'ענף עם מחבט'],[1,'ענף אולימפי חורפי'],[2,'אמנות לחימה']],
+  טכנולוגיה:[[0,'התקן קלט למחשב'],[1,'אמצעי אחסון נתונים נשלף']],
+  בית:[[0,'כלי למדידה במטבח'],[1,'כלי לחימום אוכל'],[2,'כלי לניקוי הרצפה']]
+ };
+ for(const [family,parts] of Object.entries(mix)){
+  const list=recipes.filter(r=>r.family===family);
+  parts.forEach(([i,a],k)=>parts.slice(k+1).forEach(([j,b])=>{
+   if(!list[i]||!list[j])return;
+   const union=new Map();
+   for(const [name,t] of [...list[i].answers,...list[j].answers]){
+    const key=norm(name),prev=union.get(key);if(!prev||prev[1]>t)union.set(key,[name,t]);
+   }
+   if(union.size>=16)result.push({...format({family,prompt:'תן דוגמה אחת: '+a+' או '+b,answers:[...union.values()]}),mixed:true});
+  }));
+ }
+ return result
+}
+const topicBuckets=[
+ ['מוזיקה','כלי נגינה','זמרים ישראלים'],
+ ['אוכל','פירות','ירקות','אוכל ישראלי','חמוץ','עם הידיים','מקרר'],
+ ['טבע','חיות','ציפורים','חרקים','חיות ים','עצים וצמחים','קוצים','ים','מכונף'],
+ ['עולם','מדינות','בירות','ערים בישראל','נהרות','מסלולי טיול בישראל','מדינות בארה"ב','מטבעות'],
+ ['מדע','יסודות כימיים','חלל','איברים בגוף','חשמל','נפח','מתכת'],
+ ['ספורט','ענפי ספורט','קבוצות NBA','קבוצות ספורט ישראליות'],
+ ['חיים','מקצועות','בגדים','ציוד שטח','מכינות','דברים במכינה','כיתה','לילה','מכנסים לתיק'],
+ ['תרבות','שפות','סופרים ומשוררים עבריים','ראשי ממשלה','ספרי התנ"ך','דמויות מהתנ"ך','פרשות השבוע','שבת','משחקים','יחידות בצבא','סלנג צה"לי','מקצועות לימוד'],
+ ['תחבורה','כלי תחבורה','יצרני רכב','גלגלים','מסתובב'],
+ ['טכנולוגיה','רשתות ואפליקציות','מסך','מותגים ישראליים'],
+ ['בית','כלי מטבח','זכוכית','עץ','עם הידיים','פיצוציה']
+];
+const familyOf=c=>c.family||topicBuckets.find(t=>t.includes(c.n))?.[0]||c.n;
+const questionOf=c=>({sub:c.k?'שאלת חשיבה':c.n,t:c.p,key:c.p,items:c.items,cat:1,k:c.k,grading:1,nba:c.n==='קבוצות NBA'});
+function shuffle(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const DAILY_V7='2026-12-15';
+function dailyV7(date){
+ const day=Math.floor((Date.parse(date+'T00:00:00Z')-Date.parse(DAILY_V7+'T00:00:00Z'))/86400000);
+ const families=shuffle([...new Set(PLAY_CATS.filter(c=>!c.mixed).map(familyOf))],rng('tz-daily-themes-v7'));
+ // Rotate themes and advance their independent decks only on days they're used.
+ const stride=7, seen=new Map(families.map(f=>[f,0]));
+ for(let i=0;i<families.length;i++)for(let j=0;j<stride;j++)if(i<day%families.length)seen.set(families[(i*stride+j)%families.length],seen.get(families[(i*stride+j)%families.length])+1);
+ const out=Array.from({length:stride},(_,i)=>{
+  const f=families[(day*stride+i)%families.length],k=Math.floor(day/families.length)*stride+seen.get(f);
+  const options=shuffle(PLAY_CATS.filter(c=>!c.mixed&&familyOf(c)===f),rng('tz-daily-pool-v7-'+f));
+  return questionOf(options[k%options.length])
+ });
+ return shuffle(out,rng('tz-daily-order-v7-'+date));
+}
 function dailyQuestions(date){
+ if(date>=DAILY_V7&&PLAY_CATS.length&&PLAY_CATS.some(c=>c.family))return dailyV7(date);
  if(date<'2026-12-14')return genSet(rng('tsafrir-'+date),7,CATS,[],true);
  // Preserve the deterministic questions behind results already earned in earlier daily rounds.
  return deckQuestions('tsafrir-daily-deck-2026-v1',Math.floor(Date.parse(date+'T00:00:00Z')/86400000)*7,DUEL_CATS,date>='2026-12-15');
 }
-function practiceQuestions(n){
- const recent=ls.get('tz-recent-topics');const prev=Array.isArray(recent)?recent.slice(-21):[];
- const letterBudget=n>=7&&Math.random()<.33?1:0;
- let set=genSet(Math.random,n,CATS,prev,false,letterBudget);
- if(set.length<n)set.push(...genSet(Math.random,n-set.length,CATS,set.map(q=>q.key),false,0));
- ls.set('tz-recent-topics',[...prev,...set.map(q=>q.key)].slice(-21));
- return set
+function practiceQuestions(n,party=false){
+ const key=party?'tz-party-deck-v7':'tz-practice-deck-v7';
+ const old=ls.get(key),history=Array.isArray(old)?old.filter(x=>typeof x==='string').slice(-180):[];
+ const index=new Map(history.map((k,i)=>[k,i]));
+ const pool=shuffle(PLAY_CATS.length?PLAY_CATS:CATS,Math.random).sort((a,b)=>(index.get(a.p)??-1)-(index.get(b.p)??-1));
+ const out=[],used=new Set();
+ let mixed=0;
+ for(const c of pool){
+  const f=familyOf(c);
+  if(used.has(f)||((party||mixed>=1)&&c.mixed))continue;
+  used.add(f);if(c.mixed)mixed++;out.push(questionOf(c));
+  if(out.length===n)break;
+ }
+ ls.set(key,[...history,...out.map(q=>q.key)].slice(-180));
+ return shuffle(out,Math.random);
 }
 const zsOf=q=>q.zs||(q.zs=q.cat?q.items.map(i=>i.z):q.ids.map(i=>WZ[i]));
+const OBVIOUS=new Set(['גיטרה','פסנתר','כינור','תוף','תופים','חליל','ישראל','ארצות הברית','חתול','כלב','סוס','פרה','תפוח','בננה','תפוז','ענבים','אבטיח','תות','מלפפון','עגבנייה','גזר','רופא','אחות','מורה','טייס','שוטר','זמר','לייקרס','סלטיקס','ווריורס','בולס','ניקס','כדורגל','כדורסל','טניס','מים','דשא','שלג','חלב','אוטובוס','מכונית','רכבת','מטוס','שוקולד','גלידה','אורז','רעם','פיצוץ'].map(norm));
+function tierAnswer(q,h){
+ if(Number.isInteger(h.t))return h.t;
+ if(!q.grading)return tierOf(q,h.z);
+ if(OBVIOUS.has(norm(h.c)))return tierOf(q,h.z)<=1?2:3;
+ const legacy=tierOf(q,h.z);
+ if(q.nba&&norm(h.c)===norm('פליקנס'))return 5;
+ if(h.z<=16&&legacy>=4)return 5;
+ if(h.z<=24&&legacy>=3)return 4;
+ return Math.min(3,Math.max(1,legacy));
+}
 function tierOf(q,z){const zs=zsOf(q).filter(Number.isFinite);if(!zs.length||!Number.isFinite(z))return 1;
  let above=0,equal=0;for(const v of zs){if(v>z)above++;else if(v===z)equal++}
  // Rank equal rarity weights together at the midpoint of the tie instead of treating every tie as common.
@@ -496,8 +601,9 @@ function tierOf(q,z){const zs=zsOf(q).filter(Number.isFinite);if(!zs.length||!Nu
 // Match the complete normalized answer or a bank-listed spelling, never a guessed prefix.
 function judge(q,raw){const k=norm(raw);if(!k||!q||(q.L&&k[0]!==q.L))return null;
  if(q.cat){
-  const inPool=q.items.find(it=>norm(it.c)===k)||q.items.find(it=>it.keys.includes(k));
-  if(inPool)return{c:inPool.c,z:inPool.z};
+  const allNames=q.t.startsWith('תן שם של קבוצת NBA')?CATS.find(c=>c.n==='קבוצות NBA')?.items:q.items;
+  const inPool=(allNames||q.items).find(it=>(!q.L||q.items.some(v=>v.c===it.c))&&norm(it.c)===k)||(allNames||q.items).find(it=>(!q.L||q.items.some(v=>v.c===it.c))&&it.keys.includes(k));
+  if(inPool)return{c:inPool.c,z:inPool.z,...(Number.isInteger(inPool.t)?{t:inPool.t}:{})};
   // A bank-listed alias starting with the requested letter may have a canonical name under another letter.
   if(q.L){const all=CATS.find(c=>c.p===q.key)?.items||[];
    const alias=all.find(it=>norm(it.c)===k)||all.find(it=>it.keys.includes(k));if(alias)return{c:alias.c,z:alias.z}}
@@ -555,24 +661,96 @@ function bindTypo(input,getQuestion){
  input.form.addEventListener('submit',()=>{clear();hide()},true);
  typoFields.set(input,{reset})
 }
-function examples(q){if(q.cat){const s=[...q.items].sort((a,b)=>b.z-a.z);return[s.slice(0,3).map(i=>i.c),s.slice(-2).reverse().map(i=>i.c)]}
+function examples(q){if(q.cat){const s=[...q.items].sort((a,b)=>b.z-a.z);
+ return[s.filter(i=>tierAnswer(q,i)<=3).slice(0,3).map(i=>i.c),s.filter(i=>tierAnswer(q,i)>=4).slice(-3).reverse().map(i=>i.c)]}
  const r=rng(q.t),s=[...q.ids].sort((a,b)=>WZ[b]-WZ[a]);const low=s.slice(Math.floor(s.length*.93));const a=pick(low,r),b=pick(low,r);return[s.slice(0,3).map(i=>Wd[i]),(a===b?[a]:[a,b]).map(i=>Wd[i])]}
 
 /* ---------- shell ---------- */
-const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+const israelDay=(d=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+let today=israelDay();
+const MASKS={
+ starter:{0:'.......y........',1:'......hhh.......',2:'....hhhhhhhh....',3:'...HHHHHHHHHH...',8:'....bBggBbb.....',9:'....gYggYgg.G...',10:'...hggggggghG...',11:'..khgwwwwgghgk..',12:'..khgwwwwgghgk..',13:'..Khggggggghgk..',14:'...hgggggghgg...'},
+ shrimp:{0:'........y.....y.',1:'.......Y.....Y..',2:'......y....yy...',3:'...rroooooor....',4:'..roowwoeoor....',5:'..roooooooor....',6:'.orroorrrrr.....',7:'..rroorrrooo....',8:'...rrooorrro....',9:'....rroororro...',10:'.....rroorrooo..',11:'......rrrooor...',12:'......Yorrrro...',13:'.....rr.Yorro...',14:'....rr..rrro....',15:'...rr..rro......',16:'..or..rrr.......',17:'..ooooro........',18:'..oooo..........',19:'.oo.ooo.........',20:'oooo.oooo.......'},
+ gurion:{0:'..ww......ww....',1:'.wWww....wwWw...',2:'.wwwwkkkkwwww...',3:'..wwkkkkkkww....',4:'..wwkekekww.....',5:'...WkkkkkkW.....',6:'....kkKkk.......',7:'....kkKkk.......',8:'...hhhhhhhhh....',9:'...hwhhhwhh.....',10:'..hhwhhhwhhh....',11:'..KhwhhwWhhK....',12:'..KhhhYhhhKk....',13:'..Khhhhhhhhk....',14:'...HHHHHHHH.....'},
+ fox:{0:'..o..........o..',1:'..oo........oo..',2:'..oro......oro..',3:'..ooooooo..ooo..',4:'..ooooooooooo...',5:'...ooeoeeoo.....',6:'...owwoowwo.....',7:'....wwewww......',8:'.....wwww.......',9:'.....ooog...w...',10:'....ooowoo..ww..',11:'....ooowoo.wooo.',12:'....ooowooooooo.',13:'....ooowooogoo..',14:'.....oowooooo...',15:'....ooooooo.....',16:'....gg...gg.....',17:'....gg...gg.....',18:'....gg...gg.....',19:'...ee....ee.....',20:'...eee...eee....'},
+ penguin:{0:'......mmmm......',1:'....mmmmmmmm....',2:'...mmmmmmmmmm...',3:'...mwwmmwwmmm...',4:'...mweomweomm...',5:'...mwwogwwmmm...',6:'...mmwwwwmmmm...',7:'..mmmmhmmmmmmm..',8:'..mmhhhhhhmmmm..',9:'..mmhwwwhhmmmm..',10:'.mmhwwwwwhhmmm..',11:'.mmhwwwwwhhmmm..',12:'.mmhwwwwwhhmmm..',13:'..mhwwwwwhhmm...',14:'..mhhwwwhhmmm...',15:'...mhhhhhhmm....',16:'...mmhmmmmm.....',17:'....mmmmmm......',18:'...oo...oo......',19:'...ooo..ooo.....',20:'..oooo..oooo....'},
+ astronaut:{0:'.....wwwwwww....',1:'...wwwwwwwwww...',2:'..wWWWWWWWWWWw..',3:'..wHhhhhhhhHww..',4:'..wHhhrrhhhHww..',5:'..wHhrrhhhhHww..',6:'..wHhhhhhhhHww..',7:'...wwwwwwwwww...',8:'....Wroorrw.....',9:'...WwwwwwwwWW...',10:'..WwwhhhhwwWw...',11:'..WwwhyyhwwWw...',12:'..MwwhhhhwwMo...',13:'..MwwwwwwwwM....',14:'...wrwrrwrr.....',15:'...wwwwwwww.....',16:'...wwwwwwww.....',17:'...WW...WW......',18:'...WW...WW......',19:'..ooW...Woo.....',20:'..MMMM..MMMM....'}
+};
+const LOOKS={
+ starter:{label:'צפריר המטפס',cost:0,tint:{h:'#30b5b1',H:'#277a85',g:'#e8ad54',G:'#a85a35'}},
+ fox:{label:'שועל שלג',cost:25,tint:{o:'#f6a64b',r:'#68422e',g:'#b46836'}},
+ penguin:{label:'הפינגווין',cost:55,tint:{h:'#61c4e8',o:'#ffc95d'}},
+ gurion:{label:'בן־גוריון',cost:100,tint:{h:'#697756',H:'#45523c',s:'#605a4e',w:'#faf6e7'}},
+ astronaut:{label:'אסטרונאוט',cost:180,tint:{h:'#638dcd',H:'#344f82',o:'#ef8a54'}},
+ shrimp:{label:'שרימפס אגדי',cost:400,tint:{o:'#ff8a6b',r:'#b84960',w:'#ffdddd',y:'#ffcc70',Y:'#fff4b0'}}
+};
+function lookSprite(id,walk=false){const mask=MASKS[id]||MASKS.starter;return (walk?SPW:SP).map((x,i)=>mask[i]&&!(walk&&i>=17&&['starter','gurion'].includes(id))?mask[i].padEnd(16,'.'):x)}
+function getProfile(){
+ const v=ls.get('tz-rewards-v7')||{},num=k=>Number.isSafeInteger(v[k])&&v[k]>=0?v[k]:0;
+ const owned=['starter',...(Array.isArray(v.owned)?v.owned.filter(x=>Object.hasOwn(LOOKS,x)):[])];
+ return {xp:num('xp'),coins:num('coins'),rounds:num('rounds'),owned:[...new Set(owned)],look:owned.includes(v.look)?v.look:'starter',claimed:Array.isArray(v.claimed)?v.claimed.slice(-350):[]}
+}
+function awardRun(id,results){
+ if(!id||results.length!==7)return null;
+ const p=getProfile();if(p.claimed.includes(id))return null;
+ const valid=results.filter(t=>Number.isInteger(t)&&t>=0&&t<=5);
+ if(!valid.length)return null;
+ // A top-tier answer is worth two coins. The most expensive look needs 200 of those.
+ const coins=valid.reduce((sum,t)=>sum+(t===5?2:t===4?1:0),0),xp=10+5*valid.length;
+ p.coins+=coins;p.xp+=xp;p.rounds++;p.claimed.push(id);p.claimed=p.claimed.slice(-350);
+ ls.set('tz-rewards-v7',p);return {xp,coins}
+}
+function chooseLook(id){
+ if(!Object.hasOwn(LOOKS,id))return false;
+ const p=getProfile(),opt=LOOKS[id];
+ if(!p.owned.includes(id)){
+  if(p.coins<opt.cost)return false;
+  p.coins-=opt.cost;p.owned.push(id);
+ }
+ p.look=id;ls.set('tz-rewards-v7',p);
+ if(S.cl[0])S.cl[0].look=id;
+ return true
+}
+function renderWardrobe(){
+ const p=getProfile(),el=$('progressCard');if(!el)return;
+ el.innerHTML='<div class="wardrobeTop"><canvas id="mainLook" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><span>🪙 '+fmt(p.coins)+' מטבעות · '+fmt(p.xp)+' נק׳ ניסיון</span><small>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</small></div></div><div class="wardrobeGrid">'+
+ Object.entries(LOOKS).map(([id,opt])=>{
+  const mine=p.owned.includes(id),active=id===p.look;
+  return '<button type="button" data-look="'+id+'" aria-pressed="'+active+'" '+(!mine&&p.coins<opt.cost?'disabled':'')+'><canvas width="16" height="21" class="pixelPortrait"></canvas><b>'+opt.label+'</b><small>'+(active?'הדמות שלי':mine?'לבחור':opt.cost+' 🪙')+'</small></button>';
+ }).join('')+'</div><p id="wardrobeTip">קרייזי סיירות = מטבע אחד · אחד בצפריריון = 2 · בלי כסף אמיתי. הדמויות נשמרות בדפדפן הזה.</p>';
+ paintTo($('mainLook'),lookSprite(p.look),LOOKS[p.look].tint);
+ el.querySelectorAll('button[data-look]').forEach(btn=>{
+  const id=btn.dataset.look;paintTo(btn.querySelector('canvas'),lookSprite(id),LOOKS[id].tint);
+  btn.onclick=()=>{if(chooseLook(id))renderWardrobe()}
+ });
+}
+function renderSeason(){
+ const el=$('seasonStats');if(!el)return;
+ const result=rows.map(r=>{
+  const scores=Object.values(r.d||{}).map(o=>typeof o==='number'?o:o?.s).filter(v=>Number.isInteger(v)&&v>=0&&v<=700);
+  const points=scores.reduce((a,b)=>a+b,0);
+  return {name:r.name||'שחקן',points,games:scores.length,avg:scores.length?Math.round(points/scores.length):0};
+ }).filter(x=>x.games).sort((a,b)=>b.points-a.points||b.avg-a.avg).slice(0,25);
+ el.innerHTML=result.length?result.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+fmt(x.points)+'</td><td>'+fmt(x.games)+'</td><td>'+fmt(x.avg)+'</td></tr>').join(''):'<tr><td colspan="5">עוד אין תוצאות משותפות.</td></tr>';
+}
+
+const dailyKey=d=>'tz-daily-progress-v7-'+d;
+function dailyProgress(day){const p=ls.get(dailyKey(day));return p&&Array.isArray(p.a)&&Array.isArray(p.res)&&p.a.length===p.res.length&&p.res.length<=7&&Number.isFinite(p.s)?p:null}
+
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SCREENS=['menu','setup','game','hand','end','party'];
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('sceneWrap').classList.toggle('hidden',!['menu','game','end'].includes(id));scrollTo(0,0)}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
-function home(ev,keepInvite=false){stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount(slot('menu'),150);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
+function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount(slot('menu'),150);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
 $('logo').onclick=home;
 
 /* ---------- dive ---------- */
 function startDive(mode,seed,names,onlineQuestions=null){
  const qs=onlineQuestions||(mode==='daily'?dailyQuestions(today):practiceQuestions(7));
- G={mode,seed,qs,i:0,p:0,pl:(names||['אתה']).map(n=>({n,s:0,res:[],a:[]}))};
- S.menu=false;climbers(G.pl);beep(660,.08);G.pl.length>1?handoff():ask()}
+ const saved=mode==='daily'&&today>=DAILY_V7?dailyProgress(today):null;
+ G={mode,seed,qs,i:saved?.res.length||0,p:0,day:mode==='daily'?today:null,runId:crypto.randomUUID?.()||String(Date.now())+Math.random(),pl:(names||['אתה']).map(n=>({n,s:saved?.s||0,res:saved?.res||[],a:saved?.a||[]}))};
+ S.menu=false;climbers(G.pl);beep(660,.08);if(G.i===7){G.i=6;finishDive()}else G.pl.length>1?handoff():ask()}
 function handoff(){const pl=G.pl[G.p];show('hand');$('hand').innerHTML=`<span style="color:var(--mute)">שאלה ${G.i+1} מתוך 7 · מעבירים את הטלפון</span><b>תור של ${esc(pl.n)}</b><span style="color:var(--mute)">בלי להציץ בתשובה של השני.</span><button id="go">אני מוכן</button>`;$('go').onclick=ask}
 function ask(){const q=G.qs[G.i],pl=G.pl[G.p];show('game');mount(slot('game'),118);S.fol=G.p;hudOv();
  $('qp').classList.remove('hidden');$('rp').classList.add('hidden');
@@ -602,7 +780,8 @@ async function aiJudge(q,raw){if(!canAI())return null;const key=JSON.stringify([
   AIC.set(key,res);return res
  }catch(e){if(judgeFailure(e))return e;if(e&&e.code==='not_granted')SAMPLE=null;return null}}
 function aiHit(q,r,raw){const k=norm(raw);if(q.L&&k[0]!==q.L)return null;
- const i=WSET.get(k),t=[1,2,3,3][r.rare]??1;
+ const i=WSET.get(k),weight=i!==undefined?WZ[i]:null;
+ const t=q.grading?(r.rare===3&&Number.isFinite(weight)&&weight<=18&&!OBVIOUS.has(k)?4:3):([1,2,3,3][r.rare]??1);
  return{c:raw,z:i!==undefined?WZ[i]:20,t,ai:1}}
 /* The bank or a positive judge decision is required; a real word alone is not a match. */
 function logAnswer(q,raw,r){try{if(typeof mode!=='undefined'&&mode==='supa'&&sb)sb.from('answers_log').insert({q:q.t,a:String(raw).slice(0,60),ok:r?true:r===false?false:null,name:r?r.c:null}).then(()=>{},()=>{})}catch(e){}}
@@ -622,8 +801,9 @@ async function answer(raw,why,forced){if(!G||G.done||G.judging)return;const roun
   h=await resolve(q,raw,b=>{if(G===round){G.judging=b;toast(b?'צפריר בודק את זה…':'',b)}});if(G!==round||G.done)return;
   if(judgeFailure(h)){toast(judgeIssue(h));$('ans').select();return}
   if(!h){toast(pick(WRONG));beep(140,.15,'sawtooth',.04);const f=$('field');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('ans').select();return}}
-  G.done=true;stopT();const t=h.t??tierOf(q,h.z);pl.res.push(t);pl.a.push({...h,t,raw});pl.s+=TIERS[t].p}
+  G.done=true;stopT();const t=tierAnswer(q,h);pl.res.push(t);pl.a.push({...h,t,raw});pl.s+=TIERS[t].p}
  else{G.done=true;stopT();pl.res.push(-1);pl.a.push({why});beep(200,.25,'triangle',.05)}
+ if(G.mode==='daily'&&G.day>=DAILY_V7&&pl.res.length<=7)ls.set(dailyKey(G.day),{s:pl.s,res:pl.res,a:pl.a});
  if(G.p<G.pl.length-1){G.p++;handoff()}else reveal()}
 function stampHtml(t,why){return `<div class="stamp px" style="color:${t>=0?TIERS[t].c:'#7c879e'}">${t>=0?TIERS[t].n:(why==='slow'?'נגמר הזמן':'ויתור')}</div>`}
 function reveal(){const q=G.qs[G.i];show('game');mount(slot('game'),150);$('qp').classList.add('hidden');const rp=$('rp');rp.classList.remove('hidden');
@@ -637,7 +817,7 @@ function reveal(){const q=G.qs[G.i];show('game');mount(slot('game'),150);$('qp')
  G.pl.forEach((pl,k)=>{const a=pl.a[G.i],before=pl.s-(a.t>=0?TIERS[a.t].p:0),r0=rankAt(before),r1=rankAt(pl.s);
   if(r1>r0)h+=`<div class="promo card">${ins(RANKS[r1][2])}<div><b>${G.pl.length>1?esc(pl.n)+' עלה':'עלית'} לדרגת ${RANKS[r1][0]}!</b><div style="color:#d9c9a0;font-size:14px">גובה ${fmt(alt(pl.s))} מ'</div></div></div>`});
  h+=`<button id="next">${G.i>=6?'לפסגה שלך':'להמשיך לטפס'}</button>`;
- rp.innerHTML=h;const best=Math.max(...G.pl.map(p=>p.a[G.i].t??-1));if($('tz'))paintTo($('tz'),best>=4?SPJ:SP);
+ rp.innerHTML=h;const best=Math.max(...G.pl.map(p=>p.a[G.i].t??-1));if($('tz')){const id=getProfile().look;paintTo($('tz'),lookSprite(id),LOOKS[id].tint)}
  if(best>=0)jingle(best);
  setTimeout(()=>{if(!G)return;G.pl.forEach((pl,k)=>{const a=pl.a[G.i];S.cl[k].s=pl.s;if(a.t>=0){floater(`+${fmt(alt(TIERS[a.t].p))} מ'`,TIERS[a.t].c);if(a.t>=4)burst(k,a.t===5?40:22,a.t===5?['#ff6b3d','#ecc66e','#fff']:['#c48bff','#e6d3ff','#fff'])}});hudOv()},350);
  $('next').onclick=()=>{if(G.i>=6)finishDive();else{G.i++;G.p=0;G.pl.length>1?handoff():ask()}}}
@@ -645,7 +825,7 @@ function ladderHtml(s){const ri=rankAt(s);return `<div class="full card">${RANKS
 const grid=pl=>pl.res.map(x=>x<0?'⬛':TIERS[x].e).join('');
 function reviewHtml(){if(!G.qs)return '';return `<div class="card rv"><h4>סיכום השאלות</h4><p class="rvh">לחצו על שאלה כדי לראות מה כולם ענו ומה היה אחד בצפריריון.</p>${G.qs.map((q,i)=>{const [com,rare]=examples(q);
  return `<details><summary><span class="rq">${i+1}. ${esc(q.t)}</span><span class="ra">${G.pl.map(pl=>{const a=pl.a?.[i],t=pl.res[i];return `<em style="color:${t>=0?TIERS[t].c:'#7c879e'}">${G.pl.length>1?esc(pl.n)+': ':''}${t>=0?esc(a?.c||'')+' · '+TIERS[t].n:'בלי תשובה'}</em>`}).join('')}</span></summary>
- <div class="rvb"><p>מה כולם עונים (לארפ)</p><div class="chips">${com.map(x=>`<span>${esc(x)}</span>`).join('')}</div><p>אחד בצפריריון</p><div class="chips">${rare.map(x=>`<span class="g">${esc(x)}</span>`).join('')}</div></div></details>`}).join('')}</div>`}
+ <div class="rvb"><p>דוגמאות לתשובות רגילות</p><div class="chips">${com.map(x=>`<span>${esc(x)}</span>`).join('')}</div><p>${rare.length?'דוגמאות לתשובות נדירות':'אין דוגמאות לנדירות גבוהה במאגר של השאלה'}</p><div class="chips">${rare.map(x=>`<span class="g">${esc(x)}</span>`).join('')}</div></div></details>`}).join('')}</div>`}
 function finishDive(){show('end');mount(slot('end'),170);S.cl.forEach((c,k)=>{c.s=G.pl[k].s;c.d=c.s});const m=G.mode;let h='';
  if(G.pl.length>1){const [a,b]=G.pl;const w=a.s===b.s?null:a.s>b.s?a:b;S.fol=w?G.pl.indexOf(w):0;
   h+=`<div class="big card"><div class="rn px">${w?esc(w.n)+' הגיע גבוה יותר':'תיקו על ההר'}</div>${G.pl.map(p=>`<div style="display:flex;align-items:center;gap:10px">${ins(RANKS[rankAt(p.s)][2])}<span class="sc">${esc(p.n)} · ${RANKS[rankAt(p.s)][0]} · ${p.s}</span></div><div class="gr">${grid(p)}</div>`).join('')}</div>`;
@@ -655,7 +835,15 @@ function finishDive(){show('end');mount(slot('end'),170);S.cl.forEach((c,k)=>{c.
   if(m==='duel')h+=`<div class="card" style="padding:16px 18px"><h4>אתגר <span dir="ltr">${esc(G.code)}</span></h4><div id="duelResults"></div><p id="duelSaveMsg" role="status"></p></div>`;
   G.share=`צפריר · ${m==='daily'?'גיבוש יומי '+today.split('-').reverse().slice(0,2).join('.'):m==='duel'?'אתגר '+G.code:'אימון'}\n${grid(p)}\n${RANKS[ri][0]} · ${p.s} נק' · ${fmt(alt(p.s))} מ'${m==='duel'?`\nקישור לאתגר: ${duelLink(G.code)}`:''}`;
   h+=reviewHtml()+ladderHtml(p.s);
-  const ac=(p.a||[]).map(x=>x?.c||null);if(m==='daily'&&p.a){ls.set('tz-daily-'+today,{s:p.s,res:p.res,a:ac});save(d=>{d.d={...(d.d||{})};d.d[today]={s:p.s,res:p.res,a:ac}})}
+  const ac=(p.a||[]).map(x=>x?.c||null);
+  if(!G.review&&m==='daily'&&p.res.length===7){const day=G.day||today,result={s:p.s,res:p.res,a:ac};
+   ls.set('tz-daily-'+day,result);ls.set(dailyKey(day),null);
+   save(d=>{d.d={...(d.d||{})};if(d.d[day]==null)d.d[day]=result});
+  }
+  if(!G.review&&['daily','free'].includes(m)&&p.res.length===7){
+   const reward=awardRun(m==='daily'?'d-'+G.day:G.runId,p.res);
+   if(reward)h+= '<div class="card rewards"><b>קיבלת '+reward.xp+' נק׳ ניסיון</b><span>'+(reward.coins?'🪙 '+reward.coins+' מטבעות מתשובות נדירות':'לא נצברו מטבעות בסיבוב הזה')+'</span></div>';
+  }
   if(m==='duel'&&p.a){ls.set('tz-duel-room-'+G.code,{res:p.res});}}
  hudOv();
  h+=`<div class="row"><button id="copy">העתק תוצאה</button>${m==='free'||m==='local'?'<button id="again" class="ghost">עוד מסע</button>':''}<button id="home2" class="ghost">לתפריט</button></div>`;
@@ -670,8 +858,8 @@ $('skip').onclick=()=>answer(null,'skip');
 $('tiers').innerHTML=TIERS.map(t=>`<div><b style="color:${t.c}">${t.n}</b>+${t.p} · ${fmt(alt(t.p))} מ'<i>${t.d}</i></div>`).join('');
 $('ladder').innerHTML=RANKS.map(r=>`<div>${ins(r[2])}${r[0]}<small>${fmt(alt(r[1]))} מ'</small></div>`).join('');
 $('dIns').innerHTML=ins('s3');
-function refreshDaily(){const d=ls.get('tz-daily-'+today)||myDaily();$('dTitle').textContent=d?`הגיבוש של היום: ${RANKS[rankAt(d.s)][0]}`:'הגיבוש היומי';$('dSub').textContent=d?`${d.s} נקודות, ${fmt(alt(d.s))} מ'. חוזרים מחר.`:'7 שאלות, אותן שאלות לכל החבר\'ה. ניסיון אחד ביום.';$('bDaily').textContent=d?'לראות את התוצאה':'לצאת למסע';if(d)$('dIns').innerHTML=ins(RANKS[rankAt(d.s)][2])}
-$('bDaily').onclick=()=>{const d=ls.get('tz-daily-'+today)||myDaily();if(d){G={mode:'daily',qs:CATS.length?dailyQuestions(today):null,pl:[{n:'אתה',s:d.s,res:d.res||[],a:(d.a||[]).map(c=>({c}))}]};S.menu=false;climbers(G.pl);finishDive()}else startDive('daily','tsafrir-'+today)};
+function refreshDaily(){today=israelDay();const d=ls.get('tz-daily-'+today)||myDaily(),p=dailyProgress(today);$('dTitle').textContent=d?`הגיבוש של היום: ${RANKS[rankAt(d.s)][0]}`:'הגיבוש היומי';$('dSub').textContent=d?`${d.s} נקודות, ${fmt(alt(d.s))} מ'. חוזרים מחר.`:p?`השלמת ${p.res.length} מתוך 7. אפשר להמשיך מאותה נקודה.`:'7 שאלות מנושאים שונים. אותו אתגר לכולם, פעם ביום.';$('bDaily').textContent=d?'לראות את התוצאה':p?'להמשיך בגיבוש':'לצאת למסע';if(d)$('dIns').innerHTML=ins(RANKS[rankAt(d.s)][2])}
+$('bDaily').onclick=()=>{today=israelDay();const d=ls.get('tz-daily-'+today)||myDaily();if(d){G={mode:'daily',review:true,day:today,qs:CATS.length?dailyQuestions(today):null,pl:[{n:'אתה',s:d.s,res:d.res||[],a:(d.a||[]).map(c=>({c}))}]};S.menu=false;climbers(G.pl);finishDive()}else startDive('daily','tsafrir-'+today)};
 $('bFree').onclick=()=>startDive('free');
 function setup(html){show('setup');$('setup').innerHTML=html}
 /* ---------- online duel lobby ---------- */
@@ -949,7 +1137,7 @@ const PB=document.createElement('canvas');PB.width=192;PB.height=120;
  [[20,92],[44,108],[150,104],[176,90],[100,114]].forEach(([x,y])=>{c.fillStyle='#5a4a38';c.fillRect(x,y,4,2);c.fillStyle='#3a2e22';c.fillRect(x,y+2,4,1)})})();
 function seatXY(i,n){const a=Math.PI/2+2*Math.PI*i/n;return[Math.round(96+74*Math.cos(a)),Math.round(84+22*Math.sin(a))]}
 function startParty(ns){P={pl:ns.map((n,i)=>({n,l:2,s:0,col:PCOL[i%PCOL.length]})),cur:0,pos:null,parts:[],t:0,boom:null};newRound();requestAnimationFrame(pframe)}
-function newRound(){P.q=practiceQuestions(1)[0];P.used=new Set();P.usedList=[];P.fuse=120+Math.floor(Math.random()*200);P.el=0;P.boom=null;partyTurn()}
+function newRound(){P.q=practiceQuestions(1,true)[0];P.used=new Set();P.usedList=[];P.fuse=120+Math.floor(Math.random()*200);P.el=0;P.boom=null;partyTurn()}
 const alive=()=>P.pl.filter(p=>p.l>0);
 function pdraw(){const cv=$('pcv');if(!cv)return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(PB,0,0);P.t++;
  const n=P.pl.length,fl=(P.t>>3)%2;
@@ -1053,7 +1241,7 @@ async function renderBoard(){const list=rows.map(r=>{const d=r.d?.[today];return
  const ps=await pnames(list.map(r=>r.id));
  $('tb').innerHTML=list.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(ps[r.id]?.name||'מכניסט אנונימי')}${r.id===me?' (אתה)':''}</td><td class="r">${RANKS[rankAt(r.s)][0]}</td><td class="s">${fmt(alt(r.s))} מ'</td></tr>`).join('');
  $('bnote').textContent=list.length?'':'עוד אף אחד לא עשה את הגיבוש של היום.'}
-function onRows(){renderBoard();renderClan();if(!$('menu').classList.contains('hidden'))refreshDaily();renderDuel()}
+function onRows(){renderBoard();renderSeason();renderClan();if(!$('menu').classList.contains('hidden'))refreshDaily();renderDuel()}
 async function pull(){try{const {data}=await sb.from('scores').select('id,name,data');rows=(data||[]).map(r=>({id:r.id,name:r.name,...(r.data||{})}));onRows()}catch(e){}}
 function nameBox(){const box=$('nameBox');if(mode!=='supa'){box.classList.add('hidden');return}box.classList.remove('hidden');$('nm').value=myName;$('me').textContent=myName}
 $('nameSave').onclick=async()=>{const v=$('nm').value.trim().slice(0,16);if(!v)return;myName=v;ls.set('tz-name',v);$('me').textContent=v;$('nameSave').textContent='נשמר';setTimeout(()=>$('nameSave').textContent='שמור',1200);
@@ -1191,7 +1379,7 @@ if(initialDuel){
  $('oNew').disabled=true;
 }
 const inviteReadyEpoch=duelEpoch;
-load().then(()=>{$('loadmsg').textContent=`${CATS.length} שאלות · ${fmt(CATS.reduce((n,c)=>n+c.items.length,0))} תשובות במאגר`+(canAI()?' · צפריר בודק בזמן אמת תשובות שלא במאגר':'');['bDaily','bFree','bDuel','bParty'].forEach(i=>$(i).disabled=false);refreshDaily();
+load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent=`${PLAY_CATS.length} שאלות לאימון · ${fmt(CATS.reduce((n,c)=>n+c.items.length,0))} תשובות במאגר`+(canAI()?' · צפריר בודק בזמן אמת תשובות שלא במאגר':'');['bDaily','bFree','bDuel','bParty'].forEach(i=>$(i).disabled=false);refreshDaily();
  onlineReady.then(()=>{
   if(initialDuel&&duelEpoch===inviteReadyEpoch&&$('cMsg')){
    $('oNew').disabled=false;joinDuel(initialDuel,$('cMsg'));
