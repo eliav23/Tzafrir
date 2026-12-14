@@ -63,6 +63,63 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-
 html[data-reduce-motion=true] .duelRise .liveAvatar,html[data-reduce-motion=true] .duelWinner,html[data-reduce-motion=true] .liveNotice{animation:none!important}
 .liveQuestion{font-size:1.22rem;font-weight:700}.livePlayer b{font-size:1rem}
 </style>
+<style>
+/* Royale-style structural hierarchy using original Tzafrir artwork. */
+#menu>.hero,#menu>#menuSlot{display:none}
+#menu{max-width:560px;margin-inline:auto}
+#menu .leagueHome{background:none;border:0;border-radius:0;padding:0;overflow:visible}
+.arenaHUD{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+#menu .arenaHUD button{min-height:44px;margin:0;display:flex;align-items:center;gap:8px;padding:5px 11px;line-height:1.1}
+.arenaPlayer{max-width:65%;text-align:start}
+.arenaPlayer b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:19ch}
+.arenaPlayer small{color:var(--mute);display:block;font-size:11px;margin-top:4px}
+#homeToRoad{background:#53422b;color:#ffdb89;border:1px solid #8d683a;border-radius:13px}
+#homeToRoad svg{width:23px;height:23px}
+#menu .arenaStage{position:relative;height:clamp(195px,56vw,295px);isolation:isolate;overflow:hidden;border:1px solid var(--leagueGold);border-radius:17px;background:#182342;box-shadow:0 6px 0 #0a0f1c;margin-bottom:12px}
+.arenaStage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arenaStage:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#070d2266 0%,transparent 47%,#050913e8 100%);pointer-events:none;z-index:0}
+.arenaName{position:absolute;top:12px;right:12px;z-index:2;background:#0a1425d9;border:1px solid #ffffff29;border-radius:10px;padding:5px 10px;line-height:1.15}
+.arenaName h2{font-size:clamp(20px,6vw,29px);margin:1px 0;color:white}
+.arenaName small{font-size:10px;letter-spacing:.04em;color:var(--leagueGold)}
+.arenaFigure{position:absolute;bottom:44px;left:50%;z-index:1;transform:translateX(-50%);display:grid;justify-items:center;pointer-events:none}
+#menu .arenaFigure canvas{width:64px;height:84px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #061322a6)}
+.arenaFigure:after{content:'';display:block;width:84px;height:12px;border-radius:50%;background:#060b14b0;border:2px solid #d2e2f05c;margin-top:-9px;z-index:-1}
+.arenaMeter{position:absolute;inset-inline:13px;bottom:12px;z-index:2;color:white}
+.arenaMeter progress,.trailHeader progress{width:100%;height:9px;accent-color:var(--leagueGold,#f1bc70)}
+#menu .arenaStage>.mapHint{position:absolute;z-index:3;transform:translate(-50%,-50%);padding:0;width:37px;height:37px;min-height:0;display:grid;place-items:center;background:#101a2d99;color:#ffecb0;border:1px solid #f7dc9e97;border-radius:50%;box-shadow:0 0 12px #ffe3a73a;font-size:19px}
+#menu .arenaStage>.mapHint[data-map-clue="2"]{top:50%!important}
+#menu .arenaStage>.mapHint[data-found=true]{background:#273d39;color:#b4e9d2;border-color:#b4e9d2}
+#menu .leagueSecretNote{margin-bottom:5px;font-size:13px}
+#menu .playPrimary{margin:9px 0 11px}
+#menu .playPrimary #bFree{display:flex;justify-content:center;align-items:center;gap:8px;text-align:center;min-height:60px;background:#f2c46d;border:2px solid #ffe2a6;line-height:1}
+#menu #bFree b{font-size:26px}#menu #bFree span{font-size:12px;align-self:center;color:#553816}
+#menu #bFree i{display:none}
+#menu .daily{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;padding:9px 11px}
+#menu .daily h3{font-size:15px;margin:0}#menu .daily #dSub{font-size:11px;line-height:1.25;margin:2px 0}
+#menu .daily .t{min-width:0;gap:7px}#menu .daily #dIns{flex:0 0 27px;width:27px}#menu .daily #dIns svg{width:27px;height:27px}
+#menu .daily #bDaily{font-size:12px;min-height:39px;padding:7px 11px;width:auto;margin:0}
+#menu #dailyPodiumNotice{grid-column:1/-1;margin-top:2px!important}
+#progress #peakRoad{padding:0;overflow:hidden;background:#10192b}
+.trailHeader{padding:13px 14px;background:#1b2943;border-bottom:1px solid #52657d}
+.trailHeader h3{margin:0;font-size:20px}.trailHeader p{font-size:12px;color:#c5d6eb;margin:4px 0}
+.trophyTrail{max-height:min(72dvh,655px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative}
+.trailBand{position:relative;isolation:isolate;min-height:160px;padding:13px 13px 20px;border-bottom:1px solid #5d718363}
+.trailBand:before{content:'';position:absolute;inset:0;background:linear-gradient(#10182b80,#10182be6),var(--trailArt) center/cover;z-index:-2}
+.trailBand.isLocked:before{filter:saturate(.6)}
+.trailBand:after{content:'';position:absolute;inset-block:0;left:calc(50% - 3px);width:6px;background:repeating-linear-gradient(to bottom,#dab680 0 10px,#8f704d 10px 16px);z-index:-1}
+.trailGate{text-align:center;margin:0 auto 16px;display:table;border:2px solid var(--trailTone);border-radius:11px;background:#111f34;min-width:145px;padding:7px 11px;line-height:1.15}
+.trailGate b{display:block}.trailGate small{font-size:11px;color:var(--trailTone)}
+.trailGate button{display:block;min-height:33px;padding:4px 8px;margin:5px auto 0;font-size:11px;box-shadow:none}
+.trailMarker{text-align:center;margin:10px 0}.trailMarker span{display:inline-block;padding:4px 9px;border-radius:999px;background:#fff0b0;color:#422b1c;font-size:12px;font-weight:700}
+.trailStep{position:relative;min-height:66px;display:flex;align-items:center;width:100%;padding:3px 0}
+.trailStep:before{content:'';position:absolute;left:calc(50% - 7px);width:14px;height:14px;box-sizing:border-box;border:2px solid #f2d6a6;border-radius:50%;background:#384458}
+.trailStep.left{justify-content:flex-start}.trailStep.right{justify-content:flex-end}
+.trailReward{width:calc(50% - 15px);text-align:start;display:flex;align-items:center;gap:8px;border:1px solid #7d674d;border-radius:10px;padding:5px 7px;background:#182338;color:#fae8c7;font-size:12px;box-sizing:border-box}
+.trailReward svg{flex:none;width:24px;height:24px}
+.trailReward.locked{opacity:.68}.trailReward small{display:block;color:#e4c489;font-size:10px}.trailReward.isReady{background:#5b4024;border-color:#e4b969;color:#fff0bd;cursor:pointer}
+.trailReward.opened{background:#203840;border-color:#6f9b92}
+.trailFoot{padding:10px 14px;font-size:12px;color:#d8e2f0;background:#162337}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -1062,20 +1119,44 @@ function paintPeakPreview(canvas,world){
  ctx.fillStyle='#34516a';ctx.beginPath();ctx.moveTo(0,18);ctx.lineTo(13,8);ctx.lineTo(25,19);ctx.lineTo(38,11);ctx.lineTo(48,17);ctx.lineTo(48,24);ctx.lineTo(0,24);ctx.fill();
  paintPeakLandmark(ctx,world,10,14);
 }
+const TRAIL_CHEST='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#a66e40" d="M3 9h18v12H3z"/><path fill="#dab16c" d="M3 9V6h3V4h12v2h3v3zm2 3h14v2H5zm5 0h4v5h-4z"/><path fill="#55412f" d="M11 14h2v2h-2z"/></svg>';
+function scrollTrophyTrail(){
+ requestAnimationFrame(()=>{
+  const trail=document.querySelector('.trophyTrail'),marker=trail?.querySelector('.trailMarker');
+  if(trail&&marker)trail.scrollTop+=marker.getBoundingClientRect().top-trail.getBoundingClientRect().top-trail.clientHeight*.55;
+ });
+}
 function renderPeak(profile,state=trophyState(profile.xp)){
  const root=$('peakRoad');if(!root)return;
  const {stage,nextStage,nextGift,total}=roadStanding(state),chosen=peakLook(total),known=foundMapSecrets();
+ const openedValue=ls.get('tz-opened-map-chests-v1'),opened=new Set(Array.isArray(openedValue)?openedValue:[]);
+ const oldScroll=root.querySelector('.trophyTrail')?.scrollTop;
  activePeakId=chosen.id;
- root.innerHTML='<div class="peakHead"><div><h3>'+esc(stage.name)+'</h3><p>'+(nextStage?fmt(nextStage.at-total)+' גביעים לליגה הבאה':'הגעתם לליגה האחרונה')+'</p></div><strong class="trophyCount">'+CUP+fmt(total)+'</strong></div>'+
- '<div class="leagueRoadCards">'+PEAK_WORLDS.map(w=>{
-  const available=total>=w.at,current=w.id===chosen.id;
-  return '<article class="leagueRoadCard '+(available?'':'isLocked')+'"><img width="480" height="192" loading="lazy" src="maps/'+w.id+'.svg" alt="מפת '+esc(w.name)+'"><footer><div><b>'+esc(w.name)+'</b><small>'+esc(w.line)+'</small></div>'+
-    (available?'<button type="button" class="ghost" data-peak-id="'+w.id+'" aria-pressed="'+current+'">'+(current?'מפה נבחרת':'לבחור מפה')+'</button>':'<strong>🔒 '+fmt(w.at)+' גביעים</strong>')+'</footer></article>';
- }).join('')+'</div><h4>הפתעות בדרך</h4><p>'+(nextGift?'הפתעה הבאה ב־'+fmt(nextGift.at)+' גביעים.':'פתחתם את כל ההפתעות במסלול!')+'</p><div class="roadMilestones">'+MILESTONES.map((m,i)=>{
-  const got=state.badges.includes(m.id),icons=['✶','◆','☾','▲','♨','◈','✦','◉','♛'];
-  return '<div class="roadMedal '+(got?'unlocked':'')+'"><span class="milestoneIcon">'+(got?icons[i]:'◇')+'</span><strong>'+(got?esc(m.name):'הפתעה סודית')+'</strong><small>'+fmt(m.at)+' גביעים</small></div>';
- }).join('')+'</div><p class="roadSecretLog">סודות במפות: '+known.length+' מתוך 15. שום סוד לא נותן יתרון בניקוד.</p>';
+ root.innerHTML='<div class="trailHeader"><div class="peakHead"><div><h3>'+esc(stage.name)+'</h3><p>'+(nextStage?fmt(nextStage.at-total)+' גביעים לשער הבא':'הגעתם לליגה האחרונה')+'</p></div><strong class="trophyCount">'+CUP+fmt(total)+'</strong></div><p>'+(nextGift?'התחנה הבאה: '+fmt(nextGift.at)+' גביעים.':'כל התחנות פתוחות')+'</p></div>'+
+ '<div class="trophyTrail" role="region" tabindex="0" aria-label="מסלול הגביעים, גלילה ממרומי המסלול לבסיס">'+PEAK_WORLDS.slice().reverse().map((w,j)=>{
+  const k=PEAK_WORLDS.length-1-j,available=total>=w.at,current=w.id===chosen.id,upper=PEAK_WORLDS[k+1]?.at??Infinity;
+  const items=MILESTONES.map((m,index)=>({...m,index,kind:'gift'})).filter(m=>m.at>=w.at&&m.at<upper);
+  if(w.id===stage.id)items.push({at:total,kind:'current'});
+  items.sort((a,b)=>b.at-a.at);
+  return '<article class="trailBand '+(available?'':'isLocked')+'" style="--trailArt:url(maps/'+w.id+'.svg);--trailTone:'+w.tone+'">'+
+    items.map(m=>{
+     if(m.kind==='current')return '<div class="trailMarker"><span aria-current="location">אתם כאן · '+fmt(total)+' גביעים</span></div>';
+     const earned=state.badges.includes(m.id),seen=opened.has(m.id);
+     return '<div class="trailStep '+(m.index%2?'left':'right')+'">'+(earned&&!seen?'<button type="button" class="trailReward isReady" data-map-chest="'+esc(m.id)+'">':'<div class="trailReward '+(seen?'opened':'locked')+'">')+
+      TRAIL_CHEST+'<span><b>'+(seen?esc(m.name):earned?'לפתוח תיבה':'תיבה נעולה')+'</b><small>'+fmt(m.at)+' גביעים</small></span>'+(earned&&!seen?'</button>':'</div>')+'</div>';
+    }).join('')+
+    '<div class="trailGate"><b>'+esc(w.name)+'</b><small>'+(available?'':'🔒 ')+fmt(w.at)+' גביעים</small>'+
+    (available?'<button type="button" class="ghost" data-peak-id="'+w.id+'" aria-pressed="'+current+'">'+(current?'מפה נבחרת':'לבחור מפה')+'</button>':'')+'</div></article>';
+ }).join('')+'</div><div class="trailFoot"><p id="trailOpenNote" role="status"></p><p>סודות במפות: '+known.length+' מתוך 15 · התיבות הן הפתעות קוסמטיות בלבד.</p></div>';
+ const trail=root.querySelector('.trophyTrail');if(oldScroll!=null)trail.scrollTop=oldScroll;
  root.querySelectorAll('[data-peak-id]').forEach(b=>b.onclick=()=>{if(choosePeak(b.dataset.peakId)){cue('tab');renderWardrobe();root.querySelector('[data-peak-id="'+activePeakId+'"]')?.focus()}});
+ root.querySelectorAll('[data-map-chest]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.mapChest,m=MILESTONES.find(x=>x.id===id);
+  if(!m||!state.badges.includes(id)||opened.has(id))return;
+  opened.add(id);ls.set('tz-opened-map-chests-v1',[...opened]);cue('unlock');
+  renderPeak(profile,state);
+  $('trailOpenNote').textContent='התיבה נפתחה: '+m.name;
+ });
 }
 
 function getProfile(){
@@ -1252,13 +1333,12 @@ async function syncTrophyHistory(force=false){
 function foundMapSecrets(){const v=ls.get(MAP_SECRETS);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}
 function renderLeagueHome(overview,profile,world,state){
  const st=roadStanding(state),next=st.nextStage,progress=next?st.total-st.stage.at:1,goal=next?next.at-st.stage.at:1;
- const past=foundMapSecrets(),gift=ls.get('tz-trophy-last-gift');
- overview.className='leagueHome card';overview.style.setProperty('--leagueGold',world.tone);
- overview.innerHTML='<div class="leagueArt"><img width="480" height="192" src="maps/'+world.id+'.svg" alt="מפת '+esc(world.name)+'"><div class="leagueTitle"><div><small>דרך הגביעים · ליגה '+(STAGES.indexOf(st.stage)+1)+'/5</small><h2>'+esc(st.stage.name)+'</h2></div><strong class="trophyCount" aria-label="'+st.total+' גביעים">'+CUP+fmt(st.total)+'</strong></div>'+
-  MAP_MARKS[world.id].map(([x,y,title],i)=>'<button class="mapHint" type="button" aria-label="לבדוק רמז '+(i+1)+' במפה" style="left:'+x+'%;top:'+y+'%" data-map-clue="'+i+'" data-found="'+past.includes(world.id+':'+i)+'">✦</button>').join('')+'</div>'+
-  '<div class="leagueInfo"><div class="leagueTop"><canvas id="homePortrait" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[profile.look].label+' · '+fmt(profile.coins)+' 🪙'+(world.id!==st.stage.id?' · מפה: '+esc(world.name):'')+'</small></div><button type="button" class="ghost" id="homeToLooks">לדמויות</button></div>'+
-  '<div class="leagueMeasure"><strong>'+(next?fmt(next.at-st.total)+' גביעים ל'+esc(next.name):'ליגת הפסגה')+'</strong><span>'+(st.nextGift?'🎁 עוד '+fmt(st.nextGift.at-st.total)+' לפרס הבא':'כל ההפתעות נפתחו')+'</span></div><progress value="'+progress+'" max="'+goal+'" aria-label="התקדמות לליגה הבאה"></progress>'+
-  '<button type="button" class="ghost" id="homeToRoad">לדרך הגביעים ←</button><p class="leagueSecretNote '+(gift?'':'hidden')+'" id="leagueSecretNote" role="status">'+(gift?'הפתעה שנפתחה: '+esc(gift):'')+'</p></div>';
+ const past=foundMapSecrets(),opened=ls.get('tz-opened-map-chests-v1'),gift=state.badges.some(id=>!Array.isArray(opened)||!opened.includes(id));
+ overview.className='leagueHome';overview.style.setProperty('--leagueGold',world.tone);
+ overview.innerHTML='<div class="arenaHUD"><button type="button" class="ghost arenaPlayer" id="homeToLooks"><b>'+esc(myName||'שחקן')+'<small>'+esc(LOOKS[profile.look].label)+' · '+fmt(profile.coins)+' 🪙</small></b></button><button type="button" id="homeToRoad" aria-label="לדרך הגביעים, '+st.total+' גביעים">'+CUP+'<strong>'+fmt(st.total)+'</strong><span aria-hidden="true">←</span></button></div>'+
+ '<div class="arenaStage"><img width="480" height="192" src="maps/'+world.id+'.svg" alt="מפת '+esc(world.name)+'"><div class="arenaName"><small>ליגה '+(STAGES.indexOf(st.stage)+1)+'/5'+(world.id!==st.stage.id?' · מפה נבחרת':'')+'</small><h2>'+esc(world.name)+'</h2></div><div class="arenaFigure"><canvas id="homePortrait" width="16" height="21" aria-label="הדמות שלי"></canvas></div>'+
+ MAP_MARKS[world.id].map(([x,y,title],i)=>'<button class="mapHint" type="button" aria-label="לבדוק רמז '+(i+1)+' במפה" style="left:'+x+'%;top:'+y+'%" data-map-clue="'+i+'" data-found="'+past.includes(world.id+':'+i)+'">✦</button>').join('')+
+ '<div class="arenaMeter"><div class="leagueMeasure"><strong>'+(next?fmt(next.at-st.total)+' גביעים ל'+esc(next.name):'ליגת הפסגה')+'</strong><span>'+(st.nextGift?'🎁 עוד '+fmt(st.nextGift.at-st.total)+' לפרס הבא':'כל ההפתעות נפתחו')+'</span></div><progress value="'+progress+'" max="'+goal+'" aria-label="התקדמות לליגה הבאה"></progress></div></div><p class="leagueSecretNote '+(gift?'':'hidden')+'" id="leagueSecretNote" role="status">'+(gift?'תיבה מחכה בדרך הגביעים':'')+'</p>';
  paintTo($('homePortrait'),lookSprite(profile.look),LOOKS[profile.look].tint);
  $('homeToLooks').onclick=()=>openHub('characters');$('homeToRoad').onclick=()=>openHub('progress');
  overview.querySelectorAll('[data-map-clue]').forEach(btn=>btn.onclick=()=>{
@@ -1274,7 +1354,7 @@ function openHub(id){if(!HUB.includes(id)||id==='menu'){home();return}
  stopT();stopDuelView();G=null;P=null;clearInviteUrl();show(id);
  if(id==='social'){refreshDuelList();refreshDuelHistory();if(mode==='supa')refreshFriends()}
  else if(id==='characters'||id==='settings'){renderWardrobe();if(id==='settings')applySettings()}
- else {renderWardrobe();renderBoard();renderSeason()}
+ else {renderWardrobe();renderBoard();renderSeason();if(id==='progress')scrollTrophyTrail()}
 }
 const returnSocial=()=>openHub('social');
 $('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{cue('tab');openHub(b.dataset.hub)});
@@ -1487,7 +1567,7 @@ async function joinDuel(code,msg){
  if(room.error){if(msg)msg.textContent=duelError(room.error);else{duelHome();$('cMsg').textContent=duelError(room.error)}return}
  watchDuelRoom(room);
 }
-function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','22');return url.href}
+function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','23');return url.href}
 function showDuelLink(code){
  const link=duelLink(code),input=$('inviteLink'),note=$('roomMsg');
  if(!input||!note)return;
