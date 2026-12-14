@@ -453,6 +453,25 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
 #menu .arenaStage,#menu .arenaStage #homeMountainLink,#menu .arenaStage #homeAvatarMap{touch-action:pan-y pinch-zoom}
 #menu.handling-native-pan .homePeak,#menu.handling-native-pan .mapHint{animation-play-state:paused!important}
 </style>
+<style>
+#livePlayers .duelFinalTerrain .duelAltitudeAvatar .liveLook{width:clamp(62px,22vw,94px);height:clamp(62px,22vw,94px);filter:drop-shadow(0 3px 0 #091b33) drop-shadow(0 0 6px #90c1e67a)}
+#livePlayers .duelFinalTerrain .duelAltitudeRange{inset-block-start:66px}
+#livePlayers .duelFinalTerrain .duelTerrain{height:clamp(200px,28vh,265px)}
+</style>
+<style>
+.duelLivePrompt{padding:9px 11px;background:#1b304d;border:1px solid #587d99;border-radius:12px;display:grid;gap:5px}
+.duelLivePrompt .liveQuestion{margin:0;color:#f6faff;font-size:clamp(21px,6vw,28px);line-height:1.14;font-weight:850}
+.duelLiveMeta{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.duelLiveMeta small,#liveClock{color:#dbe9f8;font-size:12px;margin:0}
+.duelInRun{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:min(39%,135px)}
+.duelInRun span{height:7px;border-radius:2px;background:var(--round-color)}
+.duelInRun span.current{outline:1px solid #ffe399;box-shadow:0 0 7px #ffcd7570}
+#livePlayers .duelAltitudeAvatar .liveLook{width:57px;height:57px}
+#livePlayers .duelAltitudeRange{inset-block-start:60px}
+.answerCorrection s{color:#a9bed3;text-decoration:none;font-size:12px}
+.answerCorrection b{color:#ffdda0}
+.answerCorrection small{display:block;color:#cdddeb;margin-top:3px}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -1082,6 +1101,8 @@ const RUBRIC=new Map();
 let DUEL_V5=[],GROWING_CATS=[],growingSnapshot=null,growingChecked=0,growingInFlight=null;
 function rubricTopic(q){return norm(String(q?.key||q?.t||q||'').replace(/,?\s*שמתחיל(?:ה|ים|ות)? באות\s+[א-ת]\s*[?.!]?\s*$/u,''))}
 const QUESTION_WORDING=new Map([
+ ['מדינה שעובר בה חוג הסרטן','מדינה שעובר בה קו הרוחב 23.4° צפון (חוג הסרטן)'],
+
  ['משהו שאפשר לראות במיקרוסקופ','משהו שאפשר לראות במיקרוסקופ (גם מיקרוסקופ אלקטרונים נחשב)'],
 
  ['דבר שהסמל שלו מופיע בשורת המצב בטלפון','מה אפשר לראות בשורה הקטנה בראש מסך הטלפון?'],
@@ -1285,7 +1306,7 @@ async function refreshGrowingQuestions(force=false){
  })();
  try{await growingInFlight}finally{growingInFlight=null}
 }
-function growingPracticePool(){return distinctCatalog([...expandedPool(),...GROWING_CATS,formatRecipe({
+function growingPracticePool(){return distinctCatalog([...expandedPool(),...GROWING_CATS.filter(c=>!retiredMainPrompts.has(norm(c.p))&&norm(c.p)!==norm('מדינה שעובר בה חוג הסרטן')),formatRecipe({
  family:'אוכל',prompt:'מה אפשר למצוא במקפיא ביתי?',answers:[
   ['גלידה',0],['קוביות קרח',0],['ירקות קפואים',1],['פירות קפואים',2],['פיצה קפואה',2],['בשר קפוא',2],['לחם קפוא',2],['ארטיקים',2],['בצק עלים קפוא',3],['קוביות ציר מרק',4]
  ]
@@ -1526,7 +1547,9 @@ function bindAnswerField(input,getQuestion){
  function offer(expected,source,value,checkCurrent=true){
   if(!input.isConnected||input.value.trim()!==String(source).trim()||(checkCurrent&&currentQuestion()!==expected)||!judge(expected,value))return false;
   edited={question:expected,value};input.value=value;
-  notice.textContent='תוקן ל־״'+value+'״. לשליחה, לחצו שוב.';
+  const from=document.createElement('s'),to=document.createElement('b'),help=document.createElement('small');
+  from.textContent='״'+String(source).trim()+'״';to.textContent='״'+value+'״';help.textContent='לחצו שוב לשליחה, או ערכו את התשובה.';
+  notice.replaceChildren(from,document.createTextNode(' ← '),to,help);
   notice.hidden=false;cue('repair');
   input.focus({preventScroll:true});
   if(typeof input.setSelectionRange==='function')input.setSelectionRange(value.length,value.length);
@@ -2709,13 +2732,13 @@ function liveCards(r){
  const pos=v=>Math.max(0,Math.min(100,(v/700)*100)).toFixed(2)+'%';
  const ticks=[700,500,300,100,0].map(n=>'<span class="duelTick" style="--level:'+pos(n)+'"><em>'+(phase==='end'?fmt(alt(n))+' מ׳':n)+'</em></span>').join('');
  const riders=figures.map((f,i)=>'<span class="duelLane '+(i?'duelLaneGuest':'duelLaneHost')+'" aria-hidden="true"><span class="liveAvatar duelAltitudeAvatar'+(f.delta>0?' hasGain':'')+'" style="--altFrom:'+pos(f.previous)+';--altTo:'+pos(f.total)+'">'+
-  duelLook(f.look||(f.mine?getProfile().look:'starter'),f.mine)+(phase==='play'?'':'<span class="duelAltitudeDelta '+(f.delta?'isGain':'')+'">'+(f.delta?'+'+f.delta:'0')+'</span>')+'</span></span>').join('');
+  duelLook(f.look||(f.mine?getProfile().look:'starter'),f.mine)+(phase!=='reveal'?'':'<span class="duelAltitudeDelta '+(f.delta?'isGain':'')+'">'+(f.delta?'+'+f.delta:'0')+'</span>')+'</span></span>').join('');
  const foot=figures.map((f,i)=>{
   const winner=phase==='end'&&f===leader&&diff!==0;
   const result=phase==='end'?'גובה '+alt(f.total).toLocaleString('he-IL')+' מ׳':phase==='play'?(f.sent?'סיים תור ✓':'עונה…'):f.turn?.t>=0?(escapeDuelAnswer(f.turn.a,f.turn.t)+'<span class="duelTier">'+esc(TIERS[f.turn.t].n)+'</span>'):'בלי תשובה · 0 נק׳';
   return '<div class="card livePlayer '+(i?'duelSummaryGuest':'duelSummaryHost')+(winner?' duelWinner':'')+'"><b>'+esc(f.name)+(f.mine?' (אתם)':'')+'</b><span>'+f.total+' נק׳</span><small>'+result+(phase==='reveal'&&f.ready?' · מוכן ✓':'')+(winner?' · ניצחון 🏆':'')+'</small></div>';
  }).join('');
- return '<div class="duelComparison"><div class="duelComparisonHead"><b>גובה משותף</b><span>'+summary+'</span></div><div class="duelTerrain"><div class="duelAltitudeRange">'+ticks+riders+'</div></div></div>'+foot;
+ return '<div class="duelComparison'+(phase==='end'?' duelFinalTerrain':'')+'"><div class="duelComparisonHead"><b>גובה משותף</b><span>'+(phase==='end'?(diff===0?'אותו גובה':'פער של '+fmt(Math.abs(alt(diff)))+' מ׳'):summary)+'</span></div><div class="duelTerrain"><div class="duelAltitudeRange">'+ticks+riders+'</div></div></div>'+foot;
 }
 function escapeDuelAnswer(a,t){return esc(a)+' · +'+TIERS[t].p}
 function liveClock(){
@@ -2794,6 +2817,17 @@ async function shareDuelFinish(r,msg){
  }catch(e){if(e?.name==='AbortError')return;try{await navigator.clipboard.writeText(text+'\n'+url);msg.textContent='התוצאה הועתקה.'}catch{msg.textContent='לא ניתן לשתף כרגע.'}}
 }
 
+function liveRoundStrip(r){
+ const turns=r.host?r.host_turns:r.guest_turns;
+ const known=livePhase(r)==='play'?r.i:r.i+1;
+ const out=Array.from({length:7},(_,i)=>{
+  const tier=i<known&&Array.isArray(turns)?turns[i]?.t:null;
+  const color=TIERS[tier]?.c||'#395071',now=i===r.i?' current':'';
+  const label=tier>=0&&TIERS[tier]?TIERS[tier].n:tier===-1?'בלי תשובה':'טרם נחשף';
+  return '<span class="'+now+'" style="--round-color:'+color+'" aria-label="שאלה '+(i+1)+': '+esc(label)+'"></span>';
+ });
+ return out.join('');
+}
 function renderLiveDuel(r){
  const phase=livePhase(r),key=r.code+':'+r.i+':'+phase;
  liveUntil=performance.now()+(r.ms_left||0);
@@ -2801,9 +2835,10 @@ function renderLiveDuel(r){
   liveViewKey=key;
   const q=duelQuestions(r)[r.i];
   if(!q&&phase!=='end'){setup('<h3>ראש בראש</h3><p>'+duelError('update_required')+'</p><button id="liveBack">לתפריט</button>');$('liveBack').onclick=returnSocial;return}
-  setup((phase==='end'?duelFinishHeadline(r):'<h3>ראש בראש · שאלה '+(r.i+1)+' מתוך 7</h3>')+'<div id="livePlayers" class="duo" aria-live="polite"></div>'+
-   (phase==='end'?'':'<p class="liveQuestion">'+esc(questionDisplay(q))+'</p>')+
-   (phase==='play'?'<p id="liveClock"></p><form id="liveForm"><div class="field"><input id="liveAnswer" class="tin" autocomplete="off" maxlength="60" aria-label="התשובה שלכם" placeholder="התשובה שלכם"><button id="liveSend">לשלוח תשובה</button></div></form><button class="ghost" id="liveSkip">לוותר על השאלה</button>':
+  setup((phase==='end'?duelFinishHeadline(r):
+    '<div class="duelLivePrompt"><div class="duelLiveMeta"><small>ראש בראש · שאלה '+(r.i+1)+' מתוך 7</small><div class="duelInRun" aria-label="ההתקדמות שלי">'+liveRoundStrip(r)+'</div></div><p class="liveQuestion">'+esc(questionDisplay(q))+'</p>'+(phase==='play'?'<p id="liveClock"></p>':'')+'</div>')+
+   '<div id="livePlayers" class="duo" aria-live="polite"></div>'+
+   (phase==='play'?'<form id="liveForm"><div class="field"><input id="liveAnswer" class="tin" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" aria-label="התשובה שלכם" placeholder="התשובה שלכם"><button id="liveSend">לשלוח תשובה</button></div></form><button class="ghost" id="liveSkip">לוותר על השאלה</button>':
    phase==='reveal'?'<button id="liveNext">לשאלה הבאה</button>':duelFinishDetails(r)+'<button class="ghost" id="duelAddFriend">לשלוח בקשת חברות</button><p id="duelFriendStatus" role="status"></p>')+
    '<p id="liveStatus" role="status"></p><p id="liveMsg" role="status"></p><button id="liveBack" class="ghost">לתפריט</button>');
   if(phase==='play'){
