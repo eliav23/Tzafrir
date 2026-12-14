@@ -35,17 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-
 @keyframes bootStep{to{transform:translate(9px,-7px)}}
 @media(prefers-reduced-motion:reduce){#bootClimber{animation:none}}
 :root[data-reduce-motion="true"] #bootClimber{animation:none}
-:root[data-text-large="true"] .qhead h2,:root[data-text-large="true"] #qt,:root[data-text-large="true"] 
-.liveTrack{height:76px;position:relative;display:block;overflow:hidden;width:100%;border-radius:10px;background:linear-gradient(0deg,#263743 1px,transparent 1px) 0 0/100% 12px,linear-gradient(165deg,#162f3e,#0c1423)}
-.liveAvatar{position:absolute;inset-inline:0;bottom:2px;display:grid;place-items:center;transform:translateY(var(--to))}
-.duelRise .liveAvatar.hasGain{animation:duelRise .68s ease-out both}
-@keyframes duelRise{from{transform:translateY(var(--from))}66%{transform:translateY(calc(var(--to) - 6px))}to{transform:translateY(var(--to))}}
-.duelWinner{outline:2px solid #f2c46d;animation:duelWinner .6s ease-out both}
-@keyframes duelWinner{0%{scale:.95}65%{scale:1.015;box-shadow:0 0 18px #f2c46d66}100%{scale:1}}
-.liveNotice{padding:7px 10px;border-radius:9px;color:#ffe29b;background:#47371f;animation:duelNotice .38s ease-out both}
-@keyframes duelNotice{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-html[data-reduce-motion=true] .duelRise .liveAvatar,html[data-reduce-motion=true] .duelWinner,html[data-reduce-motion=true] .liveNotice{animation:none!important}
-.liveQuestion{font-size:clamp(30px,8vw,46px)}
+:root[data-text-large="true"] .qhead h2,:root[data-text-large="true"] #qt,:root[data-text-large="true"].liveQuestion{font-size:clamp(30px,8vw,46px)}
 :root[data-text-large="true"] .hubTitle p,:root[data-text-large="true"] .mode span,:root[data-text-large="true"] .settingsLine label{font-size:17px}
 .settingsGrid{display:grid;gap:12px}
 .settingsLine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px}
@@ -60,6 +50,16 @@ html[data-reduce-motion=true] .duelRise .liveAvatar,html[data-reduce-motion=true
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .livePlayer{display:grid;gap:5px;text-align:center;min-width:0;overflow-wrap:anywhere}
 .liveLook{width:40px;height:40px;justify-self:center;image-rendering:pixelated}.livePlayer span{font-weight:800}.livePlayer small{color:var(--mute)}
+
+.liveTrack{height:76px;position:relative;display:block;overflow:hidden;width:100%;border-radius:10px;background:linear-gradient(0deg,#263743 1px,transparent 1px) 0 0/100% 12px,linear-gradient(165deg,#162f3e,#0c1423)}
+.liveAvatar{position:absolute;inset-inline:0;bottom:2px;display:grid;place-items:center;transform:translateY(var(--to))}
+.duelRise .liveAvatar.hasGain{animation:duelRise .68s ease-out both}
+@keyframes duelRise{from{transform:translateY(var(--from))}66%{transform:translateY(calc(var(--to) - 6px))}to{transform:translateY(var(--to))}}
+.duelWinner{outline:2px solid #f2c46d;animation:duelWinner .6s ease-out both}
+@keyframes duelWinner{0%{scale:.95}65%{scale:1.015;box-shadow:0 0 18px #f2c46d66}100%{scale:1}}
+.liveNotice{padding:7px 10px;border-radius:9px;color:#ffe29b;background:#47371f;animation:duelNotice .38s ease-out both}
+@keyframes duelNotice{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+html[data-reduce-motion=true] .duelRise .liveAvatar,html[data-reduce-motion=true] .duelWinner,html[data-reduce-motion=true] .liveNotice{animation:none!important}
 .liveQuestion{font-size:1.22rem;font-weight:700}.livePlayer b{font-size:1rem}
 </style>
 </head>
@@ -209,6 +209,10 @@ td.s{font-weight:700;text-align:end}
 <div class="daily card">
     <div class="t"><span id="dIns"></span><div><h3 id="dTitle">הגיבוש היומי</h3><p id="dSub">7 שאלות, אותן שאלות לכל החבר'ה. ניסיון אחד ביום.</p></div></div>
     <button id="bDaily" disabled>לצאת למסע</button>
+    <div id="dailyPodiumNotice" class="hidden" style="margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:9px">
+      <button type="button" id="dailyPodiumClose" class="ghost" aria-label="לסגור את ההודעה" style="float:inline-end;width:auto;min-width:34px;min-height:32px;padding:2px 8px">×</button>
+      <span id="dailyPodiumText" role="status" aria-live="polite" aria-atomic="true"></span>
+    </div>
   </div>
 <div class="modes practiceButtons"><button class="mode" id="bFocused" disabled><b>אימון ממוקד</b><span>אתם בוחרים נושאים. ניסיון, בלי מטבעות.</span><i>לבחור נושאים ←</i></button></div>
 <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
@@ -1059,7 +1063,8 @@ function renderPeak(profile){
 function getProfile(){
  const v=ls.get('tz-rewards-v7')||{},num=k=>Number.isSafeInteger(v[k])&&v[k]>=0?v[k]:0;
  const owned=['starter',...(Array.isArray(v.owned)?v.owned.filter(x=>Object.hasOwn(LOOKS,x)):[])];
- return {xp:num('xp'),coins:num('coins'),rounds:num('rounds'),owned:[...new Set(owned)],look:owned.includes(v.look)?v.look:'starter',claimed:Array.isArray(v.claimed)?v.claimed.slice(-350):[]}
+ return {xp:num('xp'),coins:num('coins'),rounds:num('rounds'),owned:[...new Set(owned)],look:owned.includes(v.look)?v.look:'starter',claimed:Array.isArray(v.claimed)?v.claimed.slice(-350):[],
+  podium:Array.isArray(v.podium)?v.podium.filter(s=>typeof s==='string'&&/^[0-9a-f-]{36}:\d{4}-\d{2}-\d{2}$/.test(s)):[]}
 }
 function awardRun(id,results,runMode='free',questionCount=7){
  if(!id||!['free','daily','focused'].includes(runMode)||results.length!==questionCount||
@@ -1256,7 +1261,8 @@ $('skip').onclick=()=>answer(null,'skip');
 $('tiers').innerHTML=TIERS.map(t=>`<div><b style="color:${t.c}">${t.n}</b>+${t.p} · ${fmt(alt(t.p))} מ'<i>${t.d}</i></div>`).join('');
 $('ladder').innerHTML=RANKS.map(r=>`<div>${ins(r[2])}${r[0]}<small>${fmt(alt(r[1]))} מ'</small></div>`).join('');
 $('dIns').innerHTML=ins('s3');
-function refreshDaily(){today=israelDay();const d=ls.get('tz-daily-'+today)||myDaily(),p=dailyProgress(today);$('dTitle').textContent=d?`הגיבוש של היום: ${RANKS[rankAt(d.s)][0]}`:'הגיבוש היומי';$('dSub').textContent=d?`${d.s} נקודות, ${fmt(alt(d.s))} מ'. חוזרים מחר.`:p?`השלמת ${p.res.length} מתוך 7. אפשר להמשיך מאותה נקודה.`:'7 שאלות מנושאים שונים. אותו אתגר לכולם, פעם ביום.';$('bDaily').textContent=d?'לראות את התוצאה':p?'להמשיך בגיבוש':'לצאת למסע';if(d)$('dIns').innerHTML=ins(RANKS[rankAt(d.s)][2])}
+function refreshDaily(){today=israelDay();const d=ls.get('tz-daily-'+today)||myDaily(),p=dailyProgress(today);$('dTitle').textContent=d?`הגיבוש של היום: ${RANKS[rankAt(d.s)][0]}`:'הגיבוש היומי';$('dSub').textContent=d?`${d.s} נקודות, ${fmt(alt(d.s))} מ'. חוזרים מחר.`:p?`השלמת ${p.res.length} מתוך 7. אפשר להמשיך מאותה נקודה.`:'7 שאלות מנושאים שונים. אותו אתגר לכולם, פעם ביום.';$('bDaily').textContent=d?'לראות את התוצאה':p?'להמשיך בגיבוש':'לצאת למסע';$('dSub').textContent+=' לחמשת הראשונים: 5 עד 1 מטבעות אחרי סוף היום.';
+ if(d)$('dIns').innerHTML=ins(RANKS[rankAt(d.s)][2]);renderPodiumNotice()}
 $('bDaily').onclick=()=>{today=israelDay();const d=ls.get('tz-daily-'+today)||myDaily();if(today>=DAILY_V15&&!NEW_CATS.length){$('dSub').textContent='המאגר היומי לא נטען. נסו לרענן כשיש חיבור.';return}if(d){G={mode:'daily',review:true,day:today,qs:CATS.length?dailyQuestions(today):null,pl:[{n:'אתה',s:d.s,res:d.res||[],a:(d.a||[]).map(c=>({c}))}]};S.menu=false;climbers(G.pl);finishDive()}else startDive('daily','tsafrir-'+today)};
 $('bFree').onclick=()=>startDive('free');
 function openFocused(){
@@ -1322,7 +1328,7 @@ async function joinDuel(code,msg){
  if(room.error){if(msg)msg.textContent=duelError(room.error);else{duelHome();$('cMsg').textContent=duelError(room.error)}return}
  watchDuelRoom(room);
 }
-function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','20');return url.href}
+function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','21');return url.href}
 function showDuelLink(code){
  const link=duelLink(code),input=$('inviteLink'),note=$('roomMsg');
  if(!input||!note)return;
@@ -1703,12 +1709,61 @@ async function save(fn){try{
  if(mode==='claude'){const ref=db.doc('scores/'+me);const snap=await ref.get();const cur=snap.exists?JSON.parse(JSON.stringify(snap.data())):{};fn(cur);await ref.set(cur)}
  if(mode==='supa'){const {data}=await sb.from('scores').select('data').eq('id',me).maybeSingle();const cur=data?.data||{};fn(cur);await sb.from('scores').upsert({id:me,name:myName||'מכניסט',data:cur,updated_at:new Date().toISOString()});pull()}}catch(e){}}
 async function pnames(ids){if(mode==='claude'){try{return await user.profiles(ids)}catch(e){return{}}}const o={};rows.forEach(r=>o[r.id]={name:r.name});return o}
-async function renderBoard(){const list=rows.map(r=>{const d=r.d?.[today];return{id:r.id,s:d==null?null:typeof d==='number'?d:d.s}}).filter(r=>r.s!==null).sort((a,b)=>b.s-a.s);
+async function renderBoard(){const list=rows.map(r=>{const d=r.d?.[today];return{id:r.id,s:d==null?null:typeof d==='number'?d:d.s}}).filter(r=>r.s!==null).sort((a,b)=>b.s-a.s||(a.id<b.id?-1:a.id>b.id?1:0));
  const ps=await pnames(list.map(r=>r.id));
  $('tb').innerHTML=list.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(ps[r.id]?.name||'מכניסט אנונימי')}${r.id===me?' (אתה)':''}</td><td class="r">${RANKS[rankAt(r.s)][0]}</td><td class="s">${fmt(alt(r.s))} מ'</td></tr>`).join('');
  $('bnote').textContent=list.length?'':'עוד אף אחד לא עשה את הגיבוש של היום.'}
 function onRows(){renderBoard();renderSeason();renderClan();if(!$('menu').classList.contains('hidden'))refreshDaily();renderDuel()}
-async function pull(){try{const {data}=await sb.from('scores').select('id,name,data');rows=(data||[]).map(r=>({id:r.id,name:r.name,...(r.data||{})}));onRows()}catch(e){}}
+let podiumNextCheck=0,podiumChecking=false,podiumGameDay='';
+function renderPodiumNotice(){
+ const text=$('dailyPodiumText'),box=$('dailyPodiumNotice');
+ if(!text||!box)return;
+ const notice=ls.get('tz-podium-notice-v1');
+ const show=notice?.player===me&&Number.isInteger(notice?.place)&&notice.place>=1&&notice.place<=5
+  &&notice.coins===6-notice.place&&/^\d{4}-\d{2}-\d{2}$/.test(notice.day);
+ box.classList.toggle('hidden',!show);
+ if(!show){text.textContent='';return}
+ const yesterday=new Date(israelDay()+'T12:00:00Z');yesterday.setUTCDate(yesterday.getUTCDate()-1);
+ const when=notice.day===israelDay(yesterday)?'אתמול':'ב־'+notice.day.split('-').reverse().join('.');
+ const copy='הרווחתם '+notice.coins+' מטבעות על מקום '+notice.place+' בגיבוש של '+when+'.';
+ if(text.textContent!==copy)text.textContent=copy;
+ $('dailyPodiumClose').onclick=()=>{ls.set('tz-podium-notice-v1',null);renderPodiumNotice();$('bDaily')?.focus()};
+}
+function creditDailyPodium(profile,player,awards,day){
+ if(!/^[0-9a-f-]{36}$/.test(player)||!Array.isArray(awards))return null;
+ const history=new Set(profile.podium||[]);
+ let latest=null;
+ for(const a of awards){
+  if(!a||typeof a.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(a.day)||a.day>=day||
+   !Number.isInteger(a.place)||a.place<1||a.place>5||a.coins!==6-a.place)continue;
+  const key=player+':'+a.day;
+  if(history.has(key))continue;
+  history.add(key);profile.coins+=a.coins;
+  if(!latest||latest.day<a.day)latest=a;
+ }
+ if(latest)profile.podium=[...history];
+ return latest;
+}
+async function refreshDailyPodium(){
+ if(mode!=='supa'||!sb||!me||podiumChecking)return;
+ const day=israelDay();
+ if(day===podiumGameDay&&Date.now()<podiumNextCheck)return;
+ const client=sb,player=me;
+ podiumChecking=true;podiumGameDay=day;podiumNextCheck=Date.now()+60000;
+ try{
+  const {data,error}=await client.rpc('tsafrir_daily_podium_awards');
+  if(error||sb!==client||me!==player)return;
+  const credit=()=>{
+   const profile=getProfile(),latest=creditDailyPodium(profile,player,data,israelDay());
+   if(!latest)return;
+   ls.set('tz-rewards-v7',profile);
+   ls.set('tz-podium-notice-v1',{...latest,player});renderWardrobe();refreshDaily();
+  };
+  if(navigator.locks?.request)await navigator.locks.request('tz-daily-podium-'+player,credit);
+  else credit();
+ }catch{}finally{podiumChecking=false}
+}
+async function pull(){void refreshDailyPodium();try{const {data}=await sb.from('scores').select('id,name,data');rows=(data||[]).map(r=>({id:r.id,name:r.name,...(r.data||{})}));onRows()}catch(e){}}
 function nameBox(){$('nm').value=myName;$('me').textContent=myName}
 function saveNickname(raw){
  const v=raw.trim().slice(0,16);if(!v)return false;
