@@ -613,6 +613,19 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
 html[data-reduce-motion=true] .chestRevealed .chestVisual svg{animation:none}
 .chestInline{color:#ffe49c;font-size:12px}
 </style>
+<style data-home-shell="47">
+@media(max-width:680px) and (orientation:portrait){
+ body:has(#menu:not(.hidden)):not(.mountain-viewer){display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--home-screen-height,100dvh);padding-bottom:0}
+ body:has(#menu:not(.hidden)):not(.mountain-viewer)>.top{width:100%;margin:0;box-sizing:border-box}
+ body:has(#menu:not(.hidden)):not(.mountain-viewer)>main{width:100%;max-width:none;margin:0;box-sizing:border-box;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+ body:has(#menu:not(.hidden)):not(.mountain-viewer) #friendNotice{grid-row:1;position:static}
+ body:has(#menu:not(.hidden)):not(.mountain-viewer) #menu{grid-row:2;min-height:0;margin:0}
+ body:has(#menu:not(.hidden)):not(.mountain-viewer) #menu #homeLook,
+ body:has(#menu:not(.hidden)):not(.mountain-viewer) #menu .arenaStage{height:100%;min-height:0;max-height:none}
+ body:has(#menu:not(.hidden)):not(.mountain-viewer) #hubNav{grid-row:3;position:relative;width:100vw;inset:auto;transform:none;margin-inline:calc((100% - 100vw)/2);padding-bottom:max(4px,min(12px,env(safe-area-inset-bottom,0px)));border-radius:0}
+ body:has(#menu:not(.hidden)):not(.mountain-viewer) #hubNav::after{display:none}
+}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -2596,10 +2609,18 @@ function layoutPhoneArena(){
  arenaResizeFrame=requestAnimationFrame(()=>{
    const menu=$('menu'),stage=menu.querySelector('.arenaStage'),nav=$('hubNav');
    if(!nav)return;
+   const homeShell=matchMedia('(max-width:680px) and (orientation:portrait)').matches&&!menu.classList.contains('hidden')&&!document.body.classList.contains('mountain-viewer');
+   if(homeShell){
+     const v=window.visualViewport;
+     const height=v&&Math.abs(v.scale-1)<.02?Math.round(v.height+v.offsetTop):innerHeight;
+     if(height>0)document.documentElement.style.setProperty('--home-screen-height',height+'px');
+     if(!nav.classList.contains('hidden'))document.documentElement.style.setProperty('--nav-dock-height',Math.round(nav.getBoundingClientRect().height)+'px');
+     return;
+   }
    keepDockVisible(nav);
    if(!nav.classList.contains('hidden'))document.documentElement.style.setProperty('--nav-dock-height',Math.round(nav.getBoundingClientRect().height)+'px');
    if(!stage||menu.classList.contains('hidden')||nav.classList.contains('hidden'))return;
-   const locked=matchMedia('(max-width:680px) and (orientation:portrait)').matches;
+   const locked=false;
    const navTop=nav.getBoundingClientRect().top+(locked?0:dockOffset);
    const stageTop=stage.getBoundingClientRect().top+(locked?0:scrollY);
    const available=Math.floor(navTop-stageTop);
