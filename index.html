@@ -28,6 +28,24 @@ button.ghost:active{box-shadow:0 1px 0 #0a0f1a,inset 0 0 0 2px var(--line)}
 button:disabled{opacity:.45}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
 .hidden{display:none!important}
+#bootScreen{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 43%,#172b43,#070a14 65%);display:grid;place-content:center;justify-items:center;align-content:center;text-align:center}
+#bootScreen strong{font-size:40px;color:var(--sand);font-weight:900;line-height:1.1}
+#bootScreen span{font-size:14px;color:#c6d4e6;margin-top:8px}
+#bootClimber{animation:bootStep .8s steps(4,end) infinite alternate}
+@keyframes bootStep{to{transform:translate(9px,-7px)}}
+@media(prefers-reduced-motion:reduce){#bootClimber{animation:none}}
+:root[data-reduce-motion="true"] #bootClimber{animation:none}
+:root[data-text-large="true"] .qhead h2,:root[data-text-large="true"] #qt,:root[data-text-large="true"] .liveQuestion{font-size:clamp(30px,8vw,46px)}
+:root[data-text-large="true"] .hubTitle p,:root[data-text-large="true"] .mode span,:root[data-text-large="true"] .settingsLine label{font-size:17px}
+.settingsGrid{display:grid;gap:12px}
+.settingsLine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px}
+.settingsLine input[type=checkbox]{width:22px;height:22px;accent-color:#83e0b9;flex:none}
+.settingsLine input[type=range]{width:min(36vw,155px);accent-color:#83e0b9}
+.settingsLine select,.welcomeForm select{min-height:42px;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font:inherit}
+.welcomeForm{display:grid;gap:10px;padding:15px}
+.welcomeForm label{font-weight:700}
+#friendBadge{font-size:11px;background:#e9865d;color:#171518;border-radius:20px;padding:2px 5px;margin-inline-start:3px;font-weight:800}
+#friendNotice{width:100%;margin:0 0 12px;background:#213847;color:#f0f6ff;border:1px solid #4d7284;box-shadow:none;text-align:start;font-size:14px;padding:8px 12px;min-height:40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .livePlayer{display:grid;gap:5px;text-align:center;min-width:0;overflow-wrap:anywhere}
@@ -36,6 +54,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-
 </style>
 </head>
 <body>
+<div id="bootScreen" role="status" aria-label="צפריר בטעינה">
+  <svg viewBox="0 0 144 84" width="200" height="118" aria-hidden="true" shape-rendering="crispEdges"><path fill="#151d36" d="M0 64h12V53h12V43h11V33h13V22h12v11h9v10h13v10h11v11h51v20H0z"/><path fill="#303e64" d="M20 84V70h12V59h10V49h12V37h10V26h10V15h12V7h9v9h9v11h10v12h10v12h9v13h11v20z"/><path fill="#d9e4ee" d="M74 15h12V7h9v9h9v11H93v-6h-8v7H74z"/><path fill="#d7ae6b" d="M29 75h13v-8h12v-8h13v-9h13v-8h8v10h-8v9H68v8H56v8H44v7H29z"/><g id="bootClimber"><path fill="#75d8c7" d="M56 42h12v4h-12z"/><path fill="#ffcb9b" d="M58 46h8v6h-8z"/><path fill="#c99365" d="M67 51h5v10h-5z"/><path fill="#79a6d3" d="M57 52h11v9H57z"/><path fill="#ecc66e" d="M57 61h4v5h-4zm8 0h4v5h-4z"/></g><path fill="#edc97b" d="M13 15h2v5h-2zM11 17h6v1h-6zm14-10h2v2h-2zm22 7h2v2h-2zm75 0h2v3h-2z"/></svg>
+  <strong>צפריר</strong><span>מתארגנים לטיפוס…</span>
+</div>
+<noscript><style>#bootScreen{display:none!important}</style></noscript>
+<script>setTimeout(()=>{document.getElementById('bootScreen')?.classList.add('hidden')},12000)</script>
 
 <style>
 .top{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left))}
@@ -47,11 +71,11 @@ main{padding-bottom:calc(48px + env(safe-area-inset-bottom))!important}
 .logo b{font-size:30px;line-height:1}
 .tb{display:flex;align-items:center;gap:8px}
 #me{font-size:13px;color:var(--mute)}
-#snd{min-height:40px;width:44px;padding:0;font-size:18px}
+#settingsBtn{min-height:40px;padding:0 10px;font-size:13px}
 </style>
 <header class="top">
   <button class="logo" id="logo" aria-label="לתפריט"><b class="px">צפריר</b></button>
-  <div class="tb"><span id="me"></span><button class="ghost" id="snd" aria-label="צליל">♪</button></div>
+  <div class="tb"><span id="me"></span><button class="ghost" id="settingsBtn" type="button" aria-label="הגדרות">הגדרות</button></div>
 </header>
 
 <style>
@@ -133,28 +157,30 @@ td.s{font-weight:700;text-align:end}
 </style>
 <nav id="hubNav" class="hubNav" aria-label="מסכי המשחק">
   <button type="button" class="ghost" data-hub="menu" aria-current="page">בית</button>
-  <button type="button" class="ghost" data-hub="social">חברתי</button>
+  <button type="button" class="ghost" data-hub="social">חברתי<span id="friendBadge" class="hidden" aria-hidden="true"></span></button>
   <button type="button" class="ghost" data-hub="characters">דמויות</button>
   <button type="button" class="ghost" data-hub="progress">התקדמות</button>
 </nav>
+<button id="friendNotice" type="button" class="hidden"></button>
 <section id="menu">
 <div class="hero">
     <h1>אתה <em>אחד בצפריריון</em>?</h1>
     <p>שאלה פתוחה ו-25 שניות. תשובה טובה מקדמת אותך. תשובה נדירה מקדמת אותך יותר ונותנת מטבעות לדמויות. הפסגה שמורה לרמטכ"ל.</p>
   </div>
-<div class="card hidden" id="nameBox" style="padding:14px 16px;display:grid;gap:8px;margin-bottom:14px"><b>איך קוראים לך בטבלה?</b><div style="display:flex;gap:8px"><input class="tin" id="nm" maxlength="16" placeholder="כינוי"><button id="nameSave" style="flex:none">שמור</button></div></div>
+
 <div id="homeLook"></div>
 <div class="daily card">
     <div class="t"><span id="dIns"></span><div><h3 id="dTitle">הגיבוש היומי</h3><p id="dSub">7 שאלות, אותן שאלות לכל החבר'ה. ניסיון אחד ביום.</p></div></div>
     <button id="bDaily" disabled>לצאת למסע</button>
   </div>
-<div class="modes"><button class="mode" id="bFree" disabled><b>אימון חופשי</b><span>מאגר מתחלף, בלי לחזור לנושאים ששיחקת לאחרונה כשיש חלופות.</span><i>סולו</i></button></div>
+<div class="modes"><button class="mode" id="bFree" disabled><b>אימון חופשי</b><span>7 שאלות בסיבוב. אפשר לשחק כמה פעמים שרוצים.</span><i>סולו</i></button></div>
 <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 <p id="loadmsg">טוען את המאגר…</p>
 </section>
 <section id="social" class="hidden">
   <div class="hubTitle"><h2>חברתי</h2><p>ראש בראש משני טלפונים, או פינג׳אן סביב טלפון אחד.</p></div>
   <div class="modes"><button class="mode" id="bDuel" disabled><b>ראש בראש</b><span>שני שחקנים באותו סיבוב, שאלה־שאלה.</span><i>2 שחקנים</i></button><button class="mode" id="bParty" disabled><b>פינג'אן רותח</b><span>מעבירים את הטלפון במעגל. הפינג'אן רותח בזמן אקראי, ומי שמחזיק אותו נכווה.</span><i>3–10 שחקנים</i></button></div>
+  <details class="sec card socialRank" id="duelHistoryPanel"><summary>משחקים קודמים</summary><p id="duelHistoryStatus" role="status"></p><div id="duelHistoryList"></div></details>
   <div class="sec card hidden" id="duelNotices"></div><div class="sec card" id="friendsBox"><h4>חברים</h4><p>טוען…</p></div><div class="sec card clan" id="clanBox"></div>
   <div class="sec card socialRank"><h4 style="margin:18px 0 6px">טבלת הקלאנים · היום</h4><table><tbody id="ctb"></tbody></table></div>
 </section>
@@ -177,7 +203,35 @@ td.s{font-weight:700;text-align:end}
 .names div{display:flex;gap:8px}
 .names button{flex:none;width:52px;padding:0}
 .tin{font:500 18px Rubik,sans-serif;color:var(--ink);background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:12px 16px;min-height:52px;width:100%}
+#friendsBox h3{margin:0 0 10px} #friendsBox .friendLab{color:var(--mute);font-size:13px;margin-top:12px}
+#friendsBox .friendCodeRow,#friendsBox form[data-friend-request],#friendsBox .friendRow{display:flex;align-items:center;gap:8px}
+#friendsBox .friendCodeRow code,#friendsBox form[data-friend-request] input,#friendsBox .friendRow span{flex:1;min-width:0}
+#friendsBox .friendCodeRow code{letter-spacing:.09em;font-size:1.12em}
+#friendsBox button{width:auto;flex:none;min-height:42px;padding:6px 10px;font-size:14px}
 </style>
+<section id="settings" class="hidden">
+ <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
+ <div class="settingsGrid">
+  <div id="settingsProfile"></div>
+  <div class="card" id="nameBox" style="padding:14px 16px;display:grid;gap:8px;margin-bottom:14px"><b>איך קוראים לך בטבלה?</b><div style="display:flex;gap:8px"><input class="tin" id="nm" maxlength="16" placeholder="כינוי"><button id="nameSave" style="flex:none">שמור</button></div></div>
+  <div class="card settingsLine"><label for="settingSound">צלילי משחק</label><input id="settingSound" type="checkbox"></div>
+  <div class="card settingsLine"><label for="settingVolume">עוצמת צלילים</label><input id="settingVolume" type="range" min="0" max="100" step="10"></div>
+  <div class="card settingsLine"><label for="settingText">כתב גדול</label><input id="settingText" type="checkbox"></div>
+  <div class="card settingsLine"><label for="settingMotion">פחות אנימציות</label><input id="settingMotion" type="checkbox"></div>
+  <div class="card settingsLine"><label for="settingTopic">נושא מועדף באימון</label><select id="settingTopic"><option value="">הכול</option><option>ספורט</option><option>עולם</option><option>מוזיקה</option><option>טבע</option><option>אוכל</option><option>טכנולוגיה</option></select></div>
+ </div>
+</section>
+<section id="welcome" class="hidden">
+ <div class="hubTitle"><h2>ברוכים הבאים לצפריר</h2><p>שני דברים קטנים לפני שמתחילים לטפס.</p></div>
+ <form class="card welcomeForm" id="welcomeForm">
+  <label for="welcomeName">איך קוראים לך במשחק?</label>
+  <input class="tin" id="welcomeName" required maxlength="16" placeholder="הכינוי שחברים יראו">
+  <label for="welcomeTopic">איזה נושא בא לך לפגוש יותר באימון?</label>
+  <select id="welcomeTopic"><option value="">הכול</option><option>ספורט</option><option>עולם</option><option>מוזיקה</option><option>טבע</option><option>אוכל</option><option>טכנולוגיה</option></select>
+  <button type="submit">להתחיל לשחק</button>
+  <button id="welcomeSkip" class="ghost" type="button">לא עכשיו</button>
+ </form>
+</section>
 <section id="setup" class="card hidden"></section>
 
 <style>
@@ -233,6 +287,7 @@ td.s{font-weight:700;text-align:end}
 .vrow .m{color:var(--mute);font-size:14px}
 .say{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:14px;padding:8px 12px}
 .say canvas{width:30px;height:40px;image-rendering:pixelated;flex:none}
+.answerCorrection{color:var(--sand);font-size:14px;padding:3px 2px;text-align:start}
 .fix{color:var(--sand);font-size:13px;text-align:center}
 .promo{padding:12px 16px;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#3a2c12,#1b2133);border-color:#6a5222;animation:stamp .5s .5s both}
 .promo svg{width:44px;height:44px;flex:none}
@@ -328,10 +383,28 @@ const alt=s=>Math.round(s*10);
 const fmt=n=>n.toLocaleString('he');
 
 /* ---------- sound ---------- */
-let AC=null,sound=true;try{sound=localStorage.getItem('tz-snd')!=='0'}catch(e){}
-const sndBtn=$('snd');const sndUI=()=>{sndBtn.textContent=sound?'♪':'✕';sndBtn.setAttribute('aria-label',sound?'להשתיק':'להפעיל צליל')};sndUI();
-sndBtn.onclick=()=>{sound=!sound;try{localStorage.setItem('tz-snd',sound?'1':'0')}catch(e){}sndUI()};
-function beep(f,d=.08,type='square',v=.05){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let AC=null,sound=true,prefs={};
+try{sound=localStorage.getItem('tz-snd')!=='0';prefs=JSON.parse(localStorage.getItem('tz-preferences')||'{}')||{}}catch(e){}
+function volume(){return Number.isFinite(prefs.volume)?Math.max(0,Math.min(100,prefs.volume)):65}
+function setPrefs(patch){prefs={...prefs,...patch};try{localStorage.setItem('tz-preferences',JSON.stringify(prefs));localStorage.setItem('tz-snd',sound?'1':'0')}catch(e){} applySettings()}
+function applySettings(){
+ document.documentElement.dataset.reduceMotion=String(!!prefs.motion);
+ document.documentElement.dataset.textLarge=String(!!prefs.text);
+ $('settingSound').checked=sound;$('settingVolume').value=volume();$('settingVolume').disabled=!sound;
+ $('settingText').checked=!!prefs.text;$('settingMotion').checked=!!prefs.motion;$('settingTopic').value=prefs.topic||'';
+}
+function cue(kind){
+ const notes={tab:[350],repair:[370,550],unlock:[440,554,659],on:[510],notice:[600,720]};
+ (notes[kind]||[]).forEach((f,i)=>{if(i)setTimeout(()=>beep(f,.07,'sine',.06),i*75);else beep(f,.07,'sine',.06)})
+}
+$('settingSound').onchange=e=>{sound=e.target.checked;setPrefs({});if(sound)cue('on')};
+$('settingVolume').oninput=e=>setPrefs({volume:+e.target.value});
+$('settingVolume').onchange=()=>cue('on');
+$('settingText').onchange=e=>setPrefs({text:e.target.checked});
+$('settingMotion').onchange=e=>setPrefs({motion:e.target.checked});
+$('settingTopic').onchange=e=>setPrefs({topic:e.target.value});
+applySettings();
+function beep(f,d=.08,type='square',v=.05){if(!sound||volume()<=0)return;v*=volume()/65;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 const jingle=t=>[[262,220],[294,262],[392,440],[440,554,659],[523,659,784,988],[523,659,784,1047,1319]][t].forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.045),i*90));
 
 /* ---------- pixel art ---------- */
@@ -393,8 +466,8 @@ function burst(k,n,cols){const c=S.cl[k];if(!c)return;const [x,y]=trail(c.s);for
 function floater(txt,col){const f=document.createElement('div');f.className='flo';f.textContent=txt;f.style.color=col;$('sceneWrap').append(f);setTimeout(()=>f.remove(),1700)}
 function mount(slot,vh){S.vh=vh;cv.height=vh;cx.imageSmoothingEnabled=false;slot.prepend($('sceneWrap'));S.cam=Math.max(0,Math.min(WH-vh,S.cam))}
 function climbers(list){S.cl=list.map((c,i)=>({n:c.n,s:c.s||0,d:c.s||0,look:i?'starter':getProfile().look,hat:i?{h:'#d94a3b',H:'#9a2a22'}:{}}))}
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function frame(now){const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++;
+const reducedMotion=()=>!!prefs.motion||matchMedia('(prefers-reduced-motion:reduce)').matches;
+function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++;
  let moving=false;S.cl.forEach(c=>{if(c.d<c.s){c.d=RM?c.s:Math.min(c.s,c.d+dt*55);moving=true;if(S.t%7===0)beep(180+c.d,.03,'triangle',.02)}});
  let target;if(S.menu){const p=(Math.sin(now/7000)+1)/2;target=(WH-S.vh)*(.15+.85*p)}else{const c=S.cl[S.fol]||S.cl[0];target=c?trail(c.d)[1]-S.vh*.62:WH-S.vh}
  target=Math.max(0,Math.min(WH-S.vh,target));S.cam+=RM?target-S.cam:(target-S.cam)*Math.min(1,dt*(S.menu?1:4));const cam=Math.round(S.cam);
@@ -407,7 +480,7 @@ function frame(now){const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++
  const fy=866-cam;if(fy>-8&&fy<S.vh+8)blit(cx,FIRE[(S.t>>3)%2],126,fy-5);
  cx.fillStyle='rgba(255,255,255,.85)';SNOW.forEach(f=>{f[1]+=f[2]*dt*20;f[0]+=Math.sin((S.t+f[1])/30)*.15;if(f[1]>230)f[1]=0;const yy=Math.round(f[1]-cam);if(yy>=0&&yy<S.vh)cx.fillRect(Math.round(f[0])%W,yy,1,1)});
  {const ex=Math.round(W+20-((S.t*.35)%(W+60))),ey=Math.round(330+8*Math.sin(S.t/40)-cam);if(ey>-6&&ey<S.vh)blit(cx,EAGLE[(S.t>>4)%2],ex,ey,false,{k:'#2b2230',d:'#6b4a2a'})}
- if(best>=700&&S.t%24===0){S.pt.push(...Array.from({length:14},()=>({x:96+(Math.random()-.5)*60,y:60+Math.random()*30,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,l:.9,c:pick(['#ff6b3d','#ecc66e','#c48bff','#fff'])})))}
+ if(!RM&&best>=700&&S.t%24===0){S.pt.push(...Array.from({length:14},()=>({x:96+(Math.random()-.5)*60,y:60+Math.random()*30,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,l:.9,c:pick(['#ff6b3d','#ecc66e','#c48bff','#fff'])})))}
  S.pt=S.pt.filter(p=>{p.l-=dt;p.vy+=60*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)return false;const yy=Math.round(p.y-cam);cx.fillStyle=p.c;cx.fillRect(Math.round(p.x),yy,p.l>.4?2:1,p.l>.4?2:1);return true});
  S.cl.forEach((c,i)=>{const [x,y]=trail(c.d);const [x2]=trail(c.d+3);const walk=c.d<c.s;const yy=y-cam-21+(walk&&(S.t>>2)%2?-1:0);
   if(yy>-24&&yy<S.vh)blit(cx,lookSprite(c.look,walk&&(S.t>>2)%2),x-8+(i?6:0),yy,x2<x,{...LOOKS[c.look]?.tint,...c.hat})});
@@ -591,6 +664,8 @@ function practiceQuestions(n,party=false){
  const pool=shuffle([...(PLAY_CATS.length?PLAY_CATS:CATS),...freshConceptQuestions()],Math.random).sort((a,b)=>(index.get(a.p)??-1)-(index.get(b.p)??-1));
  const out=[],used=new Set();
  let mixed=0;
+ const fav=typeof prefs!=='undefined'?prefs.topic:null;
+ if(n>=7&&fav){const i=pool.findIndex(c=>familyOf(c)===fav&&!index.has(c.p));if(i>0)pool.unshift(pool.splice(i,1)[0])}
  for(const c of pool){
   const f=familyOf(c);
   if(used.has(f)||((party||mixed>=1)&&c.mixed))continue;
@@ -714,39 +789,38 @@ function freshConceptQuestions(){
  ];
 }
 
-/* ---------- answer field: optional suggestions before submit ---------- */
-const typoFields=new WeakMap();
-function bindTypo(input,getQuestion){
- let st=typoFields.get(input);
- if(st){st.reset(getQuestion);return}
- let timer=null,qFor=getQuestion,composing=false,original=null,applied=null,blocked=null;
- const notice=document.createElement('div');notice.hidden=true;notice.style.cssText='display:none;align-items:center;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:13px;padding:3px 2px';
- const label=document.createElement('span');label.setAttribute('role','status');const accept=document.createElement('button'),undo=document.createElement('button');
- for(const b of [accept,undo]){b.type='button';b.className='ghost';b.style.cssText='flex:none;min-height:0;padding:3px 8px;font-size:13px'}
- accept.textContent='לתקן';undo.textContent='להשאיר כמו שכתבתי';
- notice.append(label,accept,undo);input.closest('.field').after(notice);
- function clear(){clearTimeout(timer);timer=null}
- function hide(){notice.hidden=true;notice.style.display='none'}
- function reset(next){qFor=next;clear();hide();composing=false;original=applied=blocked=null}
- function maybe(){clear();hide();original=applied=null;if(composing)return;
-  const raw=input.value,q=qFor();if(!q||raw===blocked)return;
-  timer=setTimeout(()=>{
-   if(!input.isConnected||input.closest('.hidden')||qFor()!==q||input.value!==raw||composing)return;
-   // Do not replace text during an edit in the middle of the input.
-   if(document.activeElement===input&&(input.selectionStart!==raw.length||input.selectionEnd!==raw.length))return;
-   const suggested=answerSuggestion(q,raw);if(!suggested)return;
-   original=raw;applied=suggested.value;
-   label.textContent=suggested.kind==='concept'?'בקטגוריה הזאת: '+suggested.value:'התכוונת ל־'+suggested.value+'?';
-   accept.textContent='להשתמש בהצעה';
-   notice.hidden=false;notice.style.display='flex'
-  },450)
- }
- accept.onclick=()=>{if(original!==null&&input.value===original){input.value=applied;input.focus();input.setSelectionRange(applied.length,applied.length)}hide();clear();original=applied=null};
- undo.onclick=()=>{if(original!==null&&input.value===original){blocked=original;input.focus();input.setSelectionRange(original.length,original.length)}hide();clear();original=applied=null};
- input.addEventListener('input',maybe);input.addEventListener('compositionstart',()=>{composing=true;clear()});
- input.addEventListener('compositionend',()=>{composing=false;maybe()});
- input.form.addEventListener('submit',()=>{clear();hide()},true);
- typoFields.set(input,{reset})
+/* ---------- answer field: correct on the first send, confirm on the next ---------- */
+const answerFields=new WeakMap();
+function bindAnswerField(input,getQuestion){
+ const existing=answerFields.get(input);
+ if(existing){existing.reset(getQuestion);return}
+ let currentQuestion=getQuestion,edited=null,composing=false;
+ const notice=document.createElement('div');
+ notice.className='answerCorrection';notice.hidden=true;notice.setAttribute('role','status');
+ input.closest('.field').after(notice);
+ function clear(){edited=null;notice.hidden=true;notice.textContent=''}
+ function reset(next){currentQuestion=next;composing=false;clear()}
+ input.addEventListener('input',clear);
+ input.addEventListener('compositionstart',()=>{composing=true;clear()});
+ input.addEventListener('compositionend',()=>{composing=false});
+ input.form.addEventListener('submit',e=>{
+  if(composing){e.preventDefault();e.stopImmediatePropagation();return}
+  const q=currentQuestion(),raw=input.value;
+  if(!q){clear();return}
+  // The second click submits only the exact corrected text from this question.
+  if(edited?.question===q&&edited.value===raw){clear();return}
+  const suggestion=answerSuggestion(q,raw);
+  if(!suggestion||suggestion.value===raw){clear();return}
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  edited={question:q,value:suggestion.value};
+  input.value=suggestion.value;
+  notice.textContent='תוקן ל־״'+suggestion.value+'״. לשליחה, לחצו שוב.';
+  notice.hidden=false;cue('repair');
+  input.focus();
+  if(typeof input.setSelectionRange==='function')input.setSelectionRange(input.value.length,input.value.length);
+ },true);
+ answerFields.set(input,{reset});
 }
 function examples(q){if(q.cat){const s=[...q.items].sort((a,b)=>b.z-a.z);
  return[s.filter(i=>tierAnswer(q,i)<=3).slice(0,3).map(i=>i.c),s.filter(i=>tierAnswer(q,i)>=4).slice(-3).reverse().map(i=>i.c)]}
@@ -768,7 +842,7 @@ const MASKS={
  astronaut:{0:'.....wwwwwww....',1:'...wwwwwwwwww...',2:'..wWWWWWWWWWWw..',3:'..wHhhhhhhhHww..',4:'..wHhhrrhhhHww..',5:'..wHhrrhhhhHww..',6:'..wHhhhhhhhHww..',7:'...wwwwwwwwww...',8:'....Wroorrw.....',9:'...WwwwwwwwWW...',10:'..WwwhhhhwwWw...',11:'..WwwhyyhwwWw...',12:'..MwwhhhhwwMo...',13:'..MwwwwwwwwM....',14:'...wrwrrwrr.....',15:'...wwwwwwww.....',16:'...wwwwwwww.....',17:'...WW...WW......',18:'...WW...WW......',19:'..ooW...Woo.....',20:'..MMMM..MMMM....'}
 };
 const LOOKS={
- starter:{label:'צפריר המטפס',cost:0,tint:{h:'#30b5b1',H:'#277a85',g:'#e8ad54',G:'#a85a35'}},
+ starter:{label:'מלש״ב',cost:0,tint:{h:'#30b5b1',H:'#277a85',g:'#e8ad54',G:'#a85a35'}},
  fox:{label:'שועל שלג',cost:25,tint:{o:'#f6a64b',r:'#68422e',g:'#b46836'}},
  penguin:{label:'הפינגווין',cost:55,tint:{h:'#61c4e8',o:'#ffc95d'}},
  gurion:{label:'בן־גוריון',cost:100,tint:{h:'#697756',H:'#45523c',s:'#605a4e',w:'#faf6e7'}},
@@ -800,7 +874,7 @@ function chooseLook(id){
  const p=getProfile(),opt=LOOKS[id];
  if(!p.owned.includes(id)){
   if(p.coins<opt.cost)return false;
-  p.coins-=opt.cost;p.owned.push(id);
+  p.coins-=opt.cost;p.owned.push(id);cue('unlock');
  }
  p.look=id;ls.set('tz-rewards-v7',p);
  if(S.cl[0])S.cl[0].look=id;
@@ -808,11 +882,12 @@ function chooseLook(id){
 }
 function renderWardrobe(){
  const p=getProfile(),el=$('progressCard');if(!el)return;
- const overview=$('homeLook'),xp=$('experienceCard');
+ const overview=$('homeLook'),xp=$('experienceCard'),profile=$('settingsProfile');
  if(xp)xp.innerHTML='<b>'+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</b><span>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</span>';
- if(overview){overview.className='card homeLook';overview.innerHTML='<div class="wardrobeTop"><canvas id="homePortrait" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><small>'+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</small></div><button type="button" class="ghost" id="homeToLooks">לדמויות</button></div>';
+ if(overview){overview.className='card homeLook';overview.innerHTML='<div class="wardrobeTop"><canvas id="homePortrait" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+' · '+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</small></div><button type="button" class="ghost" id="homeToLooks">לדמויות</button></div>';
   paintTo($('homePortrait'),lookSprite(p.look),LOOKS[p.look].tint);$('homeToLooks').onclick=()=>openHub('characters');
  }
+ if(profile){profile.className='card homeLook';profile.innerHTML='<div class="wardrobeTop"><canvas id="settingPortrait" class="pixelPortrait" width="16" height="21"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+'</small></div></div>';paintTo($('settingPortrait'),lookSprite(p.look),LOOKS[p.look].tint)}
  el.innerHTML='<div class="wardrobeTop"><canvas id="mainLook" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><span>🪙 '+fmt(p.coins)+' מטבעות · '+fmt(p.xp)+' נק׳ ניסיון</span><small>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</small></div></div><div class="wardrobeGrid">'+
  Object.entries(LOOKS).map(([id,opt])=>{
   const mine=p.owned.includes(id),active=id===p.look;
@@ -838,17 +913,19 @@ const dailyKey=d=>'tz-daily-progress-v7-'+d;
 function dailyProgress(day){const p=ls.get(dailyKey(day));return p&&Array.isArray(p.a)&&Array.isArray(p.res)&&p.a.length===p.res.length&&p.res.length<=7&&Number.isFinite(p.s)?p:null}
 
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const HUB=['menu','social','characters','progress'];
-const SCREENS=[...HUB,'setup','game','hand','end','party'];
+const HUB=['menu','social','characters','progress','settings'];
+const SCREENS=[...HUB,'welcome','setup','game','hand','end','party'];
 function openHub(id){if(!HUB.includes(id)||id==='menu'){home();return}
  stopT();stopDuelView();G=null;P=null;clearInviteUrl();show(id);
- if(id==='social'){refreshDuelList();if(mode==='supa')refreshFriends()}
- else if(id==='characters'){renderWardrobe()}
+ if(id==='social'){refreshDuelList();refreshDuelHistory();if(mode==='supa')refreshFriends()}
+ else if(id==='characters'||id==='settings'){renderWardrobe();if(id==='settings')applySettings()}
  else {renderWardrobe();renderBoard();renderSeason()}
 }
 const returnSocial=()=>openHub('social');
-$('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>openHub(b.dataset.hub));
-function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','game','end'].includes(id));scrollTo(0,0)}
+$('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{cue('tab');openHub(b.dataset.hub)});
+$('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
+$('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
+function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','game','end'].includes(id));scrollTo(0,0)}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
 function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount(slot('menu'),150);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
@@ -864,7 +941,7 @@ function handoff(){const pl=G.pl[G.p];show('hand');$('hand').innerHTML=`<span st
 function ask(){const q=G.qs[G.i],pl=G.pl[G.p];show('game');mount(slot('game'),118);S.fol=G.p;hudOv();
  $('qp').classList.remove('hidden');$('rp').classList.add('hidden');
  $('qsub').textContent=q.sub;$('who').textContent=G.pl.length>1?pl.n:'';$('qt').textContent=q.t;$('qn').textContent=`שאלה ${G.i+1} מתוך 7`;
- $('ans').value='';bindTypo($('ans'),()=>G&&!G.done&&!G.judging?G.qs[G.i]:null);toast('');G.left=250;G.done=false;stopT();tick();
+ $('ans').value='';bindAnswerField($('ans'),()=>G&&!G.done&&!G.judging?G.qs[G.i]:null);toast('');G.left=250;G.done=false;stopT();tick();
  timer=setInterval(()=>{if(G.judging)return;G.left--;tick();if(G.left<=0)answer(null,'slow')},100);setTimeout(()=>$('ans').focus(),60)}
 function tick(){const s=Math.ceil(G.left/10);$('sec').textContent=s;$('arc').style.strokeDashoffset=201.06*(1-G.left/250);$('ring').classList.toggle('low',s<=5);if(G.left%10===0&&s<=5&&s>0)beep(s===1?880:660,.06)}
 let SAMPLE=null;const AIC=new Map();
@@ -873,7 +950,7 @@ const JUDGE_URL=(window.TZ_CONFIG&&window.TZ_CONFIG.judgeUrl)||'';
 const canAI=()=>!!SAMPLE||!!(JUDGE_URL&&sb);
 const JUDGE_UNAVAILABLE=Symbol('judge unavailable'),JUDGE_LIMIT=Symbol('judge limit'),JUDGE_UNCERTAIN=Symbol('judge uncertain'),JUDGE_REPHRASE=Symbol('use category suggestion');
 const judgeFailure=h=>[JUDGE_UNAVAILABLE,JUDGE_LIMIT,JUDGE_UNCERTAIN,JUDGE_REPHRASE].includes(h);
-const judgeIssue=h=>h===JUDGE_REPHRASE?'זו דוגמה לאותה קטגוריה. אפשר לבחור בניסוח שהוצע, או לכתוב תשובה אחרת.':h===JUDGE_UNCERTAIN?'הבודק לא הצליח להכריע בתשובה הזאת. אפשר לנסות ניסוח אחר.':h===JUDGE_LIMIT?'הבודק הגיע למגבלת בדיקות. אפשר לכתוב תשובה מהמאגר או לדלג.':'בודק התשובות לא זמין כרגע. אפשר לנסות שוב או לכתוב תשובה אחרת.';
+const judgeIssue=h=>h===JUDGE_REPHRASE?'זו דוגמה לאותה קטגוריה. אפשר לתקן לניסוח הכללי או לכתוב תשובה אחרת.':h===JUDGE_UNCERTAIN?'הבודק לא הצליח להכריע בתשובה הזאת. אפשר לנסות ניסוח אחר.':h===JUDGE_LIMIT?'הבודק הגיע למגבלת בדיקות. אפשר לכתוב תשובה מהמאגר או לדלג.':'בודק התשובות לא זמין כרגע. אפשר לנסות שוב או לכתוב תשובה אחרת.';
 async function remoteJudge(q,raw){const auth=await sb?.auth.getSession();const token=auth?.data?.session?.access_token;
  if(!token)throw new Error('Missing Supabase player session');
  const r=await fetch(JUDGE_URL,{method:'POST',signal:AbortSignal.timeout(22000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({q:q.t,a:raw})});if(r.status===429)throw JUDGE_LIMIT;if(r.status===422)throw JUDGE_UNCERTAIN;if(!r.ok)throw new Error('judge '+r.status);return r.json()}
@@ -982,7 +1059,7 @@ function clearInviteUrl(){
   u.searchParams.delete('duel');if(u.hash.startsWith('#duel-'))u.hash='';history.replaceState(null,'',u);
  }
 }
-const DUEL_ERRORS={missing:'לא מצאתי את האתגר. בדקו את הקוד או בקשו קישור חדש.',auth:'עוד אין חיבור למשחק ברשת. נסו לרענן.',network:'לא הצלחנו להתחבר. נסו שוב.',unavailable:'החדר כבר תפוס או שההזמנה לא מיועדת לכם.',not_ready:'אי אפשר להתחיל עד ששני השחקנים בחדר.',limit:'נפתחו יותר מדי אתגרים בשעה האחרונה. נסו שוב מאוחר יותר.',clan:'אפשר להזמין חבר מאושר או שחקן שנמצא איתכם בקלאן.',already_invited:'כבר יש ביניכם אתגר פתוח. אפשר לחזור אליו מהתפריט.',bad_score:'לא הצלחתי לשמור את התוצאה. נסו שוב.'};
+const DUEL_ERRORS={expired:'החדר נסגר כי לא התחלתם תוך 30 דקות. אפשר לפתוח חדר חדש.',missing:'לא מצאתי את האתגר. בדקו את הקוד או בקשו קישור חדש.',auth:'עוד אין חיבור למשחק ברשת. נסו לרענן.',network:'לא הצלחנו להתחבר. נסו שוב.',unavailable:'החדר כבר תפוס או שההזמנה לא מיועדת לכם.',not_ready:'אי אפשר להתחיל עד ששני השחקנים בחדר.',limit:'נפתחו יותר מדי אתגרים בשעה האחרונה. נסו שוב מאוחר יותר.',clan:'אפשר להזמין חבר מאושר או שחקן שנמצא איתכם בקלאן.',already_invited:'כבר יש ביניכם אתגר פתוח. אפשר לחזור אליו מהתפריט.',bad_score:'לא הצלחתי לשמור את התוצאה. נסו שוב.'};
 function duelQuestions(room){return deckQuestions('duel-'+room.series,7*(room.round_no-1),DUEL_CATS,room.series.startsWith('v4:'))}
 let duelInterval=null,duelEpoch=0,duelListSerial=0,duelRoom=null,lobbySignature='',duelPendingSave=null;
 function stopDuelView(){clearInterval(duelInterval);duelInterval=null;duelRoom=null;lobbySignature='';stopLiveDuel();duelEpoch++;}
@@ -1123,14 +1200,29 @@ function renderLiveDuel(r){
   setup('<h3>ראש בראש · שאלה '+(r.i+1)+' מתוך 7</h3><div id="livePlayers" class="duo" aria-live="polite"></div>'+
    '<p class="liveQuestion">'+esc(q.t)+'</p>'+
    (phase==='play'?'<p id="liveClock"></p><form id="liveForm"><div class="field"><input id="liveAnswer" class="tin" autocomplete="off" maxlength="60" aria-label="התשובה שלכם" placeholder="התשובה שלכם"><button id="liveSend">לשלוח תשובה</button></div></form><button class="ghost" id="liveSkip">לוותר על השאלה</button>':
-   phase==='reveal'?'<button id="liveNext">לשאלה הבאה</button>':duelResultHtml(r))+
+   phase==='reveal'?'<button id="liveNext">לשאלה הבאה</button>':duelResultHtml(r)+'<button class="ghost" id="duelAddFriend">לשלוח בקשת חברות</button><p id="duelFriendStatus" role="status"></p>')+
    '<p id="liveStatus" role="status"></p><p id="liveMsg" role="status"></p><button id="liveBack" class="ghost">לתפריט</button>');
   if(phase==='play'){
    $('liveForm').onsubmit=e=>{e.preventDefault();const raw=$('liveAnswer').value.trim();if(raw)liveAction('turn',r.i,raw)};
    $('liveSkip').onclick=()=>liveAction('turn',r.i,null);
-   bindTypo($('liveAnswer'),()=>duelRoom?.i===r.i&&livePhase(duelRoom)==='play'&&!liveBusy?q:null);
+   bindAnswerField($('liveAnswer'),()=>duelRoom?.i===r.i&&livePhase(duelRoom)==='play'&&!liveBusy?q:null);
   }else if(phase==='reveal')$('liveNext').onclick=()=>liveAction('next',r.i);
-  else bindRematch(r,$('liveMsg'));
+  else {
+   bindRematch(r,$('liveMsg'));
+   const add=$('duelAddFriend'), status=$('duelFriendStatus');
+   add.onclick=async()=>{
+    if(add.disabled)return;
+    add.disabled=true;
+    const result=await duelRPC('friend_request',r.code);
+    if(!add.isConnected)return;
+    const err=result?.error;
+    status.textContent=!err&&result?.ok?'בקשת חברות נשלחה.':
+     err==='incoming'?'כבר קיבלת ממנו בקשה. אפשר לאשר אותה במסך חברתי.':
+     err==='already_sent'?'כבר שלחת בקשת חברות.':friendError(err||'network');
+    add.disabled=(!err&&result?.ok)||['already_friends','already_sent','incoming'].includes(err);
+    if(!err&&result?.ok)add.textContent='הבקשה נשלחה';
+   };
+  }
   $('liveBack').onclick=returnSocial;
   clearInterval(liveTick);liveTick=phase==='play'?setInterval(liveClock,200):null;
  }
@@ -1154,7 +1246,7 @@ function showDuelLobby(room){
  room.state==='ready'?(room.host?'שניכם בחדר. אפשר להתחיל!':'שניכם בחדר. מחכים שהמארח יתחיל.'):'';
  const share=room.host&&room.state==='waiting'&&!room.clan;
  setup(`<h3>חדר ראש בראש</h3><p>קוד: <b dir="ltr">${esc(room.code)}</b></p><p>${esc(room.host_name)}${room.guest_name?' מול '+esc(room.guest_name):''}</p>
- ${share?`<label for="inviteLink">קישור לחבר</label><input id="inviteLink" class="tin" readonly dir="ltr" value="${esc(duelLink(room.code))}"><button id="shareRoom">לשלוח קישור לחבר</button><button class="ghost" id="copyRoom">להעתיק קישור</button>`:''}
+ ${share?`<p>הקוד זמין ל־30 דקות מרגע פתיחת החדר. אחרי שמתחילים, המשחק ממשיך כרגיל.</p><label for="inviteLink">קישור לחבר</label><input id="inviteLink" class="tin" readonly dir="ltr" value="${esc(duelLink(room.code))}"><button id="shareRoom">לשלוח קישור לחבר</button><button class="ghost" id="copyRoom">להעתיק קישור</button>`:''}
  ${room.state==='ready'&&room.host?'<button id="startRoom">להתחיל לשנינו</button>':''}
  ${room.mine||['finished','declined','cancelled'].includes(room.state)?duelResultHtml(room):''}
  <p id="roomMsg" role="status">${msg}</p><button class="ghost" id="backRoom">לתפריט</button>
@@ -1206,6 +1298,21 @@ function bindRematch(room,msg){
   watchDuelRoom(next);
  };
 }
+async function refreshDuelHistory(){
+ const panel=$('duelHistoryPanel'),status=$('duelHistoryStatus'),list=$('duelHistoryList');
+ if(!panel?.open||!status||!list)return;
+ status.textContent='טוען תוצאות…';
+ const entries=await duelRPC('history');
+ if(!Array.isArray(entries)){status.textContent='ההיסטוריה לא זמינה כרגע. נסו שוב בעוד רגע.';return}
+ status.textContent=entries.length?'עד 50 המשחקים האחרונים שהסתיימו.':'עדיין אין משחקים שהסתיימו.';
+ const date=new Intl.DateTimeFormat('he-IL',{dateStyle:'medium',timeZone:'Asia/Jerusalem'});
+ list.innerHTML=entries.map(m=>{
+  const stamp=new Date(m.played_at);
+  const label=m.mine===m.theirs?'תיקו':m.mine>m.theirs?'ניצחת':'הפסדת';
+  return `<div class="card" style="padding:9px 12px;margin:6px 0"><strong>מול ${esc(m.opponent||'שחקן')}</strong> · ${label}<br><small>${Number.isFinite(+stamp)?date.format(stamp):''} · אתה ${esc(m.mine)} : ${esc(m.theirs)} היריב</small></div>`;
+ }).join('');
+}
+$('duelHistoryPanel')?.addEventListener('toggle',refreshDuelHistory);
 async function refreshDuelList(){
  if(mode!=='supa'||!CATS.length||document.hidden||$('social').classList.contains('hidden'))return;
  const seq=++duelListSerial;
@@ -1274,7 +1381,7 @@ function partyTurn(){if(!P)return;if(P.fuse<60)P.fuse=60;show('party');const p=P
  <form id="pf" autocomplete="off"><div class="field" id="pfield"><span class="toast" id="ptoast"></span><input id="pa" placeholder="תשובה ולהעביר…" enterkeyhint="send" spellcheck="false" autocomplete="off"><button class="go" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></form>
  <div class="embers">${P.usedList.map(x=>`<span>${esc(x)}</span>`).join('')}</div><button class="ghost" id="pq">לסיים משחק</button>`;
  $('pq').onclick=returnSocial;
- bindTypo($('pa'),()=>P&&!P.judging&&!P.boom?P.q:null);
+ bindAnswerField($('pa'),()=>P&&!P.judging&&!P.boom?P.q:null);
  const pt=(m,stay)=>{const t=$('ptoast');if(!t)return;t.textContent=m;t.style.cssText='';t.classList.toggle('on',!!m);if(m&&!stay)setTimeout(()=>t&&t.classList.remove('on'),1400)};
  const take=(h,raw)=>{const t=h.t??tierOf(P.q,h.z);P.used.add(norm(h.c));P.usedList.push(h.c);p.s+=TIERS[t].p;jingle(t);stopT();
   pt(`${TIERS[t].n} · ${h.c} +${TIERS[t].p}`);$('ptoast').style.cssText=`background:#1b2a14;color:${TIERS[t].c};border-color:#3a5a22`;
@@ -1354,11 +1461,28 @@ async function renderBoard(){const list=rows.map(r=>{const d=r.d?.[today];return
  $('bnote').textContent=list.length?'':'עוד אף אחד לא עשה את הגיבוש של היום.'}
 function onRows(){renderBoard();renderSeason();renderClan();if(!$('menu').classList.contains('hidden'))refreshDaily();renderDuel()}
 async function pull(){try{const {data}=await sb.from('scores').select('id,name,data');rows=(data||[]).map(r=>({id:r.id,name:r.name,...(r.data||{})}));onRows()}catch(e){}}
-function nameBox(){const box=$('nameBox');if(mode!=='supa'){box.classList.add('hidden');return}box.classList.remove('hidden');$('nm').value=myName;$('me').textContent=myName}
-$('nameSave').onclick=async()=>{const v=$('nm').value.trim().slice(0,16);if(!v)return;myName=v;ls.set('tz-name',v);$('me').textContent=v;$('nameSave').textContent='נשמר';setTimeout(()=>$('nameSave').textContent='שמור',1200);
- if(mode==='supa'){if(myRow())await sb.from('scores').update({name:v}).eq('id',me),pull();refreshFriends()}};
+function nameBox(){$('nm').value=myName;$('me').textContent=myName}
+function saveNickname(raw){
+ const v=raw.trim().slice(0,16);if(!v)return false;
+ myName=v;ls.set('tz-name',v);nameBox();renderWardrobe();
+ if(mode==='supa'){if(myRow())sb.from('scores').update({name:v}).eq('id',me).then(()=>pull());void refreshFriends()}
+ return true;
+}
+$('nameSave').onclick=()=>{if(!saveNickname($('nm').value))return;$('nameSave').textContent='נשמר';setTimeout(()=>{$('nameSave').textContent='שמור'},1200)};
+$('welcomeForm').onsubmit=e=>{e.preventDefault();if(!saveNickname($('welcomeName').value))return;setPrefs({topic:$('welcomeTopic').value});ls.set('tz-onboarded',true);home()};
+$('welcomeSkip').onclick=()=>{ls.set('tz-onboarded',true);home()};
 // Friends are scoped to the current Supabase player session, with no contacts access.
-let friendsRefreshInFlight=null;
+let friendsRefreshInFlight=null,friendPendingCount=0,friendNoticeReady=false;
+function renderFriendNotice(next){
+ const badge=$('friendBadge'),button=$('friendNotice');
+ if(!badge||!button)return;
+ const count=friendPendingCount;
+ badge.textContent=String(count);badge.classList.toggle('hidden',!count);
+ const nav=badge.closest('button');if(nav)nav.setAttribute('aria-label',count?'חברתי, '+count+' בקשות חברות':'חברתי');
+ const visible=next?HUB.includes(next):!$('hubNav').classList.contains('hidden');
+ button.classList.toggle('hidden',!visible||!count);
+ button.textContent=count===1?'בקשת חברות חדשה · לצפייה':count+' בקשות חברות ממתינות · לצפייה';
+}
 async function friendsRPC(action,code=null,other=null){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
  try{
@@ -1387,13 +1511,14 @@ async function friendMutate(box,button,action,code,other){
  }finally{delete button.dataset.busy;button.disabled=false}
 }
 function mountFriends(box){
- box.innerHTML=`<div class="lab">חברים במשחק</div>
- <p>את הקוד שלך אפשר לשתף בפרטי עם חברים.</p>
- <div><code data-friend-own-code dir="ltr" tabindex="0">…</code>
- <button type="button" data-friend-copy disabled>העתקת הקוד</button></div>
+ box.innerHTML=`<h3>חברים</h3>
+ <div class="friendLab">הקוד שלי</div>
+ <div class="friendCodeRow"><code data-friend-own-code dir="ltr" tabindex="0">…</code>
+ <button type="button" class="ghost" data-friend-copy disabled>העתקה</button></div>
+ <div class="friendLab">הוספת חבר</div>
  <form data-friend-request>
  <input type="text" data-friend-code-input dir="ltr" maxlength="22" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="קוד החבר" placeholder="קוד חבר">
- <button type="submit" data-friend-send disabled>שליחת בקשה</button></form>
+ <button type="submit" data-friend-send disabled>הוסף חבר</button></form>
  <div data-friend-status role="status"></div><div data-friend-list></div>`;
  box.querySelector('[data-friend-copy]').onclick=async()=>{
   const shown=box.querySelector('[data-friend-own-code]');
@@ -1408,12 +1533,12 @@ function mountFriends(box){
   e.preventDefault();
   const field=box.querySelector('[data-friend-code-input]');
   const code=field.value.trim().toUpperCase().replace(/[\s-]/g,'');
-  if(!/^[A-F0-9]{16}$/.test(code)){friendStatus(box,'קוד חבר כולל 16 תווים.');return}
+  if(!/^(?:[2-9A-HJ-NP-Z]{8}|[A-F0-9]{16})$/.test(code)){friendStatus(box,'הקלד קוד בן 8 תווים. גם קוד ישן בן 16 תווים עדיין עובד.');return}
   friendMutate(box,box.querySelector('[data-friend-send]'),'request',code,null);
  };
 }
 async function refreshFriends(){
- if(document.hidden||$('menu').classList.contains('hidden'))return;
+ if(document.hidden)return;
  const box=$('friendsBox');
  if(!box||!box.isConnected)return;
  if(mode!=='supa'||!sb||!me){box.textContent='חברים זמינים רק כשמחוברים למשחק.';return}
@@ -1423,15 +1548,19 @@ async function refreshFriends(){
  }
  if(friendsRefreshInFlight)return friendsRefreshInFlight;
  const work=(async()=>{
-  const data=await friendsRPC('list');
+  let data=await friendsRPC('list_v2');
+  if(data.error==='missing')data=await friendsRPC('list');
   if($('friendsBox')!==box||!box.isConnected||me!==owner)return;
   const list=box.querySelector('[data-friend-list]');
   if(!list)return;
   if(data.error){if(!list.dataset.signature)list.textContent=friendError(data.error);return}
-  box.querySelector('[data-friend-own-code]').textContent=data.code;
+  box.querySelector('[data-friend-own-code]').textContent=data.code?.length===8?data.code.slice(0,4)+'-'+data.code.slice(4):data.code;
   box.querySelector('[data-friend-copy]').disabled=false;
   if(!box.querySelector('[data-friend-send]').dataset.busy)box.querySelector('[data-friend-send]').disabled=false;
   const links=Array.isArray(data.links)?data.links:[];
+  const n=links.filter(x=>x.state==='pending'&&x.incoming).length;
+  if(n>friendPendingCount&&friendNoticeReady&&AC?.state==='running')cue('notice');
+  friendNoticeReady=true;friendPendingCount=n;renderFriendNotice();
   const signature=JSON.stringify(links);
   if(signature===list.dataset.signature)return;
   list.dataset.signature=signature;
@@ -1439,11 +1568,11 @@ async function refreshFriends(){
   const incoming=links.filter(x=>x.state==='pending'&&x.incoming);
   const outgoing=links.filter(x=>x.state==='pending'&&!x.incoming).length;
   list.innerHTML=`<p><strong>החברים שלי</strong></p>${
-   accepted.length?accepted.map(x=>`<div><span>${esc(x.nickname||'מכניסט')}</span>
-    <button type="button" data-friend-duel="${esc(x.friend_id)}">הצע ראש בראש</button></div>`).join(''):'<p>עוד אין חברים ברשימה.</p>'
-  }${incoming.length?`<p><strong>בקשות נכנסות</strong></p>${incoming.map(x=>`<div><span>${esc(x.nickname||'מכניסט')}</span>
-   <button type="button" data-friend-accept="${esc(x.friend_id)}">אישור</button>
-   <button type="button" data-friend-decline="${esc(x.friend_id)}">דחייה</button></div>`).join('')}`:''}
+   accepted.length?accepted.map(x=>`<div class="friendRow"><span>${esc(x.nickname||'מכניסט')}</span>
+    <button type="button" data-friend-duel="${esc(x.friend_id)}">שחקו ראש בראש</button></div>`).join(''):'<p>עוד אין חברים ברשימה.</p>'
+  }${incoming.length?`<p><strong>בקשות נכנסות</strong></p>${incoming.map(x=>`<div class="friendRow"><span>${esc(x.nickname||'מכניסט')}</span>
+   <button type="button" data-friend-accept="${esc(x.friend_id)}">אשר</button>
+   <button type="button" class="ghost" data-friend-decline="${esc(x.friend_id)}">דחה</button></div>`).join('')}`:''}
   ${outgoing?`<p>בקשות ששלחת וממתינות לאישור: ${outgoing}</p>`:''}`;
   list.querySelectorAll('[data-friend-duel]').forEach(b=>{b.onclick=()=>createDuel(b.dataset.friendDuel,b,box.querySelector('[data-friend-status]'))});
   for(const action of ['accept','decline'])list.querySelectorAll('[data-friend-'+action+']').forEach(b=>{
@@ -1454,6 +1583,7 @@ async function refreshFriends(){
  try{await work}finally{if(friendsRefreshInFlight===work)friendsRefreshInFlight=null}
 }
 
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='supa'){refreshFriends();refreshDuelList()}});
 const onlineReady=(async()=>{const off=()=>{$('bnote').textContent='הטבלה המשותפת לא מחוברת כאן. המשחק עובד גם בלעדיה.';renderClan()};
  if(window.claude?.use){const to=setTimeout(()=>{if(mode==='none')off()},10000);
   try{db=await claude.use('db');user=await claude.use('user');if(!db||!user)throw 0;me=await user.id();mode='claude';
@@ -1468,7 +1598,7 @@ const onlineReady=(async()=>{const off=()=>{$('bnote').textContent='הטבלה �
   if(!session){const signed=await sb.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session}
   if(!session?.user?.id)throw new Error('Missing Supabase player identity');
   me=session.user.id;
-  mode='supa';nameBox();void pull();setInterval(()=>{if(!document.hidden)pull()},12000);setInterval(refreshDuelList,6000);setInterval(refreshFriends,10000);refreshFriends()}catch(e){mode='none';off()}})();
+  mode='supa';nameBox();void pull();refreshDuelHistory();setInterval(()=>{if(!document.hidden)pull()},12000);setInterval(refreshDuelList,6000);setInterval(refreshFriends,10000);refreshFriends()}catch(e){mode='none';off()}})();
 
 /* ---------- home-screen app (website only) ---------- */
 (function(){const inClaude=!!window.claude?.use;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(inClaude||location.protocol!=='https:')return;
@@ -1490,13 +1620,15 @@ if(initialDuel){
  $('oNew').disabled=true;
 }
 const inviteReadyEpoch=duelEpoch;
+nameBox();
 load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent=`${PLAY_CATS.length+freshConceptQuestions().length} שאלות לאימון · ${fmt(CATS.reduce((n,c)=>n+c.items.length,0))} תשובות במאגר`+(canAI()?' · צפריר בודק בזמן אמת תשובות שלא במאגר':'');['bDaily','bFree','bDuel','bParty'].forEach(i=>$(i).disabled=false);refreshDaily();
+ if(!initialDuel&&!myName&&!ls.get('tz-onboarded')&&!$('menu').classList.contains('hidden'))show('welcome');
  onlineReady.then(()=>{
   if(initialDuel&&duelEpoch===inviteReadyEpoch&&$('cMsg')){
    $('oNew').disabled=false;joinDuel(initialDuel,$('cMsg'));
   }else refreshDuelList();
  })})
- .catch(()=>{$('loadmsg').textContent='לא הצלחתי לטעון את המאגר. נסו לרענן.'});
+ .catch(()=>{$('loadmsg').textContent='לא הצלחתי לטעון את המאגר. נסו לרענן.'}).finally(()=>$('bootScreen')?.classList.add('hidden'));
 }
 </script>
 </body>
