@@ -401,7 +401,9 @@ body.has-events-panel #closeEvents{top:12px;left:12px}
 #progress .mountainSummit small{display:block}
 </style>
 <style data-ux="32">
-#hubNav{bottom:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#hubNav{bottom:0;bottom:var(--nav-visual-inset,0px);grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:576px){#hubNav{padding-bottom:4px;padding-bottom:max(4px,env(safe-area-inset-bottom,0px));}}
+
 #hubNav button[data-hub=menu]:not([aria-current=page]){color:#b5c9e4}
 #menu .arenaStage #homeAvatarMap{pointer-events:auto;border:0;background:none;min-height:0;box-shadow:none;margin:0;z-index:4;touch-action:manipulation}
 #menu .arenaStage #homeAvatarMap:focus-visible{outline:2px solid #fff0ad}
@@ -424,6 +426,16 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
 #mountainOverlay[data-motion=on] .ascent-reached{animation:climbIn .48s both cubic-bezier(.2,.8,.25,1)}
 @keyframes climbIn{from{opacity:.54;translate:0 20px;filter:brightness(1.35)}to{opacity:1;translate:0 0;filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){#mountainOverlay .ascent-reached{animation:none!important}}
+</style>
+<style data-mobile-pan="36">
+#menu #homeLook{overflow-anchor:none}
+#menu .arenaStage>.playPrimary{bottom:calc(72px + var(--nav-visual-inset,0px))}
+#menu .arenaQuick{bottom:calc(13px + var(--nav-visual-inset,0px))}
+#menu .arenaStage #homeAvatarMap{bottom:calc(153px + var(--nav-visual-inset,0px))}
+@media(max-height:640px){#menu .arenaStage #homeAvatarMap{bottom:calc(136px + var(--nav-visual-inset,0px))}}
+
+#menu .arenaStage,#menu .arenaStage #homeMountainLink,#menu .arenaStage #homeAvatarMap{touch-action:pan-y pinch-zoom}
+#menu.handling-native-pan .homePeak,#menu.handling-native-pan .mapHint{animation-play-state:paused!important}
 </style>
 </head>
 <body>
@@ -2314,15 +2326,35 @@ $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView
 function show(id){closeEvents();if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));window.scrollTo({top:0,left:0,behavior:'instant'});layoutPhoneArena()}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
-let arenaResizeFrame=0;
+let arenaResizeFrame=0,dockOffset=0;
+function keepDockVisible(nav){
+ const v=window.visualViewport;
+ let next=0;
+ if(v&&!nav.classList.contains('hidden')&&Math.abs(v.scale-1)<.02){
+   const focused=document.activeElement;
+   const editing=focused?.matches('textarea,input:not([type=checkbox]):not([type=range]):not([type=radio]),[contenteditable=true]');
+   const visualBottom=v.height+v.offsetTop;
+   const unadjustedBottom=nav.getBoundingClientRect().bottom+dockOffset;
+   const obscured=Math.round(unadjustedBottom-visualBottom);
+   // Preserve the browser's native fixed position unless it is actually clipped.
+   // Do not put the dock on top of an open keyboard.
+   if(obscured>1&&(!editing||obscured<105))next=Math.min(190,obscured);
+ }
+ if(next!==dockOffset){
+   dockOffset=next;
+   document.documentElement.style.setProperty('--nav-visual-inset',next+'px');
+ }
+}
 function layoutPhoneArena(){
  cancelAnimationFrame(arenaResizeFrame);
  arenaResizeFrame=requestAnimationFrame(()=>{
    const menu=$('menu'),stage=menu.querySelector('.arenaStage'),nav=$('hubNav');
    if(!nav)return;
+   keepDockVisible(nav);
    if(!nav.classList.contains('hidden'))document.documentElement.style.setProperty('--nav-dock-height',Math.round(nav.getBoundingClientRect().height)+'px');
    if(!stage||menu.classList.contains('hidden')||nav.classList.contains('hidden'))return;
-   const navTop=nav.getBoundingClientRect().top;
+   // Keep the scenery height independent of browser chrome hiding/showing.
+   const navTop=nav.getBoundingClientRect().top+dockOffset;
    const stageTop=stage.getBoundingClientRect().top+scrollY;
    const available=Math.floor(navTop-stageTop);
    stage.style.setProperty('--phone-arena-height',Math.max(385,Math.min(820,available))+'px');
@@ -2331,8 +2363,31 @@ function layoutPhoneArena(){
 window.addEventListener('resize',layoutPhoneArena,{passive:true});
 window.visualViewport?.addEventListener('resize',layoutPhoneArena,{passive:true});
 window.visualViewport?.addEventListener('scroll',layoutPhoneArena,{passive:true});
+window.addEventListener('pageshow',layoutPhoneArena,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)layoutPhoneArena()});
 new MutationObserver(layoutPhoneArena).observe($('hubNav'),{attributes:true,attributeFilter:['class']});
 if(typeof ResizeObserver==='function')new ResizeObserver(layoutPhoneArena).observe($('friendNotice'));
+let homePanTouch=null,homePanIdle=0;
+function pauseHomeScenery(){
+ if($('menu').classList.contains('hidden')||mountainViewer||eventsUnderlay)return;
+ $('menu').classList.add('handling-native-pan');
+ clearTimeout(homePanIdle);
+ homePanIdle=setTimeout(()=>$('menu').classList.remove('handling-native-pan'),210);
+}
+$('menu').addEventListener('pointerdown',event=>{
+ if(event.pointerType!=='mouse')homePanTouch={id:event.pointerId,y:event.clientY};
+},{passive:true});
+$('menu').addEventListener('pointermove',event=>{
+ if(homePanTouch?.id===event.pointerId&&Math.abs(event.clientY-homePanTouch.y)>7)pauseHomeScenery();
+},{passive:true});
+for(const eventName of ['pointerup','pointercancel'])$('menu').addEventListener(eventName,event=>{
+ if(homePanTouch?.id===event.pointerId){
+  if(eventName==='pointercancel')pauseHomeScenery();
+  homePanTouch=null;
+ }
+},{passive:true});
+window.addEventListener('scroll',pauseHomeScenery,{passive:true});
+
 function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount($('homeMountain')||slot('menu'),216);layoutPhoneArena();$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
 $('logo').onclick=home;
 
