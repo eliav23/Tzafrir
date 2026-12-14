@@ -137,6 +137,92 @@ body:has(#hubNav:not(.hidden)){padding-bottom:calc(67px + env(safe-area-inset-bo
 #eventPrize{margin-top:5px;padding:5px 8px;background:#101a2dbc;border-radius:8px;font-size:12px;display:flex;gap:6px;align-items:center}
 #eventPrizeClose{min-height:35px;min-width:35px;padding:0;font-size:17px}
 </style>
+<style>
+body:has(#menu:not(.hidden)),body:has(#progress:not(.hidden)){background:#101e36}
+#menu,#progress{--wide-screen:min(100vw,680px)}
+#menu #homeLook{width:var(--wide-screen);position:relative;margin:0 calc((100% - var(--wide-screen))/2);color:#fff}
+#menu .arenaStage{
+  position:relative;height:clamp(410px,68dvh,640px);border:0;border-radius:0;
+  box-shadow:none;margin:0 0 11px;background:#325f84 var(--homeArt) 63% center/cover no-repeat;overflow:hidden
+}
+#menu .arenaStage>img{opacity:0;pointer-events:none}
+#menu .arenaStage:after{z-index:1;background:linear-gradient(to bottom,#10254387 0%,#10254312 34%,transparent 47%,#11223a12 65%,#10243bef 100%)}
+#menu .arenaHUD{position:absolute;inset-inline:clamp(10px,4vw,22px);top:9px;z-index:5;margin:0;pointer-events:none}
+#menu .arenaHUD button{min-height:38px;border-radius:10px;pointer-events:auto;background:#11243dda;box-shadow:0 3px 0 #0d152c77}
+#menu .arenaName{top:67px;right:clamp(13px,5vw,26px);background:#17273b8c;border-color:#c9e8fb5f;padding:8px 12px}
+#menu .arenaName h2{text-shadow:0 2px 0 #152218;font-size:clamp(24px,7vw,37px)}
+#menu .arenaFigure{display:none}
+#menu #homeMountain{position:absolute;z-index:0;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;overflow:hidden;pointer-events:none;border-radius:0}
+#menu #homeMountain #sceneWrap{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;box-shadow:none;border-radius:0}
+#menu #homeMountain canvas{width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
+#menu #homeMountain #ov,#menu #homeMountain #ovB{display:none}
+#menu .arenaMeter{z-index:3;bottom:91px;inset-inline:clamp(14px,5vw,27px)}
+#menu .arenaMeter progress{height:13px;display:block}
+#menu .leagueMeasure{font-size:13px;text-shadow:0 1px 3px #03172c}
+#menu .arenaStage>.mapHint{width:42px;height:42px;border-color:#fff0a597;background:#243851dc;z-index:4}
+#menu .arenaStage>.playPrimary{
+  position:absolute;inset-inline:clamp(13px,7vw,50px);bottom:17px;
+  z-index:4;display:block;margin:0
+}
+#menu .arenaStage>.playPrimary #bFree{width:100%;padding:8px 13px;background:#ffd56e;min-height:59px;box-shadow:0 5px 0 #9d5c32;gap:12px}
+#menu .arenaStage>.playPrimary #bFree b{color:#30211c}
+#menu .daily{margin:11px 0;background:#223453;border-color:#607d98}
+#menu .practiceButtons:not(.playPrimary) .mode{min-height:58px;padding:8px 12px}
+#menu .practiceButtons:not(.playPrimary) .mode span{display:none}
+#menu .practiceButtons:not(.playPrimary) .mode b{font-size:16px}
+#menu .leagueSecretNote{margin-inline:14px}
+#progress #peakRoad{width:var(--wide-screen);margin:0 calc((100% - var(--wide-screen))/2) 15px;border:0;border-radius:0;overflow:visible;background:none}
+#progress>.hubTitle{display:none}
+#progress #experienceCard{margin-block:5px;font-size:12px;padding:6px 10px}
+#progress .trailHeader{position:sticky;top:0;z-index:9;background:#223c62f5;border-block:2px solid #7099bc;box-shadow:0 4px 12px #10254166;padding:9px 14px}
+#progress .trailHeader p{margin:0}
+#progress .trophyTrail{max-height:none;overflow:visible;overscroll-behavior:auto}
+#progress .trailBand{min-height:205px;padding:19px 12px 14px;border-bottom:4px solid #d7b87e}
+#progress .trailBand:before{background:linear-gradient(#17263a28,#17263a65),var(--trailArt) 64% 54%/cover}
+#progress .trailBand.isLocked:before{filter:saturate(.85)}
+#progress .trailBand:after{width:23px;left:calc(50% - 11.5px);background:repeating-linear-gradient(0deg,#805134 0 3px,#d2ad72 3px 19px,#be8c54 19px 22px);border-inline:2px solid #f5d499;box-shadow:0 0 0 2px #593f40}
+#progress .trailGate{background:#22364c;border-color:#f5d595;padding:10px;margin:13px auto 0;min-width:164px;box-shadow:0 4px 0 #6e482f}
+#progress .trailStep{min-height:76px}
+#progress .trailStep:before{width:20px;height:20px;left:calc(50% - 10px);border-color:#fff0bf;background:#9b673e}
+#progress .trailReward{background:#22344c;border-color:#aab8c5;min-height:55px}
+#progress .trailReward.isReady{background:#744e32;border-color:#ffe3a2}
+#progress .trailReward.locked{opacity:.97}
+#progress .trailMarker span{font-size:14px;border:2px solid #fff3cd;box-shadow:0 3px 0 #8c6137}
+#progress .trailFoot{padding-bottom:20px;background:#223553}
+@media(max-width:380px){#menu .arenaMeter .leagueMeasure{font-size:11px}}
+
+</style>
+<style>
+#accessoryDrawer{margin:12px 0 20px;padding:13px 15px;background:#1a304d;border-color:#6785a2}
+#accessoryDrawer summary{cursor:pointer;color:#ffdda4;font-size:19px;font-weight:800}
+#accessoryDrawer summary span+span{float:inline-end;color:#a9dbe9;font-size:13px}
+#accessoryDrawer p{font-size:13px;color:#ccdce9}
+.accessoryGroup{padding:8px 0;border-top:1px solid #65819980}.accessoryGroup h4{margin:3px 0;color:#fbe6c1}
+.accessoryCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.accessoryItem{display:grid;place-items:center;gap:4px;min-height:79px;padding:5px;font-size:12px}
+.accessoryItem[aria-pressed=true]{outline:2px solid #f5cb72}.accessoryItem canvas{width:32px;height:42px;image-rendering:pixelated}
+.accessoryItem small{color:#c5d8ed;font-size:10px}#accessoriesToRoad{min-height:39px;padding:5px 9px;font-size:13px}
+#progress #trailOpenNote:not(:empty){position:fixed;z-index:30;bottom:calc(71px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(92vw,480px);background:#243f56;border:2px solid #ffd477;border-radius:14px;color:#fff4d7;font-size:14px;text-align:center;padding:10px;pointer-events:none;box-shadow:0 5px 17px #061525;animation:duelNotice .35s ease-out}
+</style>
+<style>
+#menu .arenaStage{height:clamp(420px,calc(100svh - 137px - env(safe-area-inset-bottom,0px)),820px)}
+#menu .arenaName{top:104px}#menu .arenaMeter{inset-inline:18px;top:58px;bottom:auto;z-index:4}
+#menu .arenaMeter progress{height:11px}
+#menu .arenaStage>.playPrimary{bottom:72px;inset-inline:clamp(24px,13vw,84px)}
+#menu .arenaStage>.playPrimary #bFree b{font-size:29px}
+#menu .arenaQuick{position:absolute;inset-inline:15px;bottom:13px;display:flex;align-items:center;justify-content:center;gap:10px;z-index:4}
+#menu .arenaQuick>.practiceButtons,#menu .arenaQuick>.daily{display:block;position:static;margin:0;padding:0;background:none;border:0}
+#menu .arenaQuick .daily .t,#menu .arenaQuick #eventDaySub,#menu .arenaQuick #bFocused i{display:none}
+#menu .arenaQuick #bDaily,#menu .arenaQuick #bFocused{display:block;background:#173656ee;border:1px solid #9ab2c4;color:#eef6fc;border-radius:14px;padding:6px 14px;min-height:41px;box-shadow:0 3px 0 #182944;width:auto;white-space:nowrap}
+#menu .arenaQuick #bDaily{font-size:0}#menu .arenaQuick #bDaily::after{content:"גיבוש יומי";font-size:14px}#menu .arenaQuick #bFocused b{font-size:14px}
+#menu .arenaQuick #dailyPodiumNotice:not(.hidden){position:absolute;right:0;left:0;bottom:120px;background:#203a58;border:1px solid #e7ca84}
+#menu .arenaStage>.mapHint{width:42px;height:42px;min-height:42px;border:0;border-radius:0;background:none;box-shadow:none;opacity:.75;transition:opacity .2s}
+#menu .arenaStage>.mapHint[data-map-clue="2"]{top:var(--secret-y,43%)!important}
+#menu .arenaStage>.mapHint[data-found=true]{background:none;opacity:.96}
+#menu .arenaStage>.mapHint:is(:hover,:focus-visible){opacity:1}
+#menu .arenaStage .secretSprite{width:34px;height:34px;pointer-events:none;filter:drop-shadow(0 1px 1px #131d33)}
+@media(max-width:365px){#menu .arenaName{top:97px}#menu .arenaQuick{gap:7px}.arenaQuick button{font-size:12px}}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -310,6 +396,7 @@ td.s{font-weight:700;text-align:end}
 <section id="characters" class="hidden">
   <div class="hubTitle"><h2>דמויות</h2><p>בוחרים מי יטפס איתך. דמויות חדשות נפתחות במטבעות מהמשחק.</p></div>
   <div class="card" id="progressCard" aria-label="הדמות וההתקדמות שלי"></div>
+ <details id="accessoryDrawer" class="card" aria-label="מגירת האביזרים"></details>
 </section>
 <section id="progress" class="hidden">
   <div class="hubTitle"><h2>דרך הגביעים</h2><p>חמש ליגות, מפות שונות והפתעות לאורך המסלול.</p></div>
@@ -601,7 +688,7 @@ const EAGLE=[['k.....k','kk...kk','.kkdkk.','...d...'],['.......','kkkdkkk','k..
 function burst(k,n,cols){const c=S.cl[k];if(!c)return;const [x,y]=trail(c.s);for(let i=0;i<n;i++)S.pt.push({x,y:y-12,vx:(Math.random()-.5)*60,vy:-30-Math.random()*50,l:1+Math.random()*.6,c:pick(cols)})}
 function floater(txt,col){const f=document.createElement('div');f.className='flo';f.textContent=txt;f.style.color=col;$('sceneWrap').append(f);setTimeout(()=>f.remove(),1700)}
 function mount(slot,vh){S.vh=vh;cv.height=vh;cx.imageSmoothingEnabled=false;slot.prepend($('sceneWrap'));S.cam=Math.max(0,Math.min(WH-vh,S.cam))}
-function climbers(list){S.cl=list.map((c,i)=>({n:c.n,s:c.s||0,d:c.s||0,look:i?'starter':getProfile().look,hat:i?{h:'#d94a3b',H:'#9a2a22'}:{}}))}
+function climbers(list){S.cl=list.map((c,i)=>({n:c.n,s:c.s||0,d:c.s||0,look:i?'starter':getProfile().look,accessories:i?{}:getProfile().activeAccessories,hat:i?{h:'#d94a3b',H:'#9a2a22'}:{}}))}
 const reducedMotion=()=>!!prefs.motion||matchMedia('(prefers-reduced-motion:reduce)').matches;
 function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++;
  let moving=false;S.cl.forEach(c=>{if(c.d<c.s){c.d=RM?c.s:Math.min(c.s,c.d+dt*55);moving=true;if(S.t%7===0)beep(180+c.d,.03,'triangle',.02)}});
@@ -609,6 +696,50 @@ function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/
  target=Math.max(0,Math.min(WH-S.vh,target));
  if(S.sweep){const ratio=Math.max(0,Math.min(1,(now-S.sweep.start)/S.sweep.duration)),e=ratio*ratio*(3-2*ratio);S.cam=S.sweep.to*e}
  else S.cam+=RM?target-S.cam:(target-S.cam)*Math.min(1,dt*(S.menu?1:4));
+ if(S.menu&&$('sceneWrap').closest('#homeMountain')){
+   const world=PEAK_WORLDS.find(w=>w.id===activePeakId)||PEAK_WORLDS[0];
+   const t=Math.max(0,Math.min(1,(S.t%600)/600));
+   cx.clearRect(0,0,W,S.vh);
+   const pan=worldPanorama[world.id];
+   if(pan?.complete&&pan.naturalWidth){
+    const w=Math.round(W*1.45),off=Math.round((w-W)*.56);
+    cx.drawImage(pan,-off,-Math.round(S.vh*.12),w,S.vh);
+   }else{
+    const sky=cx.createLinearGradient(0,0,0,S.vh);
+    sky.addColorStop(0,world.wash);sky.addColorStop(.63,world.tone);sky.addColorStop(1,world.wash);
+    cx.fillStyle=sky;cx.fillRect(0,0,W,S.vh);
+   }
+
+   const horizon=Math.round(S.vh*(.67+(RM?0:.034*Math.sin(now/4300))));
+   const terrain={
+    service:['#225755','#193f47','#3b7160','#b49762','#e1c789'],
+    mechina:['#67445e','#442e48','#875365','#bd8561','#efc88e'],
+    army:['#724f54','#4b3c45','#9a684e','#c29369','#ead199'],
+    security:['#29466c','#152b4f','#42628b','#8d8b9f','#c6cde6'],
+    office:['#635177','#46395c','#9a788d','#bda081','#f9daa3']
+   }[world.id];
+   const poly=(pts,col)=>{cx.fillStyle=col;cx.beginPath();pts.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.fill()};
+   poly([[0,horizon-8],[11,horizon-27],[22,horizon-33],[34,horizon-54],[45,horizon-40],[53,horizon-43],[72,horizon-19],[84,horizon-25],[97,horizon-10],[111,horizon-31],[123,horizon-36],[136,horizon-64],[151,horizon-49],[164,horizon-55],[180,horizon-30],[192,horizon-29],[192,S.vh],[0,S.vh]],terrain[0]+'ad');
+   poly([[0,horizon-4],[15,horizon-14],[33,horizon-39],[44,horizon-27],[52,horizon-28],[67,horizon-8],[83,horizon],[102,horizon+2],[118,horizon-11],[128,horizon-32],[148,horizon-42],[167,horizon-17],[174,horizon-19],[192,horizon-5],[192,S.vh],[0,S.vh]],terrain[1]);
+   poly([[0,horizon+11],[23,horizon+3],[42,horizon-7],[53,horizon-3],[65,horizon+12],[95,horizon+19],[122,horizon+6],[135,horizon-1],[158,horizon+1],[172,horizon+12],[192,horizon+15],[192,S.vh],[0,S.vh]],terrain[2]);
+   poly([[192,horizon+100],[158,horizon+100],[103,horizon+69],[78,horizon+51],[107,horizon+34],[124,horizon+23],[117,horizon+18],[94,horizon+11],[83,horizon+8],[72,horizon+9],[96,horizon+17],[109,horizon+22],[92,horizon+31],[55,horizon+47],[62,horizon+61]],terrain[3]);
+   cx.strokeStyle=terrain[4]+'b3';cx.lineWidth=1;cx.beginPath();cx.moveTo(82,horizon+10);cx.lineTo(117,horizon+22);cx.lineTo(72,horizon+49);cx.lineTo(179,horizon+103);cx.stroke();
+   for(let i=0;i<64;i++){
+    const x=Math.round(hash(i,7)*W),y=Math.round(horizon+18+hash(i,11)*(S.vh-horizon-18));
+    cx.fillStyle=i%4===0?terrain[4]+'75':terrain[1]+'95';
+    cx.fillRect(x,y,Math.max(1,i%4),i%7===0?2:1);
+   }
+   if(!RM){
+    cx.fillStyle='#ffe7b086';
+    for(let i=0;i<12;i++){const x=Math.round(hash(i,11)*W),y=Math.round(horizon-14-((t*46+i*9)%46));cx.fillRect(x,y,i%3===0?2:1,1)}
+   }
+   const actor=S.cl[0],look=actor?.look||'starter',ax=Math.round(W*.51),ay=horizon+23;
+   cx.fillStyle='#0b182883';cx.fillRect(ax-13,ay-1,26,3);
+   cx.save();cx.translate(ax-16,ay-37);cx.scale(2,1.75);
+   drawEquippedAvatar(cx,()=>blit(cx,lookSprite(look,!RM&&S.t%132>122),0,0,false,LOOKS[look].tint),actor?.accessories,0,0,false);
+   cx.restore();
+   requestAnimationFrame(frame);return;
+ }
  const cam=Math.round(S.cam);
  cx.drawImage(OFF,0,-cam);
  // A single shared quiz backdrop gains a distinct sky and pixel landmark in each unlocked world.
@@ -632,7 +763,7 @@ function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/
  if(!RM&&best>=700&&S.t%24===0){S.pt.push(...Array.from({length:14},()=>({x:96+(Math.random()-.5)*60,y:60+Math.random()*30,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,l:.9,c:pick(['#ff6b3d','#ecc66e','#c48bff','#fff'])})))}
  S.pt=S.pt.filter(p=>{p.l-=dt;p.vy+=60*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)return false;const yy=Math.round(p.y-cam);cx.fillStyle=p.c;cx.fillRect(Math.round(p.x),yy,p.l>.4?2:1,p.l>.4?2:1);return true});
  S.cl.forEach((c,i)=>{const [x,y]=trail(c.d);const [x2]=trail(c.d+3);const walk=c.d<c.s;const yy=y-cam-21+(walk&&(S.t>>2)%2?-1:0);
-  if(yy>-24&&yy<S.vh)blit(cx,lookSprite(c.look,walk&&(S.t>>2)%2),x-8+(i?6:0),yy,x2<x,{...LOOKS[c.look]?.tint,...c.hat})});
+  if(yy>-24&&yy<S.vh){const xx=x-8+(i?6:0),flipped=x2<x;drawEquippedAvatar(cx,()=>blit(cx,lookSprite(c.look,walk&&(S.t>>2)%2),xx,yy,flipped,{...LOOKS[c.look]?.tint,...c.hat}),c.accessories,xx,yy,flipped)}});
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 function hudOv(){const c=S.cl[S.fol]||S.cl[0];if(!c||S.menu){$('ov').innerHTML='';return}
@@ -1149,15 +1280,16 @@ function paintPeakPreview(canvas,world){
 const TRAIL_CHEST='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#a66e40" d="M3 9h18v12H3z"/><path fill="#dab16c" d="M3 9V6h3V4h12v2h3v3zm2 3h14v2H5zm5 0h4v5h-4z"/><path fill="#55412f" d="M11 14h2v2h-2z"/></svg>';
 function scrollTrophyTrail(){
  requestAnimationFrame(()=>{
-  const trail=document.querySelector('.trophyTrail'),marker=trail?.querySelector('.trailMarker');
-  if(trail&&marker)trail.scrollTop+=marker.getBoundingClientRect().top-trail.getBoundingClientRect().top-trail.clientHeight*.55;
+  const marker=document.querySelector('.trailMarker');
+  if(marker&&!$('progress').classList.contains('hidden'))marker.scrollIntoView({block:'center',inline:'nearest'});
  });
 }
 function renderPeak(profile,state=trophyState(profile.xp)){
  const root=$('peakRoad');if(!root)return;
  const {stage,nextStage,nextGift,total}=roadStanding(state),chosen=peakLook(total),known=foundMapSecrets();
- const openedValue=ls.get('tz-opened-map-chests-v1'),opened=new Set(Array.isArray(openedValue)?openedValue:[]);
- const oldScroll=root.querySelector('.trophyTrail')?.scrollTop;
+ const opened=new Set(openedTrophyChests(profile));
+ const oldMarker=root.querySelector('.trailMarker');
+ const oldMarkerTop=oldMarker&&!$('progress').classList.contains('hidden')?oldMarker.getBoundingClientRect().top:null;
  activePeakId=chosen.id;
  root.innerHTML='<div class="trailHeader"><div class="peakHead"><div><h3>'+esc(stage.name)+'</h3><p>'+(nextStage?fmt(nextStage.at-total)+' גביעים לשער הבא':'הגעתם לליגה האחרונה')+'</p></div><strong class="trophyCount">'+CUP+fmt(total)+'</strong></div><p>'+(nextGift?'התחנה הבאה: '+fmt(nextGift.at)+' גביעים.':'כל התחנות פתוחות')+'</p></div>'+
  '<div class="trophyTrail" role="region" tabindex="0" aria-label="מסלול הגביעים, גלילה ממרומי המסלול לבסיס">'+PEAK_WORLDS.slice().reverse().map((w,j)=>{
@@ -1180,23 +1312,235 @@ function renderPeak(profile,state=trophyState(profile.xp)){
     }).join('')+
     '<div class="trailGate"><b>'+esc(w.name)+'</b><small>'+(available?'':'🔒 ')+fmt(w.at)+' גביעים</small>'+
     (available?'<button type="button" class="ghost" data-peak-id="'+w.id+'" aria-pressed="'+current+'">'+(current?'מפה נבחרת':'לבחור מפה')+'</button>':'')+'</div></article>';
- }).join('')+'</div><div class="trailFoot"><p id="trailOpenNote" role="status"></p><p>סודות במפות: '+known.length+' מתוך 15 · התיבות הן הפתעות קוסמטיות בלבד.</p><p>'+(trophyFriendList.length?'סמנים: חברים שאישרתם.':'הוסיפו חברים במסך חברתי כדי לראות אותם כאן.')+'</p><button id="roadToSocial" type="button" class="ghost">לחברים ולקלאן</button></div>';
- const trail=root.querySelector('.trophyTrail');if(oldScroll!=null)trail.scrollTop=oldScroll;paintTrailFriends(root);
+ }).join('')+'</div><div class="trailFoot"><p id="trailOpenNote" role="status"></p><p>סודות במפות: '+known.length+' מתוך 15 · בתיבות מחכים אביזרים ומטבעות. אין תשלום או הגרלה חוזרת.</p><p>'+(trophyFriendList.length?'סמנים: חברים שאישרתם.':'הוסיפו חברים במסך חברתי כדי לראות אותם כאן.')+'</p><button id="roadToSocial" type="button" class="ghost">לחברים ולקלאן</button></div>';
+ const marker=root.querySelector('.trailMarker');
+ if(marker&&oldMarkerTop!==null)window.scrollBy(0,marker.getBoundingClientRect().top-oldMarkerTop);paintTrailFriends(root);
  root.querySelectorAll('[data-peak-id]').forEach(b=>b.onclick=()=>{if(choosePeak(b.dataset.peakId)){cue('tab');renderWardrobe();root.querySelector('[data-peak-id="'+activePeakId+'"]')?.focus()}});
  $('roadToSocial').onclick=()=>openHub('social');
- root.querySelectorAll('[data-map-chest]').forEach(b=>b.onclick=()=>{
-  const id=b.dataset.mapChest,m=MILESTONES.find(x=>x.id===id);
-  if(!m||!state.badges.includes(id)||opened.has(id))return;
-  opened.add(id);ls.set('tz-opened-map-chests-v1',[...opened]);cue('unlock');
-  renderPeak(profile,state);
-  $('trailOpenNote').textContent='התיבה נפתחה: '+m.name;
+ root.querySelectorAll('[data-map-chest]').forEach(b=>b.onclick=async()=>{
+  if(b.disabled)return;
+  b.disabled=true;
+  const id=b.dataset.mapChest,result=await claimTrophyChest(id);
+  if(result.status!=='opened'){
+   b.disabled=false;
+   const note=$('trailOpenNote');if(note)note.textContent=result.status==='already_open'?'התיבה כבר נפתחה.':'לא הצלחנו לפתוח את התיבה כרגע. אפשר לנסות שוב.';
+   return;
+  }
+  cue('unlock');renderWardrobe();
+  const {coins,accessory}=result.reward;
+  const items=[coins?coins+' מטבעות':'',accessory?CHEST_ACCESSORIES[accessory].name:''].filter(Boolean);
+  $('trailOpenNote').textContent='בתיבה חיכו: '+items.join(' ו־')+'.';
  });
+}
+
+// Earned, browser-local trophy chests. No purchases, rerolls or transferable balances.
+const CHEST_ACCESSORIES=Object.freeze({
+ 'hat-crown':{slot:'hat',name:'כתר זהב',color:'#f5ca65'},
+ 'hat-beanie':{slot:'hat',name:'כובע צמר ירוק',color:'#69cb95'},
+ 'hat-sun':{slot:'hat',name:'כובע שמש',color:'#f9aa70'},
+ 'wings-frost':{slot:'wings',name:'כנפי קרח',color:'#8be9fd'},
+ 'wings-moth':{slot:'wings',name:'כנפי ירח',color:'#d9c5f7'},
+ 'wings-gold':{slot:'wings',name:'כנפי זהב',color:'#edc768'},
+ 'shoes-trail':{slot:'shoes',name:'נעלי שבילים',color:'#cfa47b'},
+ 'shoes-comet':{slot:'shoes',name:'נעלי שביט',color:'#f7a0bd'},
+ 'shoes-snow':{slot:'shoes',name:'מגפי שלג',color:'#a5dff1'},
+});
+function chestCryptoInt(max,engine=globalThis.crypto){
+ if(!Number.isInteger(max)||max<1||max>4294967296||!engine?.getRandomValues)throw Error('rng_unavailable');
+ const bucket=4294967296-(4294967296%max),x=new Uint32Array(1);
+ do{engine.getRandomValues(x)}while(x[0]>=bucket);
+ return x[0]%max;
+}
+function normalizeChestFields(raw={}){
+ const accessories=[...new Set(Array.isArray(raw.accessories)?raw.accessories.filter(id=>typeof id==='string'&&Object.hasOwn(CHEST_ACCESSORIES,id)):[])];
+ const validSlots=['hat','wings','shoes'];
+ const active=Object.fromEntries(validSlots.flatMap(slot=>{
+  const id=raw.activeAccessories?.[slot];
+  return accessories.includes(id)&&CHEST_ACCESSORIES[id].slot===slot?[[slot,id]]:[];
+ }));
+ const chestClaims=Object.fromEntries(Object.entries(raw.chestClaims||{}).filter(([id,v])=>
+  typeof id==='string'&&v&&Number.isInteger(v.coins)&&v.coins>=0&&v.coins<=7&&
+  (v.accessory===null||accessories.includes(v.accessory))));
+ return {accessories,activeAccessories:active,chestClaims};
+}
+function applyChestReward(profile,id,earned,eligibleIds,legacyOpened,draw=chestCryptoInt){
+ const fields=normalizeChestFields(profile);
+ if(typeof id!=='string'||!eligibleIds.includes(id)||!earned.includes(id))return {status:'locked'};
+ if(legacyOpened.includes(id)||Object.hasOwn(fields.chestClaims,id))return {status:'already_open'};
+ function roll(n){
+  const v=draw(n);if(!Number.isInteger(v)||v<0||v>=n)throw Error('bad_rng');return v;
+ }
+ const rollType=roll(100),remaining=Object.keys(CHEST_ACCESSORIES).filter(item=>!fields.accessories.includes(item));
+ let coins=0,accessory=null;
+ if(rollType<45)coins=[2,3,3,4,5,7][roll(6)];
+ else if(!remaining.length)coins=3;
+ else{
+  accessory=remaining[roll(remaining.length)];
+  if(rollType>=85)coins=[1,2,2,3][roll(4)];
+ }
+ const oldBalance=Number.isSafeInteger(profile.coins)&&profile.coins>=0?profile.coins:0;
+ if(!Number.isSafeInteger(oldBalance+coins))return {status:'unavailable'};
+ const reward={coins,accessory};
+ return {status:'opened',reward,profile:{...profile,...fields,coins:oldBalance+coins,
+  accessories:accessory?[...fields.accessories,accessory]:fields.accessories,
+  chestClaims:{...fields.chestClaims,[id]:reward}}};
+}
+function equipChestAccessory(profile,slot,id){
+ const fields=normalizeChestFields(profile);
+ if(!['hat','wings','shoes'].includes(slot)||id!==null&&(!fields.accessories.includes(id)||CHEST_ACCESSORIES[id]?.slot!==slot))return null;
+ const activeAccessories={...fields.activeAccessories};
+ if(id===null)delete activeAccessories[slot];else activeAccessories[slot]=id;
+ return {...profile,...fields,activeAccessories};
+}
+
+function openedTrophyChests(profile=getProfile()){
+ const legacy=ls.get('tz-opened-map-chests-v1');
+ return [...new Set([...(Array.isArray(legacy)?legacy:[]),...Object.keys(profile.chestClaims||{})])];
+}
+async function claimTrophyChest(id){
+ const work=()=>{
+  // Re-read all state inside the lock; award and marker are saved together.
+  const wallet=getProfile(),judged=trophyState(wallet.xp);
+  const legacy=ls.get('tz-opened-map-chests-v1');
+  try{
+   const result=applyChestReward(wallet,id,judged.badges,MILESTONES.map(m=>m.id),Array.isArray(legacy)?legacy:[]);
+   if(result.status==='opened')localStorage.setItem('tz-rewards-v7',JSON.stringify(result.profile));
+   return result;
+  }catch{return {status:'unavailable'}}
+ };
+ try{return navigator.locks?.request?await navigator.locks.request('tz-chest-wallet-v1',work):work()}
+ catch{return {status:'unavailable'}}
+}
+function setChestAccessory(slot,id){
+ try{
+  const next=equipChestAccessory(getProfile(),slot,id);
+  if(!next)return false;
+  localStorage.setItem('tz-rewards-v7',JSON.stringify(next));return true;
+ }catch{return false}
+}
+// Original 16 × 21 pixel overlays. Dot = transparent. Origin top left.
+const overlay = (slot,x,y,palette,rows) => Object.freeze({slot,x,y,palette:Object.freeze(palette),rows:Object.freeze(rows)});
+const COSMETIC_OVERLAYS = Object.freeze({
+  'hat-beanie':overlay('hat',2,0,{o:'#271632',p:'#c83e97',P:'#fa88c7',w:'#fff0b1'},[
+    '....w.......',
+    '..oPPPPo....',
+    '.opPppppo...',
+    'oppppppppo..'
+  ]),
+  'hat-sun':overlay('hat',1,0,{o:'#4a2c20',s:'#ffd377',S:'#fff0ab',r:'#ff735c'},[
+    '....oSSo......',
+    '...oSsssSo....',
+    '...orrrrro....',
+    'ooSSssssSSSoo.'
+  ]),
+  'hat-crown':overlay('hat',3,0,{o:'#4c2b29',g:'#ffbf43',G:'#fff4a1',b:'#6ed9ff',r:'#ff6786'},[
+    '.G...G...G.',
+    '.gG.GgG.Gg.',
+    '.gbrggrbgg.',
+    '..ooooooo..'
+  ]),
+  'shoes-trail':overlay('shoes',2,18,{o:'#203631',g:'#78c59a',G:'#d4ed8c',s:'#cebda3'},[
+    '..gg....gg..',
+    '.gGG...gGG..',
+    'ossso.ossso.'
+  ]),
+  'shoes-snow':overlay('shoes',2,18,{o:'#28304e',b:'#5ca9df',w:'#e7f9ff',s:'#9fdada'},[
+    '..ww....ww..',
+    '.bbw...bbw..',
+    'ossso.ossso.'
+  ]),
+  'shoes-comet':overlay('shoes',2,18,{o:'#3d2041',r:'#fb647c',g:'#ffdd75',w:'#fff2d2'},[
+    '..rr....rr..',
+    '.grw...grw..',
+    'owrro.owrro.'
+  ]),
+  'wings-moth':overlay('wings',0,8,{o:'#372146',m:'#a44fd5',M:'#db8df2',y:'#f2d47b'},[
+    'oo............oo',
+    'oMo..........oMo',
+    'oMMo........oMMo',
+    'omMmo......omMmo',
+    'oMyMmo....omMyMo',
+    '.omMmo....omMmo.',
+    '.ommmo....ommmo.',
+    '..omo......omo..',
+    '...o........o...'
+  ]),
+  'wings-frost':overlay('wings',0,8,{o:'#214260',b:'#47c7f2',w:'#e4fbff',B:'#278aad'},[
+    'w..............w',
+    'bw............wb',
+    'obw..........wbo',
+    'obBw........wBbo',
+    'oBBbw......wbBBo',
+    '.oBbbw....wbbBo.',
+    '.oBbbo....obbBo.',
+    '..oBo......oBo..',
+    '...o........o...'
+  ]),
+  'wings-gold':overlay('wings',0,8,{o:'#553521',g:'#f39b43',G:'#ffd560',w:'#fff3ac'},[
+    'G..............G',
+    'wG............Gw',
+    'ogG..........Ggo',
+    'ogwG........Gwgo',
+    '.ogwG......Gwgo.',
+    '.oGgwG....GwgGo.',
+    '..oGgo....ogGo..',
+    '..ogo......ogo..',
+    '...o........o...'
+  ]),
+});
+function drawCosmetic(ctx,id,x=0,y=0,flip=false) {
+  const a=Object.hasOwn(COSMETIC_OVERLAYS,id) ? COSMETIC_OVERLAYS[id] : null;
+  if(!a)return;
+  a.rows.forEach((row,j)=>[...row].forEach((pixel,i)=>{
+    const color=a.palette[pixel];
+    if(color){ctx.fillStyle=color;ctx.fillRect(x+(flip?15-a.x-i:a.x+i),y+a.y+j,1,1);}
+  }));
+}
+function drawEquippedAvatar(ctx,drawBase,equipped,x=0,y=0,flip=false) {
+  drawCosmetic(ctx,equipped?.wings,x,y,flip);
+  drawBase();
+  drawCosmetic(ctx,equipped?.hat,x,y,flip);
+  drawCosmetic(ctx,equipped?.shoes,x,y,flip);
+}
+
+
+function dressCanvas(canvas,id,equipped){
+ if(!canvas)return;
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+ drawEquippedAvatar(ctx,()=>blit(ctx,lookSprite(id),0,0,false,LOOKS[id].tint),equipped,0,0,false);
+}
+function renderAccessoryDrawer(profile){
+ const root=$('accessoryDrawer');if(!root)return;
+ const expanded=root.open,slots={hat:'כובעים',shoes:'נעליים',wings:'כנפיים'},pinned=profile.activeAccessories;
+ root.innerHTML='<summary><span>מגירת האביזרים</span><span>'+profile.accessories.length+' / '+Object.keys(CHEST_ACCESSORIES).length+'</span></summary>'+
+ '<p>מוצאים אביזרים בתיבות במסלול. אפשר ללבוש אביזר אחד מכל סוג, עם כל סקין.</p>'+
+ Object.entries(slots).map(([slot,label])=>{
+  const found=profile.accessories.filter(id=>CHEST_ACCESSORIES[id]?.slot===slot);
+  return '<section class="accessoryGroup"><h4>'+label+'</h4>'+
+   (found.length?'<div class="accessoryCards">'+found.map(id=>{
+    const opt=CHEST_ACCESSORIES[id],on=pinned[slot]===id;
+    return '<button type="button" class="ghost accessoryItem" data-accessory="'+id+'" data-slot="'+slot+'" aria-pressed="'+on+'"><canvas width="16" height="21" aria-hidden="true"></canvas><b>'+esc(opt.name)+'</b><small>'+(on?'על הדמות · להסיר':'ללבוש')+'</small></button>';
+   }).join('')+'</div>':'<p class="accessoryEmpty">עוד לא מצאתם פריט מהסוג הזה.</p>')+'</section>';
+ }).join('')+'<button type="button" class="ghost" id="accessoriesToRoad">לתיבות בדרך הגביעים</button>';
+ root.open=expanded;
+ root.querySelectorAll('[data-accessory]').forEach(btn=>{
+  const id=btn.dataset.accessory,slot=btn.dataset.slot,canvas=btn.querySelector('canvas');
+  dressCanvas(canvas,profile.look,{[slot]:id});
+  btn.onclick=()=>{
+   if(setChestAccessory(slot,getProfile().activeAccessories[slot]===id?null:id)){
+    if(S.cl[0])S.cl[0].accessories=getProfile().activeAccessories;
+    renderWardrobe();
+    root.querySelector('[data-accessory="'+id+'"]')?.focus();
+   }
+  };
+ });
+ $('accessoriesToRoad').onclick=()=>openHub('progress');
 }
 
 function getProfile(){
  const v=ls.get('tz-rewards-v7')||{},num=k=>Number.isSafeInteger(v[k])&&v[k]>=0?v[k]:0;
  const owned=['starter',...(Array.isArray(v.owned)?v.owned.filter(x=>Object.hasOwn(LOOKS,x)):[])];
- return {xp:num('xp'),coins:num('coins'),rounds:num('rounds'),owned:[...new Set(owned)],look:owned.includes(v.look)?v.look:'starter',claimed:Array.isArray(v.claimed)?v.claimed.slice(-350):[],
+ return {...normalizeChestFields(v),xp:num('xp'),coins:num('coins'),rounds:num('rounds'),owned:[...new Set(owned)],look:owned.includes(v.look)?v.look:'starter',claimed:Array.isArray(v.claimed)?v.claimed.slice(-350):[],
   podium:Array.isArray(v.podium)?v.podium.filter(s=>typeof s==='string'&&/^[0-9a-f-]{36}:\d{4}-\d{2}-\d{2}$/.test(s)):[]}
 }
 function awardRun(id,results,runMode='free',questionCount=7){
@@ -1218,7 +1562,7 @@ function chooseLook(id){
   p.coins-=opt.cost;p.owned.push(id);cue('unlock');
  }
  p.look=id;ls.set('tz-rewards-v7',p);
- if(S.cl[0])S.cl[0].look=id;
+ if(S.cl[0]){S.cl[0].look=id;S.cl[0].accessories=p.activeAccessories;}
  void refreshTrophyMap(true);return true
 }
 function renderWardrobe(){
@@ -1227,13 +1571,13 @@ function renderWardrobe(){
  const overview=$('homeLook'),xp=$('experienceCard'),profile=$('settingsProfile');
  if(xp)xp.innerHTML='<b>'+fmt(p.xp)+' נק׳ ניסיון · '+fmt(p.coins)+' 🪙</b><span>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</span>';
  if(overview)renderLeagueHome(overview,p,world,state);
- if(profile){profile.className='card homeLook worldLook';profile.style.setProperty('--peakTone',world.tone);profile.innerHTML='<div class="wardrobeTop"><canvas id="settingPortrait" class="pixelPortrait" width="16" height="21"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+'</small></div></div>';paintTo($('settingPortrait'),lookSprite(p.look),LOOKS[p.look].tint)}
+ if(profile){profile.className='card homeLook worldLook';profile.style.setProperty('--peakTone',world.tone);profile.innerHTML='<div class="wardrobeTop"><canvas id="settingPortrait" class="pixelPortrait" width="16" height="21"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+'</small></div></div>';dressCanvas($('settingPortrait'),p.look,p.activeAccessories)}
  el.innerHTML='<div class="wardrobeTop"><canvas id="mainLook" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><span>🪙 '+fmt(p.coins)+' מטבעות · '+fmt(p.xp)+' נק׳ ניסיון</span><small>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</small></div></div><div class="wardrobeGrid">'+
  Object.entries(LOOKS).map(([id,opt])=>{
   const mine=p.owned.includes(id),active=id===p.look;
   return '<button type="button" data-look="'+id+'" aria-pressed="'+active+'" '+(!mine&&p.coins<opt.cost?'disabled':'')+'><canvas width="16" height="21" class="pixelPortrait"></canvas><b>'+opt.label+'</b><small>'+(active?'הדמות שלי':mine?'לבחור':opt.cost+' 🪙')+'</small></button>';
  }).join('')+'</div><p id="wardrobeTip">קרייזי סיירות = מטבע אחד · אחד בצפריריון = 2 · בלי כסף אמיתי. הדמויות נשמרות בדפדפן הזה.</p>';
- paintTo($('mainLook'),lookSprite(p.look),LOOKS[p.look].tint);
+ dressCanvas($('mainLook'),p.look,p.activeAccessories);renderAccessoryDrawer(p);
  el.querySelectorAll('button[data-look]').forEach(btn=>{
   const id=btn.dataset.look;paintTo(btn.querySelector('canvas'),lookSprite(id),LOOKS[id].tint);
   btn.onclick=()=>{if(chooseLook(id))renderWardrobe()}
@@ -1331,6 +1675,40 @@ const MAP_MARKS={
  security:[[18,34,'התיקייה הסגולה','סודי ביותר: מישהו אכל את כל העוגיות בחדר ישיבות.'],[52,36,'יונת תצפית','היא ראתה הכול. היא מסרבת להעיד בלי פירורים.'],[83,29,'אנטנה מכוונת','קלטת תחנה אחת: מוזיקת מעליות בארבע בבוקר.']],
  office:[[21,34,'הקומה הנסתרת','המעלית נפתחת בקומה 0.5. בפנים חדר הפסקות לפינגווינים.'],[54,41,'חותם הארכיון','חותמת נדירה: ״אושר, אבל תשאלו שוב ביום ראשון״.'],[81,30,'פסל השרימפס','על הלוחית כתוב: ״לא סתם נדיר. אגדי.״']]
 };
+/** Decorative clue sprites for MAP_MARKS. The parent button retains its generic label. */
+const MAP_SECRET_ART = Object.freeze({
+ service:[
+  '<path fill="#83715b" d="M2 9 8 6l2 1 10-3 2 12-18 4z"/><path fill="#d2aa73" d="M2 8 21 4l2 12-19 4z"/><path fill="#785844" d="m3 9 9 4 9-8-8 10-2 .4z"/><path fill="#b75849" d="m12 11 4-1 1 4-4 1z"/>',
+  '<path fill="#71534b" d="M2 17c1-2 2-3 5-3l1-5 1-3 3 3 4-.5 3-4 1 5v4l2 4-2 2H4z"/><path stroke="#b38767" stroke-width="2" fill="none" d="M19 17c5 0 5-8 1-8"/><path stroke="#efc989" d="M11 12h2m3-1h2"/><path fill="#8c6a50" d="M5 17h12v2H5z"/>',
+  '<path fill="#70432e" d="M3 9 7 5h11l4 4v9l-4 2H4l-2-3z"/><path fill="#c58b50" d="M4 10 8 6h9l3 4v7l-4 1H5z"/><path stroke="#f0bd77" stroke-width="1.4" d="M8 12l2-3m2 3 2-3m1 4 2-3"/>'
+ ],
+ mechina:[
+  '<path fill="#856447" d="M6 9h11l2 4-2 6H7l-2-4zM15 10l7-4 1 2-7 5z"/><path fill="#bea775" d="M6 8h10v3H6z"/><path fill="none" stroke="#bcba9b" d="M9 7c-3-2 2-2 0-5m4 5c-2-2 3-2 1-5"/><path stroke="#cf8456" d="m7 21 2-1 2 1 2-1 3 1"/>',
+  '<path fill="#524b42" d="M10 6h3v15h-3z"/><path fill="#b89a6d" d="M4 5h11l4 3-4 3H4zM5 12h13v4H5l-3-2z"/><path stroke="#e5c08e" d="M8 8h6m-5 6h5"/>',
+  '<path fill="#8586a1" d="M10 4h2l7 4-1 2-5-2v9c-1 2-4 3-7 2-4-2 0-6 4-5z"/><path fill="#bfb3ab" d="M5 6h1v3H5zM3 7h5v1H3zm16 6h1v4h-1zm-2 2h5v1h-5z"/>'
+ ],
+ army:[
+  '<path fill="#768f85" d="M12 3h7v10l-7 7-7-1-2-3 3-3h4z"/><path fill="#b2bd8e" d="M12 3h7v3h-7zM4 15l3-1 4 4-2 2-4-1z"/><path fill="#52676c" d="M13 8h4v2h-4z"/>',
+  '<path fill="#78964d" d="m1 16 5-3 4 .5 3-3 4 1 2-3h4v4l-5 3-3-1-4 2-4-.5-5 2z"/><path stroke="#98aa65" fill="none" d="m10 14-3 5h-2m9-6 3 5h2m-6-5-2-3H9"/><path fill="#f0cf71" d="M20 9h1v1h-1z"/>',
+  '<path fill="#455b50" d="M6 7h1l2-3h6l2 3h1l2 11-2 2H5l-2-2z"/><path fill="#879671" d="M7 8h10l1 6H6z"/><path fill="#b2a165" d="M7 12h10v5H7z"/><path stroke="#646b51" d="M8 14h8m-4 0v2"/>'
+ ],
+ security:[
+  '<path fill="#4d416e" d="M2 6h9l2 2h8v12H2z"/><path fill="#8d80ad" d="M4 11h19l-3 8H2z"/><path fill="#b5a6d0" d="M12 13h6v2h-6zM4 8h5v1H4z"/>',
+  '<path fill="#8795b2" d="M2 14l6-.6 2-4 4 1h1l1-4 3-2 3 2-1 4-3 2-2 5H8z"/><path fill="#a8a7b8" d="M8 13h7l-3 3H8z"/><path fill="#e9bf86" d="M19 7h1v1h-1zM21 8l3 1-3 1z"/><path stroke="#807782" d="M11 17v3m3-4v4"/>',
+  '<path fill="#626781" d="M3 17h18v5H3zM6 15h12v2H6z"/><path fill="#a9a3ba" d="m7 13 9 2-3-9-4 1z"/><path fill="#747493" d="m13 10 3-8 2 1-4 8z"/><path fill="none" stroke="#a28fb8" d="M18 4c3 0 3 4 2 6m0-8c3 1 4 4 2 8"/><path fill="#c1ad93" d="M7 18h2v2H7zm7 0h2v2h-2z"/>'
+ ],
+ office:[
+  '<path fill="#58697a" d="M3 20V9l5-1V5h8v3l5 1v11z"/><path fill="#8097a2" d="M10 7h4v3h-4zM5 11h2v2H5zm12 0h2v2h-2zM5 15h2v2H5zm12 0h2v2h-2z"/><path fill="#d39b63" d="M9 18h6v2H9z"/><path fill="#2e3445" d="M9 14h6v4H9z"/><path fill="#d6ddd8" d="M11 15h2v2h-2z"/>',
+  '<path fill="#645455" d="M3 12h18v9H3z"/><path fill="#b57d57" d="M5 9h14v3H5z"/><path fill="#9f695a" d="M9 4h6l3 3-1 3H7L6 7z"/><path fill="#bda58b" d="M7 16h10v3H7z"/><path fill="#7c6868" d="M10 17h4v1h-4z"/>',
+  '<path fill="#706779" d="M4 18h16v4H4zM8 15h8v3H8z"/><path fill="#a99b91" d="M8 5h7l4 4-1 4-5 2-4-2-2-4z"/><path fill="#d4ad8e" d="M7 6l4-2 5 3-2 1-4-2-2 2zm5 3h6v2h-6zm-2 2h3v2h-3z"/><path fill="#613e4b" d="M12 6h1v1h-1z"/><path fill="none" stroke="#b2948c" d="M8 7c-6-3-5-4-3-5m4 4C5 3 7 2 9 2"/>'
+ ]
+});
+function mapSecretMarkup(world,index){
+ const group=Object.hasOwn(MAP_SECRET_ART,world)?MAP_SECRET_ART[world]:null;
+ return Number.isInteger(index)&&group?.[index]
+  ? '<svg class="secretSprite" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+group[index]+'</svg>' : '';
+}
+
 const CUP='<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#d99439" d="M2 4h6v3H5c0 3 1 4 4 5v3C4 14 2 11 2 6zm24 0h-6v3h3c0 3-1 4-4 5v3c5-1 7-4 7-9z"/><path fill="#ffd374" d="M7 2h14v8a7 7 0 0 1-5 7v5h5v4H7v-4h5v-5a7 7 0 0 1-5-7z"/><path fill="#fff4bd" d="m14 5 2 3 3 .3-2.4 2.4.7 3.3-3.3-1.5-3.3 1.5.7-3.3L9 8.3l3-.3z"/></svg>';
 let remoteTrophyTotal=0,trophyFriendList=[],trophyFriendBusy=false,trophyFriendStamp=0,trophyFriendPlayer=null,trophyFriendLoaded=false,pendingTrophyVisibility=null,trophyVisibleFlag=true;
 function localTrophyState(xp=getProfile().xp){
@@ -1402,15 +1780,26 @@ async function syncTrophyHistory(force=false){
 function foundMapSecrets(){const v=ls.get(MAP_SECRETS);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}
 function renderLeagueHome(overview,profile,world,state){
  const st=roadStanding(state),next=st.nextStage,progress=next?st.total-st.stage.at:1,goal=next?next.at-st.stage.at:1;
- const past=foundMapSecrets(),opened=ls.get('tz-opened-map-chests-v1'),gift=state.badges.some(id=>!Array.isArray(opened)||!opened.includes(id));
+ const past=foundMapSecrets(),opened=openedTrophyChests(profile),gift=state.badges.some(id=>!opened.includes(id));
  const homeScene=$('sceneWrap')?.closest('#homeMountain')?$('sceneWrap'):null;
+ const playControl=$('bFree')?.closest('.playPrimary');
+ const dailyControl=$('bDaily')?.closest('.daily'),focusControl=$('bFocused')?.closest('.practiceButtons');
  overview.className='leagueHome';overview.style.setProperty('--leagueGold',world.tone);
  overview.innerHTML='<div class="arenaHUD"><button type="button" class="ghost arenaPlayer" id="homeToLooks"><b>'+esc(myName||'שחקן')+'<small>'+esc(LOOKS[profile.look].label)+' · '+fmt(profile.coins)+' 🪙</small></b></button><button type="button" id="homeToRoad" aria-label="לדרך הגביעים, '+st.total+' גביעים">'+CUP+'<strong>'+fmt(st.total)+'</strong><span aria-hidden="true">←</span></button></div>'+
  '<div class="arenaStage"><img width="480" height="192" src="maps/'+world.id+'.svg" alt="מפת '+esc(world.name)+'"><div class="arenaName"><small>ליגה '+(STAGES.indexOf(st.stage)+1)+'/5'+(world.id!==st.stage.id?' · מפה נבחרת':'')+'</small><h2>'+esc(world.name)+'</h2></div><div class="arenaFigure"><canvas id="homePortrait" width="16" height="21" aria-label="הדמות שלי"></canvas></div>'+
- MAP_MARKS[world.id].map(([x,y,title],i)=>'<button class="mapHint" type="button" aria-label="לבדוק רמז '+(i+1)+' במפה" style="left:'+x+'%;top:'+y+'%" data-map-clue="'+i+'" data-found="'+past.includes(world.id+':'+i)+'">✦</button>').join('')+
+ MAP_MARKS[world.id].map(([x,y,title],i)=>'<button class="mapHint" type="button" aria-label="לבדוק רמז '+(i+1)+' במפה" style="left:'+x+'%;top:'+y+'%" data-map-clue="'+i+'" data-found="'+past.includes(world.id+':'+i)+'">'+mapSecretMarkup(world.id,i)+'</button>').join('')+
  '<div id="homeMountain" aria-label="מבט על ההר"></div><div class="arenaMeter"><div class="leagueMeasure"><strong>'+(next?fmt(next.at-st.total)+' גביעים ל'+esc(next.name):'ליגת הפסגה')+'</strong><span>'+(st.nextGift?'🎁 עוד '+fmt(st.nextGift.at-st.total)+' לפרס הבא':'כל ההפתעות נפתחו')+'</span></div><progress value="'+progress+'" max="'+goal+'" aria-label="התקדמות לליגה הבאה"></progress></div></div><p class="leagueSecretNote '+(gift?'':'hidden')+'" id="leagueSecretNote" role="status">'+(gift?'תיבה מחכה בדרך הגביעים':'')+'</p>';
+ overview.querySelector('.arenaStage').style.setProperty('--homeArt','url(maps/'+world.id+'.svg)');
  if(homeScene)$('homeMountain').append(homeScene);
- paintTo($('homePortrait'),lookSprite(profile.look),LOOKS[profile.look].tint);
+ const stageArt=overview.querySelector('.arenaStage');
+ if(playControl)stageArt.append(playControl);
+ if(dailyControl||focusControl){
+  const quick=document.createElement('div');quick.className='arenaQuick';
+  if(focusControl)quick.append(focusControl);
+  if(dailyControl){const dayButton=$('bDaily');dayButton?.setAttribute('aria-label','גיבוש יומי');quick.append(dailyControl);}
+  stageArt.append(quick);
+ }
+ dressCanvas($('homePortrait'),profile.look,profile.activeAccessories);
  $('homeToLooks').onclick=()=>openHub('characters');$('homeToRoad').onclick=()=>openHub('progress');
  overview.querySelectorAll('[data-map-clue]').forEach(btn=>btn.onclick=()=>{
   const i=+btn.dataset.mapClue,marks=foundMapSecrets(),key=world.id+':'+i,info=MAP_MARKS[world.id][i],note=$('leagueSecretNote');
@@ -1435,9 +1824,9 @@ function paintEvents(){
  event.textContent=source.textContent;event.disabled=source.disabled;
  const visible=!$('dailyPodiumNotice').classList.contains('hidden');
  $('eventPrize').classList.toggle('hidden',!visible);$('eventPrizeText').textContent=visible?$('dailyPodiumText').textContent:'';
- const state=trophyState(),road=roadStanding(state);const prior=ls.get('tz-opened-map-chests-v1');
+ const state=trophyState(),road=roadStanding(state);const prior=openedTrophyChests();
  const open=state.badges.some(m=>!Array.isArray(prior)||!prior.includes(m));
- $('eventRoadSub').textContent=open?'מחכה לכם תיבה פתוחה במסלול.':road.nextGift?'התיבה הבאה ב־'+fmt(road.nextGift.at)+' גביעים.':'בקרו במסלול כדי לראות את התיבות שלכם.';
+ $('eventRoadSub').textContent=open?'תיבה מוכנה לפתיחה בדרך הגביעים.':road.nextGift?'התיבה הבאה ב־'+fmt(road.nextGift.at)+' גביעים.':'בקרו במסלול כדי לראות את התיבות שלכם.';
 }
 $('eventDayPlay').onclick=()=>$('bDaily').click();
 $('eventPrizeClose').onclick=()=>{$('dailyPodiumClose').click();paintEvents();$('eventDayPlay').focus()};
@@ -1450,7 +1839,7 @@ $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView
 function show(id){if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));scrollTo(0,0)}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
-function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount($('homeMountain')||slot('menu'),114);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
+function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount($('homeMountain')||slot('menu'),216);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
 $('logo').onclick=home;
 
 /* ---------- dive ---------- */
@@ -1544,7 +1933,7 @@ function reveal(){const q=G.qs[G.i];show('game');mount(slot('game'),150);$('qp')
  G.pl.forEach((pl,k)=>{const a=pl.a[G.i],before=pl.s-(a.t>=0?TIERS[a.t].p:0),r0=rankAt(before),r1=rankAt(pl.s);
   if(r1>r0)h+=`<div class="promo card">${ins(RANKS[r1][2])}<div><b>${G.pl.length>1?esc(pl.n)+' עלה':'עלית'} לדרגת ${RANKS[r1][0]}!</b><div style="color:#d9c9a0;font-size:14px">גובה ${fmt(alt(pl.s))} מ'</div></div></div>`});
  h+=`<button id="next">${G.i>=G.qs.length-1?'לפסגה שלך':'להמשיך לטפס'}</button>`;
- rp.innerHTML=h;const best=Math.max(...G.pl.map(p=>p.a[G.i].t??-1));if($('tz')){const id=getProfile().look;paintTo($('tz'),lookSprite(id),LOOKS[id].tint)}
+ rp.innerHTML=h;const best=Math.max(...G.pl.map(p=>p.a[G.i].t??-1));if($('tz')){const p=getProfile();dressCanvas($('tz'),p.look,p.activeAccessories)}
  if(best>=0)jingle(best);
  setTimeout(()=>{if(!G)return;G.pl.forEach((pl,k)=>{const a=pl.a[G.i];S.cl[k].s=pl.s;if(a.t>=0){floater(`+${fmt(alt(TIERS[a.t].p))} מ'`,TIERS[a.t].c);if(a.t>=4)burst(k,a.t===5?40:22,a.t===5?['#ff6b3d','#ecc66e','#fff']:['#c48bff','#e6d3ff','#fff'])}});hudOv()},350);
  $('next').onclick=()=>{if(G.i>=G.qs.length-1)finishDive();else{G.i++;G.p=0;G.pl.length>1?handoff():ask()}}}
@@ -1654,7 +2043,7 @@ async function joinDuel(code,msg){
  if(room.error){if(msg)msg.textContent=duelError(room.error);else{duelHome();$('cMsg').textContent=duelError(room.error)}return}
  watchDuelRoom(room);
 }
-function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','24');return url.href}
+function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','25');return url.href}
 function showDuelLink(code){
  const link=duelLink(code),input=$('inviteLink'),note=$('roomMsg');
  if(!input||!note)return;
@@ -1712,11 +2101,11 @@ function stopLiveDuel(){
 }
 function livePhase(r){return r.state==='finished'?'end':r.reveal?'reveal':'play'}
 function liveScore(turns){return turns.reduce((s,x)=>s+(TIERS[x.t]?.p||0),0)}
-function duelLook(raw){
+function duelLook(raw,mine=false){
  const id=typeof raw==='string'&&Object.hasOwn(LOOKS,raw)?raw:'starter';
- return '<canvas class="liveLook" data-duel-look="'+id+'" width="40" height="40" role="img" aria-label="'+esc(LOOKS[id].label)+'"></canvas>';
+ return '<canvas class="liveLook" data-duel-look="'+id+'" data-my-duel-look="'+mine+'" width="40" height="40" role="img" aria-label="'+esc(LOOKS[id].label)+'"></canvas>';
 }
-function paintDuelLooks(node){for(const c of node.querySelectorAll('[data-duel-look]')){const id=c.dataset.duelLook;paintTo(c,lookSprite(id),LOOKS[id].tint)}}
+function paintDuelLooks(node){for(const c of node.querySelectorAll('[data-duel-look]')){const id=c.dataset.duelLook;if(c.dataset.myDuelLook==='true')dressCanvas(c,id,getProfile().activeAccessories);else paintTo(c,lookSprite(id),LOOKS[id].tint)}}
 function liveCards(r){
  const phase=livePhase(r);
  return [[r.host_name,r.host_turns,r.host_sent,r.host_ready,r.host,r.host?r.host_look||getProfile().look:r.host_look],
@@ -1726,7 +2115,7 @@ function liveCards(r){
   const lift=v=>Math.min(30,Math.sqrt(Math.max(0,v)/700)*30).toFixed(2);
   const winner=phase==='end'&&score>theirScore;
   const result=phase==='play'?(sent?'סיים תור ✓':'עונה…'):turn?.t>=0?escapeDuelAnswer(turn.a,turn.t):'בלי תשובה · 0 נק׳';
-  return '<div class="card livePlayer'+(winner?' duelWinner':'')+'"><span class="liveTrack" style="--from:-'+lift(previous)+'px;--to:-'+lift(score)+'px"><span class="liveAvatar'+(score>previous?' hasGain':'')+'">'+duelLook(look)+'</span></span><b>'+esc(n)+(mine?' (אתם)':'')+'</b><span>'+score+' נק׳</span><small>'+result+(phase==='reveal'&&ready?' · מוכן ✓':'')+(winner?' · ניצחון 🏆':'')+'</small></div>';
+  return '<div class="card livePlayer'+(winner?' duelWinner':'')+'"><span class="liveTrack" style="--from:-'+lift(previous)+'px;--to:-'+lift(score)+'px"><span class="liveAvatar'+(score>previous?' hasGain':'')+'">'+duelLook(look,mine)+'</span></span><b>'+esc(n)+(mine?' (אתם)':'')+'</b><span>'+score+' נק׳</span><small>'+result+(phase==='reveal'&&ready?' · מוכן ✓':'')+(winner?' · ניצחון 🏆':'')+'</small></div>';
  }).join('');
 }
 function escapeDuelAnswer(a,t){return esc(a)+' · +'+TIERS[t].p}
@@ -2250,14 +2639,14 @@ if(initialDuel){
 }
 const inviteReadyEpoch=duelEpoch;
 nameBox();
-load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent=`${expandedPool().length} שאלות שונות לאימון · ${fmt(expandedPool().reduce((n,c)=>n+c.items.length,0))} תשובות במאגר`+(canAI()?' · צפריר בודק בזמן אמת תשובות שלא במאגר':'');['bDaily','bFree','bFocused','bDuel','bParty'].forEach(i=>$(i).disabled=false);refreshDaily();
+load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent='';$('loadmsg').classList.add('hidden');['bDaily','bFree','bFocused','bDuel','bParty'].forEach(i=>$(i).disabled=false);refreshDaily();
  if(!initialDuel&&!myName&&!ls.get('tz-onboarded')&&!$('menu').classList.contains('hidden'))show('welcome');
  onlineReady.then(()=>{
   if(initialDuel&&duelEpoch===inviteReadyEpoch&&$('cMsg')){
    $('oNew').disabled=false;joinDuel(initialDuel,$('cMsg'));
   }else refreshDuelList();
  })})
- .catch(()=>{$('loadmsg').textContent='לא הצלחתי לטעון את המאגר. נסו לרענן.'}).finally(()=>$('bootScreen')?.classList.add('hidden'));
+  .catch(()=>{$('loadmsg').classList.remove('hidden');$('loadmsg').textContent='לא הצלחתי לטעון את המאגר. נסו לרענן.'}).finally(()=>$('bootScreen')?.classList.add('hidden'));
 }
 </script>
 </body>
