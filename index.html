@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="צפריר">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="trophy-road.css">
+<link rel="stylesheet" href="trophy-social.css">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <script src="config.js"></script>
@@ -119,6 +120,22 @@ html[data-reduce-motion=true] .duelRise .liveAvatar,html[data-reduce-motion=true
 .trailReward.locked{opacity:.68}.trailReward small{display:block;color:#e4c489;font-size:10px}.trailReward.isReady{background:#5b4024;border-color:#e4b969;color:#fff0bd;cursor:pointer}
 .trailReward.opened{background:#203840;border-color:#6f9b92}
 .trailFoot{padding:10px 14px;font-size:12px;color:#d8e2f0;background:#162337}
+</style>
+<style>#hubNav{position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,576px);box-sizing:border-box;margin:0;padding:3px max(env(safe-area-inset-right),5px) max(env(safe-area-inset-bottom),5px) max(env(safe-area-inset-left),5px);display:grid;direction:ltr;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#111a2af5;border:1px solid #475873;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px #070c19bb}
+#hubNav button{position:relative;direction:rtl;display:grid;place-content:center;justify-items:center;gap:0;margin:0;min-width:0;min-height:52px;padding:3px 0;font-size:11px;line-height:1.1;background:transparent;color:#b5c9e4;border-radius:9px;border:1px solid transparent;box-shadow:none}
+#hubNav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#hubNav button[data-hub=menu]{color:#ffce7a}#hubNav button[aria-current=page]{color:#fff0c5;background:#5d4325;border-color:#f8ce7970}
+#hubNav #friendBadge{position:absolute;right:4px;top:3px;min-width:9px;line-height:1.2;margin:0}
+body:has(#hubNav:not(.hidden)){padding-bottom:calc(67px + env(safe-area-inset-bottom))}
+#events{max-width:560px;margin:0 auto}#events h2,#events h3,#events p{margin:0}
+.eventHeading{padding:12px 3px;text-align:start}.eventHeading small{color:#96b3d0;font-size:12px}.eventHeading h2{font-size:32px}
+.eventCard{position:relative;overflow:hidden;border:1px solid #557489;border-radius:15px;margin:0 0 14px;padding:14px;display:grid;gap:6px;background:#192942}
+.eventDay{background:linear-gradient(115deg,#14283cfa,#29425ab8),url(maps/mechina.svg) center/cover}
+.eventRoad{background:linear-gradient(115deg,#1a2140f7,#423655d9),url(maps/office.svg) center/cover}
+.eventTag{justify-self:start;padding:3px 7px;border-radius:6px;background:#0e1c2a9e;color:#eac895;font-size:11px}.eventCard h3{font-size:21px}.eventCard p{color:#dce5ef;font-size:13px}
+.eventCard>button{justify-self:start;font-size:13px;min-height:40px;padding:6px 12px;margin:3px 0 0}
+#eventPrize{margin-top:5px;padding:5px 8px;background:#101a2dbc;border-radius:8px;font-size:12px;display:flex;gap:6px;align-items:center}
+#eventPrizeClose{min-height:35px;min-width:35px;padding:0;font-size:17px}
 </style>
 </head>
 <body>
@@ -250,10 +267,11 @@ td.r{color:var(--mute);font-size:13px}
 td.s{font-weight:700;text-align:end}
 </style>
 <nav id="hubNav" class="hubNav" aria-label="מסכי המשחק">
-  <button type="button" class="ghost" data-hub="menu" aria-current="page">בית</button>
-  <button type="button" class="ghost" data-hub="social">חברתי<span id="friendBadge" class="hidden" aria-hidden="true"></span></button>
-  <button type="button" class="ghost" data-hub="characters">דמויות</button>
-  <button type="button" class="ghost" data-hub="progress">גביעים</button>
+<button type="button" class="ghost" data-hub="characters"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg><span>דמויות</span></button>
+<button type="button" class="ghost" data-hub="social"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-3a7 7 0 0 1 14 0v3zM17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v1"/></svg><span>חברתי</span><span id="friendBadge" class="hidden" aria-hidden="true"></span></button>
+<button type="button" class="ghost" data-hub="menu" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>בית</span></button>
+<button type="button" class="ghost" data-hub="progress"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v5m-4 1h8"/></svg><span>גביעים</span></button>
+<button type="button" class="ghost" data-hub="events"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v5m8-5v5m-4 5 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><span>אירועים</span></button>
 </nav>
 <button id="friendNotice" type="button" class="hidden"></button>
 <section id="menu">
@@ -275,6 +293,12 @@ td.s{font-weight:700;text-align:end}
 <div class="modes practiceButtons"><button class="mode" id="bFocused" disabled><b>אימון ממוקד</b><span>אתם בוחרים נושאים. ניסיון, בלי מטבעות.</span><i>לבחור נושאים ←</i></button></div>
 <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 <p id="loadmsg">טוען את המאגר…</p>
+</section>
+<section id="events" class="hidden" aria-labelledby="eventsTitle">
+ <div class="eventHeading"><small>צפריר · אתגרים ופרסים</small><h2 id="eventsTitle">אירועים</h2></div>
+ <article class="eventCard eventDay"><span class="eventTag">מתחדש בחצות · שעון ישראל</span><h3 id="eventDayTitle">תחנת היום</h3><p id="eventDaySub"></p><button type="button" id="eventDayPlay" disabled>לצאת למסע</button>
+ <div id="eventPrize" class="hidden"><button type="button" class="ghost" id="eventPrizeClose" aria-label="לסגור את ההודעה">×</button><span id="eventPrizeText" role="status" aria-live="polite"></span></div></article>
+ <article class="eventCard eventRoad"><span class="eventTag">התקדמות קבועה</span><h3>הפתעות בדרך הגביעים</h3><p id="eventRoadSub">תיבות קוסמטיות נפתחות בנקודות ציון במסלול.</p><button type="button" class="ghost" id="eventOpenRoad">לדרך הגביעים</button></article>
 </section>
 <section id="social" class="hidden">
   <div class="hubTitle"><h2>חברתי</h2><p>ראש בראש משני טלפונים, או פינג׳אן סביב טלפון אחד.</p></div>
@@ -316,7 +340,8 @@ td.s{font-weight:700;text-align:end}
 <section id="settings" class="hidden">
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
  <div class="settingsGrid">
-  <div id="settingsProfile"></div><div class="card settingsLine">אימון מעורב: ניסיון ומטבעות. אימון ממוקד: ניסיון בלבד.</div>
+  <div id="settingsProfile"></div>
+ <label class="card settingsLine" for="trophyVisible"><span>להופיע במפת הגביעים של חברים מאושרים</span><input id="trophyVisible" type="checkbox" checked></label><div class="card settingsLine">אימון מעורב: ניסיון ומטבעות. אימון ממוקד: ניסיון בלבד.</div>
   <div class="card" id="nameBox" style="padding:14px 16px;display:grid;gap:8px;margin-bottom:14px"><b>איך קוראים לך בטבלה?</b><div style="display:flex;gap:8px"><input class="tin" id="nm" maxlength="16" placeholder="כינוי"><button id="nameSave" style="flex:none">שמור</button></div></div>
   <div class="card settingsLine"><label for="settingSound">צלילי משחק</label><input id="settingSound" type="checkbox"></div>
   <div class="card settingsLine"><label for="settingVolume">עוצמת צלילים</label><input id="settingVolume" type="range" min="0" max="100" step="10"></div>
@@ -500,12 +525,14 @@ function applySettings(){
  document.documentElement.dataset.reduceMotion=String(!!prefs.motion);
  document.documentElement.dataset.textLarge=String(!!prefs.text);
  $('settingSound').checked=sound;$('settingVolume').value=volume();$('settingVolume').disabled=!sound;
- $('settingText').checked=!!prefs.text;$('settingMotion').checked=!!prefs.motion;$('settingTopic').value=prefs.topic||'';
+ $('settingText').checked=!!prefs.text;
+ $('settingMotion').checked=!!prefs.motion;$('settingTopic').value=prefs.topic||'';
 }
 function cue(kind){
  const notes={tab:[350],repair:[370,550],unlock:[440,554,659],on:[510],notice:[600,720]};
  (notes[kind]||[]).forEach((f,i)=>{if(i)setTimeout(()=>beep(f,.07,'sine',.06),i*75);else beep(f,.07,'sine',.06)})
 }
+$('trophyVisible').onchange=e=>{pendingTrophyVisibility=e.target.checked;void refreshTrophyMap(true)};
 $('settingSound').onchange=e=>{sound=e.target.checked;setPrefs({});if(sound)cue('on')};
 $('settingVolume').oninput=e=>setPrefs({volume:+e.target.value});
 $('settingVolume').onchange=()=>cue('on');
@@ -578,7 +605,7 @@ function climbers(list){S.cl=list.map((c,i)=>({n:c.n,s:c.s||0,d:c.s||0,look:i?'s
 const reducedMotion=()=>!!prefs.motion||matchMedia('(prefers-reduced-motion:reduce)').matches;
 function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++;
  let moving=false;S.cl.forEach(c=>{if(c.d<c.s){c.d=RM?c.s:Math.min(c.s,c.d+dt*55);moving=true;if(S.t%7===0)beep(180+c.d,.03,'triangle',.02)}});
- let target;if(S.menu){const p=(Math.sin(now/7000)+1)/2;target=(WH-S.vh)*(.15+.85*p)}else{const c=S.cl[S.fol]||S.cl[0];target=c?trail(c.d)[1]-S.vh*.62:WH-S.vh}
+ let target;if(S.menu){const p=RM?1:(Math.sin(now/7000)+1)/2;target=(WH-S.vh)*(.15+.85*p)}else{const c=S.cl[S.fol]||S.cl[0];target=c?trail(c.d)[1]-S.vh*.62:WH-S.vh}
  target=Math.max(0,Math.min(WH-S.vh,target));
  if(S.sweep){const ratio=Math.max(0,Math.min(1,(now-S.sweep.start)/S.sweep.duration)),e=ratio*ratio*(3-2*ratio);S.cam=S.sweep.to*e}
  else S.cam+=RM?target-S.cam:(target-S.cam)*Math.min(1,dt*(S.menu?1:4));
@@ -1137,9 +1164,15 @@ function renderPeak(profile,state=trophyState(profile.xp)){
   const k=PEAK_WORLDS.length-1-j,available=total>=w.at,current=w.id===chosen.id,upper=PEAK_WORLDS[k+1]?.at??Infinity;
   const items=MILESTONES.map((m,index)=>({...m,index,kind:'gift'})).filter(m=>m.at>=w.at&&m.at<upper);
   if(w.id===stage.id)items.push({at:total,kind:'current'});
+  const mapped=new Map();
+  for(const friend of trophyFriendList.filter(f=>f.trophies>=w.at&&f.trophies<upper)){
+   if(!mapped.has(friend.trophies)){const group=[];mapped.set(friend.trophies,group);items.push({at:friend.trophies,kind:'friends',group})}
+   mapped.get(friend.trophies).push(friend);
+  }
   items.sort((a,b)=>b.at-a.at);
   return '<article class="trailBand '+(available?'':'isLocked')+'" style="--trailArt:url(maps/'+w.id+'.svg);--trailTone:'+w.tone+'">'+
     items.map(m=>{
+     if(m.kind==='friends')return renderTrophyFriends(m.group);
      if(m.kind==='current')return '<div class="trailMarker"><span aria-current="location">אתם כאן · '+fmt(total)+' גביעים</span></div>';
      const earned=state.badges.includes(m.id),seen=opened.has(m.id);
      return '<div class="trailStep '+(m.index%2?'left':'right')+'">'+(earned&&!seen?'<button type="button" class="trailReward isReady" data-map-chest="'+esc(m.id)+'">':'<div class="trailReward '+(seen?'opened':'locked')+'">')+
@@ -1147,9 +1180,10 @@ function renderPeak(profile,state=trophyState(profile.xp)){
     }).join('')+
     '<div class="trailGate"><b>'+esc(w.name)+'</b><small>'+(available?'':'🔒 ')+fmt(w.at)+' גביעים</small>'+
     (available?'<button type="button" class="ghost" data-peak-id="'+w.id+'" aria-pressed="'+current+'">'+(current?'מפה נבחרת':'לבחור מפה')+'</button>':'')+'</div></article>';
- }).join('')+'</div><div class="trailFoot"><p id="trailOpenNote" role="status"></p><p>סודות במפות: '+known.length+' מתוך 15 · התיבות הן הפתעות קוסמטיות בלבד.</p></div>';
- const trail=root.querySelector('.trophyTrail');if(oldScroll!=null)trail.scrollTop=oldScroll;
+ }).join('')+'</div><div class="trailFoot"><p id="trailOpenNote" role="status"></p><p>סודות במפות: '+known.length+' מתוך 15 · התיבות הן הפתעות קוסמטיות בלבד.</p><p>'+(trophyFriendList.length?'סמנים: חברים שאישרתם.':'הוסיפו חברים במסך חברתי כדי לראות אותם כאן.')+'</p><button id="roadToSocial" type="button" class="ghost">לחברים ולקלאן</button></div>';
+ const trail=root.querySelector('.trophyTrail');if(oldScroll!=null)trail.scrollTop=oldScroll;paintTrailFriends(root);
  root.querySelectorAll('[data-peak-id]').forEach(b=>b.onclick=()=>{if(choosePeak(b.dataset.peakId)){cue('tab');renderWardrobe();root.querySelector('[data-peak-id="'+activePeakId+'"]')?.focus()}});
+ $('roadToSocial').onclick=()=>openHub('social');
  root.querySelectorAll('[data-map-chest]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.mapChest,m=MILESTONES.find(x=>x.id===id);
   if(!m||!state.badges.includes(id)||opened.has(id))return;
@@ -1185,7 +1219,7 @@ function chooseLook(id){
  }
  p.look=id;ls.set('tz-rewards-v7',p);
  if(S.cl[0])S.cl[0].look=id;
- return true
+ void refreshTrophyMap(true);return true
 }
 function renderWardrobe(){
  const p=getProfile(),el=$('progressCard');if(!el)return;
@@ -1298,13 +1332,48 @@ const MAP_MARKS={
  office:[[21,34,'הקומה הנסתרת','המעלית נפתחת בקומה 0.5. בפנים חדר הפסקות לפינגווינים.'],[54,41,'חותם הארכיון','חותמת נדירה: ״אושר, אבל תשאלו שוב ביום ראשון״.'],[81,30,'פסל השרימפס','על הלוחית כתוב: ״לא סתם נדיר. אגדי.״']]
 };
 const CUP='<svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#d99439" d="M2 4h6v3H5c0 3 1 4 4 5v3C4 14 2 11 2 6zm24 0h-6v3h3c0 3-1 4-4 5v3c5-1 7-4 7-9z"/><path fill="#ffd374" d="M7 2h14v8a7 7 0 0 1-5 7v5h5v4H7v-4h5v-5a7 7 0 0 1-5-7z"/><path fill="#fff4bd" d="m14 5 2 3 3 .3-2.4 2.4.7 3.3-3.3-1.5-3.3 1.5.7-3.3L9 8.3l3-.3z"/></svg>';
-function trophyState(xp=getProfile().xp){
+let remoteTrophyTotal=0,trophyFriendList=[],trophyFriendBusy=false,trophyFriendStamp=0,trophyFriendPlayer=null,trophyFriendLoaded=false,pendingTrophyVisibility=null,trophyVisibleFlag=true;
+function localTrophyState(xp=getProfile().xp){
  const stored=ls.get(TROPHY_STATE),current=initTrophies(stored,xp);
  if(!stored)ls.set(TROPHY_STATE,current);
  return current;
 }
+function trophyState(xp=getProfile().xp){
+ const saved=localTrophyState(xp);
+ return remoteTrophyTotal>saved.total?initTrophies({...saved,total:remoteTrophyTotal},xp):saved;
+}
+async function refreshTrophyMap(force=false){
+ if(mode!=='supa'||!sb||!me||trophyFriendBusy||(!force&&Date.now()-trophyFriendStamp<40000))return;
+ const account=me;
+ if(trophyFriendPlayer!==account){trophyFriendPlayer=account;trophyFriendList=[];remoteTrophyTotal=0;trophyFriendLoaded=false}
+ trophyFriendBusy=true;trophyFriendStamp=Date.now();const visibleAtStart=pendingTrophyVisibility;
+ try{
+  const profile=getProfile(),state=localTrophyState(profile.xp);
+  const visible=visibleAtStart;
+  const {data,error}=await sb.rpc('tsafrir_trophy_map',{p_seed:state.seed,p_look:profile.look,p_visible:visible});
+  if(error||me!==account||!Array.isArray(data?.friends))return;
+  trophyVisibleFlag=data.visible!==false;
+  if(pendingTrophyVisibility===visible)pendingTrophyVisibility=null;
+  $('trophyVisible').checked=pendingTrophyVisibility??trophyVisibleFlag;
+  const list=data.friends.filter(x=>Number.isSafeInteger(x.trophies)&&x.trophies>=0&&typeof x.name==='string'&&x.name.length<=16);
+  const total=Number.isSafeInteger(data.mine)&&data.mine>=0?data.mine:0;
+  const changed=!trophyFriendLoaded||remoteTrophyTotal!==total||JSON.stringify(trophyFriendList)!==JSON.stringify(list);
+  trophyFriendLoaded=true;remoteTrophyTotal=total;trophyFriendList=list;
+  if(changed&&$('game').classList.contains('hidden')&&$('summitIntro').classList.contains('hidden'))renderWardrobe();
+ }catch{}finally{trophyFriendBusy=false;if(pendingTrophyVisibility!==null&&pendingTrophyVisibility!==visibleAtStart)queueMicrotask(()=>refreshTrophyMap(true))}
+}
+function paintTrailFriends(root){for(const canvas of root.querySelectorAll('[data-trophy-look]')){
+ const id=canvas.dataset.trophyLook;paintTo(canvas,lookSprite(id),LOOKS[id].tint);
+}}
+function renderTrophyFriends(items){
+ const rendered=items.map(({name,look,trophies})=>{
+  const id=typeof look==='string'&&Object.hasOwn(LOOKS,look)?look:'starter';
+  return '<span class="friendTrailPin" aria-label="'+esc(name)+' · '+fmt(trophies)+' גביעים"><canvas width="16" height="21" data-trophy-look="'+id+'" aria-hidden="true"></canvas><span><b>'+esc(name)+'</b><small>'+fmt(trophies)+' גביעים</small></span></span>';
+ }).join('');
+ return '<div class="trailFriends" data-friend-trophies="'+items[0].trophies+'">'+rendered+'</div>';
+}
 function trophyBatch(events){
- let state=trophyState(),notices=[],amount=0;
+ let state=localTrophyState(),notices=[],amount=0;
  for(const event of events){
   const next=addTrophies(state,event,TROPHY_CUTOFF);state=next.state;amount+=next.amount;notices.push(...next.newBadges);
  }
@@ -1334,11 +1403,13 @@ function foundMapSecrets(){const v=ls.get(MAP_SECRETS);return Array.isArray(v)?v
 function renderLeagueHome(overview,profile,world,state){
  const st=roadStanding(state),next=st.nextStage,progress=next?st.total-st.stage.at:1,goal=next?next.at-st.stage.at:1;
  const past=foundMapSecrets(),opened=ls.get('tz-opened-map-chests-v1'),gift=state.badges.some(id=>!Array.isArray(opened)||!opened.includes(id));
+ const homeScene=$('sceneWrap')?.closest('#homeMountain')?$('sceneWrap'):null;
  overview.className='leagueHome';overview.style.setProperty('--leagueGold',world.tone);
  overview.innerHTML='<div class="arenaHUD"><button type="button" class="ghost arenaPlayer" id="homeToLooks"><b>'+esc(myName||'שחקן')+'<small>'+esc(LOOKS[profile.look].label)+' · '+fmt(profile.coins)+' 🪙</small></b></button><button type="button" id="homeToRoad" aria-label="לדרך הגביעים, '+st.total+' גביעים">'+CUP+'<strong>'+fmt(st.total)+'</strong><span aria-hidden="true">←</span></button></div>'+
  '<div class="arenaStage"><img width="480" height="192" src="maps/'+world.id+'.svg" alt="מפת '+esc(world.name)+'"><div class="arenaName"><small>ליגה '+(STAGES.indexOf(st.stage)+1)+'/5'+(world.id!==st.stage.id?' · מפה נבחרת':'')+'</small><h2>'+esc(world.name)+'</h2></div><div class="arenaFigure"><canvas id="homePortrait" width="16" height="21" aria-label="הדמות שלי"></canvas></div>'+
  MAP_MARKS[world.id].map(([x,y,title],i)=>'<button class="mapHint" type="button" aria-label="לבדוק רמז '+(i+1)+' במפה" style="left:'+x+'%;top:'+y+'%" data-map-clue="'+i+'" data-found="'+past.includes(world.id+':'+i)+'">✦</button>').join('')+
- '<div class="arenaMeter"><div class="leagueMeasure"><strong>'+(next?fmt(next.at-st.total)+' גביעים ל'+esc(next.name):'ליגת הפסגה')+'</strong><span>'+(st.nextGift?'🎁 עוד '+fmt(st.nextGift.at-st.total)+' לפרס הבא':'כל ההפתעות נפתחו')+'</span></div><progress value="'+progress+'" max="'+goal+'" aria-label="התקדמות לליגה הבאה"></progress></div></div><p class="leagueSecretNote '+(gift?'':'hidden')+'" id="leagueSecretNote" role="status">'+(gift?'תיבה מחכה בדרך הגביעים':'')+'</p>';
+ '<div id="homeMountain" aria-label="מבט על ההר"></div><div class="arenaMeter"><div class="leagueMeasure"><strong>'+(next?fmt(next.at-st.total)+' גביעים ל'+esc(next.name):'ליגת הפסגה')+'</strong><span>'+(st.nextGift?'🎁 עוד '+fmt(st.nextGift.at-st.total)+' לפרס הבא':'כל ההפתעות נפתחו')+'</span></div><progress value="'+progress+'" max="'+goal+'" aria-label="התקדמות לליגה הבאה"></progress></div></div><p class="leagueSecretNote '+(gift?'':'hidden')+'" id="leagueSecretNote" role="status">'+(gift?'תיבה מחכה בדרך הגביעים':'')+'</p>';
+ if(homeScene)$('homeMountain').append(homeScene);
  paintTo($('homePortrait'),lookSprite(profile.look),LOOKS[profile.look].tint);
  $('homeToLooks').onclick=()=>openHub('characters');$('homeToRoad').onclick=()=>openHub('progress');
  overview.querySelectorAll('[data-map-clue]').forEach(btn=>btn.onclick=()=>{
@@ -1348,22 +1419,38 @@ function renderLeagueHome(overview,profile,world,state){
  });
 }
 
-const HUB=['menu','social','characters','progress','settings'];
+const HUB=['menu','social','characters','progress','events','settings'];
 const SCREENS=[...HUB,'welcome','focusSetup','setup','summitIntro','game','hand','end','party'];
 function openHub(id){if(!HUB.includes(id)||id==='menu'){home();return}
  stopT();stopDuelView();G=null;P=null;clearInviteUrl();show(id);
  if(id==='social'){refreshDuelList();refreshDuelHistory();if(mode==='supa')refreshFriends()}
+ else if(id==='events'){refreshDaily();paintEvents()}
  else if(id==='characters'||id==='settings'){renderWardrobe();if(id==='settings')applySettings()}
- else {renderWardrobe();renderBoard();renderSeason();if(id==='progress')scrollTrophyTrail()}
+ else {renderWardrobe();renderBoard();renderSeason();if(id==='progress'){scrollTrophyTrail();void refreshTrophyMap(true)}}
 }
 const returnSocial=()=>openHub('social');
+function paintEvents(){
+ const source=$('bDaily'),event=$('eventDayPlay');
+ $('eventDayTitle').textContent=$('dTitle').textContent;$('eventDaySub').textContent=$('dSub').textContent;
+ event.textContent=source.textContent;event.disabled=source.disabled;
+ const visible=!$('dailyPodiumNotice').classList.contains('hidden');
+ $('eventPrize').classList.toggle('hidden',!visible);$('eventPrizeText').textContent=visible?$('dailyPodiumText').textContent:'';
+ const state=trophyState(),road=roadStanding(state);const prior=ls.get('tz-opened-map-chests-v1');
+ const open=state.badges.some(m=>!Array.isArray(prior)||!prior.includes(m));
+ $('eventRoadSub').textContent=open?'מחכה לכם תיבה פתוחה במסלול.':road.nextGift?'התיבה הבאה ב־'+fmt(road.nextGift.at)+' גביעים.':'בקרו במסלול כדי לראות את התיבות שלכם.';
+}
+$('eventDayPlay').onclick=()=>$('bDaily').click();
+$('eventPrizeClose').onclick=()=>{$('dailyPodiumClose').click();paintEvents();$('eventDayPlay').focus()};
+$('eventOpenRoad').onclick=()=>openHub('progress');
+new MutationObserver(()=>{if(!$('events').classList.contains('hidden'))paintEvents()}).observe($('menu').querySelector('.daily'),{subtree:true,attributes:true,attributeFilter:['class','disabled'],childList:true,characterData:true});
+
 $('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=()=>{cue('tab');openHub(b.dataset.hub)});
 $('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
 $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
 function show(id){if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));scrollTo(0,0)}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
-function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount(slot('menu'),150);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
+function home(ev,keepInvite=false){renderWardrobe();stopT();stopDuelView();G=null;P=null;if(!keepInvite)clearInviteUrl();S.menu=true;climbers([{n:'צפריר',s:0}]);show('menu');mount($('homeMountain')||slot('menu'),114);$('ovB').innerHTML='';hudOv();refreshDaily();refreshDuelList();if(mode==='supa')refreshFriends()}
 $('logo').onclick=home;
 
 /* ---------- dive ---------- */
@@ -1567,7 +1654,7 @@ async function joinDuel(code,msg){
  if(room.error){if(msg)msg.textContent=duelError(room.error);else{duelHome();$('cMsg').textContent=duelError(room.error)}return}
  watchDuelRoom(room);
 }
-function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','23');return url.href}
+function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','24');return url.href}
 function showDuelLink(code){
  const link=duelLink(code),input=$('inviteLink'),note=$('roomMsg');
  if(!input||!note)return;
@@ -1727,7 +1814,7 @@ function renderLiveDuel(r){
  liveStatus.classList.toggle('liveNotice',phase==='play'&&!!mine!==!!other);
  if($('liveNext'))$('liveNext').disabled=ready||liveBusy;
  liveClock();
- if(phase==='end'){clearInterval(duelInterval);duelInterval=null;void syncTrophyHistory(true)}
+ if(phase==='end'){clearInterval(duelInterval);duelInterval=null;void syncTrophyHistory(true);void refreshTrophyMap(true)}
 }
 
 function showDuelLobby(room){
@@ -2002,7 +2089,7 @@ async function refreshDailyPodium(){
   else credit();
  }catch{}finally{podiumChecking=false}
 }
-async function pull(){void refreshDailyPodium();try{const {data}=await sb.from('scores').select('id,name,data');rows=(data||[]).map(r=>({id:r.id,name:r.name,...(r.data||{})}));trophyDaily(rows);void syncTrophyHistory();onRows()}catch(e){}}
+async function pull(){void refreshDailyPodium();try{const {data}=await sb.from('scores').select('id,name,data');rows=(data||[]).map(r=>({id:r.id,name:r.name,...(r.data||{})}));trophyDaily(rows);void syncTrophyHistory();void refreshTrophyMap();onRows()}catch(e){}}
 function nameBox(){$('nm').value=myName;$('me').textContent=myName}
 function saveNickname(raw){
  const v=raw.trim().slice(0,16);if(!v)return false;

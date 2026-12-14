@@ -1,0 +1,19 @@
+/* The moving mountain and its meter sit in the same vertical home block. */
+#menu .arenaStage{height:clamp(265px,74vw,340px)}
+#menu .arenaStage>img{height:61%;object-position:center top}
+#menu .arenaStage:after{background:linear-gradient(180deg,#070d2232 0%,transparent 35%,#09132288 56%,#050913e8 100%)}
+#menu #homeMountain{position:absolute;z-index:1;inset-inline:10px;bottom:49px;height:116px;overflow:hidden;border:1px solid #839db359;border-radius:11px;background:#111f34}
+#menu #homeMountain #sceneWrap{height:100%;width:100%;border:0;border-radius:0;background:transparent}
+#menu #homeMountain #cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+#menu #homeMountain #ov,#menu #homeMountain #ovB{display:none}
+#menu .arenaFigure{bottom:167px;transform:translateX(-50%);z-index:2}
+#menu .arenaFigure canvas{width:43px;height:56px}
+#menu .arenaFigure:after{width:55px;height:9px}
+#menu .arenaStage .arenaMeter{z-index:3}
+.trailFriends{display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:100%;padding:3px 0;position:relative}
+.friendTrailPin{display:inline-flex;align-items:center;gap:6px;background:#163847;border:1px solid #80cfc5;border-radius:12px;min-width:0;max-width:49%;padding:4px 7px;color:#efffef;box-shadow:0 2px 0 #071723}
+.friendTrailPin canvas{width:23px;height:30px;image-rendering:pixelated;flex:none}
+.friendTrailPin span{min-width:0;font-size:11px;line-height:1.25}
+.friendTrailPin b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.friendTrailPin small{display:block;color:#ade1df;font-size:10px}
+#roadToSocial{min-height:38px;padding:5px 10px;font-size:12px;box-shadow:none}
