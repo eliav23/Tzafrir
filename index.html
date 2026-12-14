@@ -411,7 +411,7 @@ const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 const TIERS=[{n:'לארפ',d:'המלכודת',p:10,c:'#7c879e',e:'⬜'},{n:'גדנ"ע חובלים',d:'לפחות ניסית',p:15,c:'#5fb7e0',e:'🟦'},{n:'קבלה לא בטוחה',d:'הוועדה מתלבטת',p:30,c:'#ecc66e',e:'🟨'},{n:'קבלה בטוחה',d:'אתה בפנים',p:60,c:'#a6e070',e:'🟩'},{n:'קרייזי סיירות',d:'גיבוש בלי שינה',p:85,c:'#c48bff',e:'🟪'},{n:'אחד בצפריריון',d:'התשובה של צפריר',p:100,c:'#ff6b3d',e:'🟥'}];
 const RANKS=[['טוראי',0,'n0'],['רב"ט',40,'c1'],['סמל',90,'c2'],['סמ"ר',150,'c3'],['סג"ם',210,'b1'],['סגן',280,'b2'],['סרן',350,'b3'],['רס"ן',420,'l1'],['סא"ל',490,'l2'],['אל"מ',560,'l3'],['תא"ל',620,'s1'],['אלוף',670,'s2'],['רמטכ"ל',700,'s3']];
 const LINES=[['אחי… זה לארפ. נפלת למלכודת.','שמעתי את זה עשרים פעם במעגל שיחה.','לארפ. נדבר על זה בשיחת אישי.'],['גדנ"ע חובלים. חמוד, אבל לא.','שבוע של שייט וחזרת הביתה.','יש מאמץ. אין קבלה.'],['יש פה משהו. הוועדה מתלבטת.','קבלה לא בטוחה. תמשיך לעבוד על עצמך.','אתה ברשימת המתנה.'],['וואלה, אתה בפנים.','קבלה בטוחה. תביא סנדלי שורש.','מישהו שעושה תורנות בלי שמזכירים לו.'],['קרייזי סיירות! לא ישנת שלושה ימים בשביל זה.','זה מישהו שסוחב אלונקה עם חיוך.','גיבוש סיירות, ועברת אותו.'],['אחד בצפריריון!! פינג\'אן לכבודך.','זה מישהו שקרא את כל הספרייה של המכינה.','אחי. עצרו את הקומזיץ.']];
-const WRONG=['זה לא קיים, אחי','לא עובר את הוועדה','אין כזה דבר. עוד ניסיון'];
+const WRONG=['התשובה לא התקבלה. אפשר לנסות שוב.'];
 const alt=s=>Math.round(s*10);
 const fmt=n=>n.toLocaleString('he');
 
@@ -1123,7 +1123,7 @@ const JUDGE_URL=(window.TZ_CONFIG&&window.TZ_CONFIG.judgeUrl)||'';
 const canAI=()=>!!SAMPLE||!!(JUDGE_URL&&sb);
 const JUDGE_UNAVAILABLE=Symbol('judge unavailable'),JUDGE_LIMIT=Symbol('judge limit'),JUDGE_UNCERTAIN=Symbol('judge uncertain'),JUDGE_REPHRASE=Symbol('use category suggestion');
 const judgeFailure=h=>[JUDGE_UNAVAILABLE,JUDGE_LIMIT,JUDGE_UNCERTAIN,JUDGE_REPHRASE].includes(h);
-const judgeIssue=h=>h===JUDGE_REPHRASE?'זו דוגמה לאותה קטגוריה. אפשר לתקן לניסוח הכללי או לכתוב תשובה אחרת.':h===JUDGE_UNCERTAIN?'הבודק לא הצליח להכריע בתשובה הזאת. אפשר לנסות ניסוח אחר.':h===JUDGE_LIMIT?'הבודק הגיע למגבלת בדיקות. אפשר לכתוב תשובה מהמאגר או לדלג.':'בודק התשובות לא זמין כרגע. אפשר לנסות שוב או לכתוב תשובה אחרת.';
+const judgeIssue=h=>h===JUDGE_REPHRASE?'זו דוגמה לאותה קטגוריה. אפשר לתקן לניסוח הכללי או לכתוב תשובה אחרת.':h===JUDGE_LIMIT?'הבודק הגיע למגבלת בדיקות. אפשר לכתוב תשובה מהמאגר או לדלג.':'בודק התשובות לא זמין כרגע. אפשר לנסות שוב או לכתוב תשובה אחרת.';
 async function remoteJudge(q,raw){const auth=await sb?.auth.getSession();const token=auth?.data?.session?.access_token;
  if(!token)throw new Error('Missing Supabase player session');
  const r=await fetch(JUDGE_URL,{method:'POST',signal:AbortSignal.timeout(22000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({q:q.t,a:raw})});if(r.status===429)throw JUDGE_LIMIT;if(r.status===422)throw JUDGE_UNCERTAIN;if(!r.ok)throw new Error('judge '+r.status);return r.json()}
@@ -1153,6 +1153,8 @@ async function resolve(q,raw,busy){raw=String(raw).trim();const k=norm(raw);
  if(!canAI()){logAnswer(q,raw,null);return JUDGE_UNAVAILABLE}
  busy(true);let r;try{r=await aiJudge(q,raw)}finally{busy(false)}
  logAnswer(q,raw,judgeFailure(r)?null:r);
+ // Keep uncertainty in diagnostics only; players see the same no as an unaccepted answer.
+ if(r===JUDGE_UNCERTAIN)return null;
  if(judgeFailure(r))return r;
  return r===null?JUDGE_UNAVAILABLE:r===false?null:aiHit(q,r,raw)
 }
@@ -1370,7 +1372,7 @@ async function liveAction(action,index,raw){
    const hit=await resolve(q,raw,b=>{if(still()&&note())note().textContent=b?'צפריר בודק את זה…':''});
    if(!still()||livePhase(duelRoom)!=='play')return;
    if(judgeFailure(hit)){note().textContent=judgeIssue(hit);return}
-   if(!hit){note().textContent='התשובה לא מתאימה לשאלה. אפשר לנסות שוב.';return}
+   if(!hit){note().textContent=WRONG[0];return}
    t=tierAnswer(q,hit);a=String(hit.c||raw).trim().slice(0,60);
   }
   const next=await duelRPC(action,r.code,null,{i:index,t,a});
