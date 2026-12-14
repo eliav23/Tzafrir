@@ -630,6 +630,40 @@ html[data-reduce-motion=true] .chestRevealed .chestVisual svg{animation:none}
  body:has(:is(#menu,#social,#characters):not(.hidden)):not(.mountain-viewer) #hubNav::after{display:none}
 }
 </style>
+<style data-full-climb>
+html:has(#sceneWrap.climb-full),body:has(#sceneWrap.climb-full){overflow:hidden;overscroll-behavior:none}
+#sceneWrap.climb-full,#game #sceneWrap.climb-full,#duelSoloScene #sceneWrap.climb-full{
+ position:fixed;inset:0;z-index:90;width:100%;height:100vh;height:100dvh;
+ border:0;border-radius:0;margin:0;box-shadow:none;background:#223452;isolation:isolate
+}
+#sceneWrap.climb-full #cv{width:100%;height:100%;object-fit:fill;background:#223452}
+#sceneWrap.climb-full .ov{top:max(12px,env(safe-area-inset-top))}
+#sceneWrap.climb-full #ovB{bottom:max(23px,calc(env(safe-area-inset-bottom) + 16px));z-index:2}
+#sceneWrap.climb-full.squad-climb #ovB{top:max(14px,calc(env(safe-area-inset-top) + 8px));bottom:auto}
+.climb-caption{width:min(100%,480px);box-sizing:border-box;padding:12px;border:1px solid #92856c;border-radius:14px;background:#101b31ee;color:#fff2d5;box-shadow:0 4px 24px #081125;text-align:center}
+.climb-caption b,.climb-caption small{display:block;overflow-wrap:anywhere}
+.climb-caption small{font-size:14px;margin-top:4px;color:#ffe9b3}
+.climb-lines{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px}
+#sceneWrap.squad-climb .climb-lines{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 9px}
+#sceneWrap.squad-climb .climb-lines small{margin:0;font-size:clamp(11px,3.3vw,14px);line-height:1.3}
+
+</style>
+<style data-finish-podium>
+.finishPodium{isolation:isolate;position:relative;padding:14px 8px 8px;overflow:hidden;border-radius:18px;
+ border:1px solid #736443;background:radial-gradient(ellipse at 50% 2%,#825c30,#28374f 52%,#142035 92%);margin:0}
+.finishPodium>h4{font-size:clamp(19px,5vw,30px);text-align:center;color:#fff1ca;margin:0 0 12px}
+.finishPodium>ol{display:grid;grid-template-columns:repeat(var(--podium-count),minmax(0,1fr));align-items:end;gap:4px;list-style:none;padding:0;margin:0}
+.finishPodium li{display:grid;justify-items:center;align-content:end;min-width:0;text-align:center}
+.finishPodium .liveLook{display:block;width:clamp(30px,10vw,68px);height:auto;image-rendering:pixelated;filter:drop-shadow(0 3px 2px #1b1722);margin:1px auto -3px;z-index:1}
+.finishPodium .pillar{box-sizing:border-box;display:grid;align-content:start;gap:2px;width:100%;
+ min-height:var(--podium-height);padding:7px 3px;border:1px solid var(--podium-trim);
+ border-bottom:0;border-radius:8px 8px 2px 2px;background:linear-gradient(160deg,var(--podium-face),#152443 92%)}
+.finishPodium .pillar>strong{color:#fff8ee;font-size:clamp(11px,3.3vw,17px);line-height:1.17;overflow-wrap:anywhere}
+.finishPodium .pillar>small{color:#f3e4cd;font-size:clamp(10px,3vw,15px);line-height:1.15}
+.finishPodium .podiumPlace{display:block;font-weight:900;color:var(--podium-trim);font-size:clamp(18px,5vw,33px);line-height:1.05}
+.finishPodium li[data-rank="1"] .podiumPlace{text-shadow:0 0 10px #ffd88466}
+.finishPodium li[data-rank="1"] .liveLook{width:clamp(38px,14vw,86px)}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -831,7 +865,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 49</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 50</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -1175,12 +1209,55 @@ const SNOW=Array.from({length:40},(_,i)=>[hash(i,3)*W,hash(i,5)*240,.2+hash(i,9)
 const EAGLE=[['k.....k','kk...kk','.kkdkk.','...d...'],['.......','kkkdkkk','k..d..k','...d...']];
 function burst(k,n,cols){const c=S.cl[k];if(!c)return;const [x,y]=trail(c.s);for(let i=0;i<n;i++)S.pt.push({x,y:y-12,vx:(Math.random()-.5)*60,vy:-30-Math.random()*50,l:1+Math.random()*.6,c:pick(cols)})}
 function floater(txt,col){const f=document.createElement('div');f.className='flo';f.textContent=txt;f.style.color=col;$('sceneWrap').append(f);setTimeout(()=>f.remove(),1700)}
-function mount(slot,vh){S.vh=vh;cv.height=vh;cx.imageSmoothingEnabled=false;slot.prepend($('sceneWrap'));S.cam=Math.max(0,Math.min(WH-vh,S.cam))}
+let climbTimer=0,climbOriginalHeight=0;
+function stopFullClimb(){
+ clearTimeout(climbTimer);climbTimer=0;
+ const scene=$('sceneWrap');
+ if(!scene.classList.contains('climb-full'))return;
+ scene.classList.remove('climb-full','squad-climb');$('ovB').replaceChildren();
+ resizeClimbCanvas(climbOriginalHeight);climbOriginalHeight=0;
+}
+function resizeClimbCanvas(h){
+ if(h===S.vh)return;
+ S.cam=Math.max(0,Math.min(WH-h,S.cam-(h-S.vh)*.62));
+ S.vh=h;cv.height=h;cx.imageSmoothingEnabled=false;
+}
+function fitClimbCanvas(){
+ const scene=$('sceneWrap');if(!scene.classList.contains('climb-full'))return;
+ const {width,height}=scene.getBoundingClientRect();
+ if(width&&height){
+  const range=scene.classList.contains('squad-climb')?S.cl.flatMap(c=>[trail(c.d)[1],trail(c.s)[1]]):[];
+  const squadFit=range.length?Math.ceil((Math.max(...range)-Math.min(...range)+60)/.72):0;
+  resizeClimbCanvas(Math.max(1,Math.min(WH,Math.max(squadFit,Math.round(W*height/width)))));
+ }
+}
+window.addEventListener('resize',fitClimbCanvas,{passive:true});
+window.visualViewport?.addEventListener('resize',fitClimbCanvas,{passive:true});
+function fullClimb(title,entries,ms,after,squad=false){
+ stopFullClimb();
+ climbOriginalHeight=S.vh;
+ const scene=$('sceneWrap');
+ const panel=document.createElement('div');panel.className='climb-caption';panel.setAttribute('role','status');
+ const heading=document.createElement('b');heading.textContent=title;panel.append(heading);
+ const lines=document.createElement('div');lines.className='climb-lines';
+ for(const entry of entries){const line=document.createElement('small');line.textContent=entry;lines.append(line)}
+ panel.append(lines);$('ovB').replaceChildren(panel);scene.classList.add('climb-full');scene.classList.toggle('squad-climb',squad);
+ fitClimbCanvas();
+ climbTimer=setTimeout(()=>{stopFullClimb();after?.()},ms);
+}
+function mount(slot,vh){stopFullClimb();S.vh=vh;cv.height=vh;cx.imageSmoothingEnabled=false;slot.prepend($('sceneWrap'));S.cam=Math.max(0,Math.min(WH-vh,S.cam))}
 function climbers(list){S.cl=list.map((c,i)=>({n:c.n,s:c.s||0,d:c.s||0,look:i?'starter':getProfile().look,accessories:i?{}:getProfile().activeAccessories,hat:i?{h:'#d94a3b',H:'#9a2a22'}:{}}))}
 const reducedMotion=()=>!!prefs.motion||matchMedia('(prefers-reduced-motion:reduce)').matches;
 function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/1000||0);S.last=now;S.t++;
  let moving=false;S.cl.forEach(c=>{if(c.d<c.s){c.d=RM?c.s:Math.min(c.s,c.d+dt*55);moving=true;if(S.t%7===0)beep(180+c.d,.03,'triangle',.02)}});
  let target;if(S.menu){const p=RM?1:(Math.sin(now/7000)+1)/2;target=(WH-S.vh)*(.15+.85*p)}else{const c=S.cl[S.fol]||S.cl[0];target=c?trail(c.d)[1]-S.vh*.62:WH-S.vh}
+ const squad=cv.parentElement.classList.contains('squad-climb');
+ if(squad&&S.cl.length){
+  const ys=S.cl.map(c=>trail(c.d)[1]);target=(Math.min(...ys)+Math.max(...ys))/2-S.vh*.48;
+ }else if(cv.parentElement.classList.contains('climb-full')&&S.cl.length===2){
+  const a=trail(S.cl[0].d)[1],b=trail(S.cl[1].d)[1];
+  if(Math.abs(a-b)<S.vh*.75)target=(a+b)/2-S.vh*.54;
+ }
  target=Math.max(0,Math.min(WH-S.vh,target));
  if(S.sweep){const ratio=Math.max(0,Math.min(1,(now-S.sweep.start)/S.sweep.duration)),e=ratio*ratio*(3-2*ratio);S.cam=S.sweep.to*e}
  else S.cam+=RM?target-S.cam:(target-S.cam)*Math.min(1,dt*(S.menu?1:4));
@@ -1189,7 +1266,7 @@ function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/
  cx.fillStyle='#223452';cx.fillRect(0,0,W,S.vh);cx.drawImage(OFF,0,-cam);
  // Solo play shows the mountain itself, not the translucent world-map vignette.
  // Keep other modes and the home/league artwork unchanged.
- if(!cv.closest('#game, #summitIntro')){
+ if(!cv.closest('#game, #summitIntro')&&!cv.parentElement.classList.contains('climb-full')){
   const world=PEAK_WORLDS.find(w=>w.id===activePeakId)||PEAK_WORLDS[0];
   cx.save();cx.globalAlpha=world.id==='service'?.12:.25;cx.fillStyle=world.wash;cx.fillRect(0,0,W,S.vh);cx.restore();
   const pan=worldPanorama[world.id];
@@ -1211,7 +1288,7 @@ function frame(now){const RM=reducedMotion();const dt=Math.min(.05,(now-S.last)/
  if(!RM&&best>=700&&S.t%24===0){S.pt.push(...Array.from({length:14},()=>({x:96+(Math.random()-.5)*60,y:60+Math.random()*30,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,l:.9,c:pick(['#ff6b3d','#ecc66e','#c48bff','#fff'])})))}
  S.pt=S.pt.filter(p=>{p.l-=dt;p.vy+=60*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.l<=0)return false;const yy=Math.round(p.y-cam);cx.fillStyle=p.c;cx.fillRect(Math.round(p.x),yy,p.l>.4?2:1,p.l>.4?2:1);return true});
  S.cl.forEach((c,i)=>{const [x,y]=trail(c.d);const [x2]=trail(c.d+3);const walk=c.d<c.s;const yy=y-cam-21+(walk&&(S.t>>2)%2?-1:0);
-  if(yy>-24&&yy<S.vh){const xx=x-8+(i?6:0),flipped=x2<x;drawEquippedAvatar(cx,()=>blit(cx,lookSprite(c.look,walk&&(S.t>>2)%2),xx,yy,flipped,{...LOOKS[c.look]?.tint,...c.hat}),c.accessories,xx,yy,flipped)}});
+  if(yy>-24&&yy<S.vh){const xx=squad?Math.round((i+1)*W/(S.cl.length+1))-8:x-8+(i?6:0),flipped=x2<x;drawEquippedAvatar(cx,()=>blit(cx,lookSprite(c.look,walk&&(S.t>>2)%2),xx,yy,flipped,{...LOOKS[c.look]?.tint,...c.hat}),c.accessories,xx,yy,flipped)}});
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 function hudOv(){const c=S.cl[S.fol]||S.cl[0];if(!c||S.menu){$('ov').innerHTML='';return}
@@ -1272,7 +1349,7 @@ const QUESTION_WORDING=new Map([
  ['אפקט קול','איזו דרך יש לשנות איך הצליל נשמע בהקלטה?'],
  ['רמז שאפשר למצוא בתצוגה אלקטרונית בתחנת אוטובוס','איזה מידע מופיע על הלוח הדיגיטלי בתחנת אוטובוס?'],
  ['דרך לחבר שני מכשירים להעברת מידע','איך אפשר להעביר מידע ממכשיר אחד לשני?'],
- ['כוח שמופיע בפיזיקה','איזה כוח יכול לפעול על גוף?'],
+ ['כוח שמופיע בפיזיקה','איזה כוח יכול לפעול על גוף (כולל כוחות מדומים במערכת לא אינרציאלית)?'],
  ['חפץ המשמש להשמעת תקליט ויניל','באיזה חפץ משתמשים כדי להשמיע תקליט?'],
  ['חומר שממנו מייצרים אריזה למוצר שביר','באיזה חומר משתמשים כדי לארוז משהו שביר?'],
  ['מה אפשר לבצע בעזרת סורק קוד QR','מה אפשר לעשות כשסורקים קוד QR בטלפון?'],
@@ -2590,7 +2667,7 @@ new MutationObserver(()=>{if(!$('events').classList.contains('hidden'))paintEven
 $('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=event=>{if(b.dataset.hub==='events'&&eventsUnderlay){closeEvents(event.detail===0);return}if(b.getAttribute('aria-current')==='page')return;cue('tab');openHub(b.dataset.hub,event.detail===0)});
 $('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
 $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
-function show(id){closeEvents();if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));if(id==='social'||id==='characters')$(id).scrollTop=0;window.scrollTo({top:0,left:0,behavior:'instant'});layoutPhoneArena()}
+function show(id){stopFullClimb();closeEvents();if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));if(id==='social'||id==='characters')$(id).scrollTop=0;window.scrollTo({top:0,left:0,behavior:'instant'});layoutPhoneArena()}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
 let arenaResizeFrame=0,dockOffset=0;
@@ -2786,7 +2863,23 @@ function reveal(){const q=G.qs[G.i];show('game');mount(slot('game'),150);$('qp')
  h+=`<button id="next">${G.i>=G.qs.length-1?'לפסגה שלך':'להמשיך לטפס'}</button>`;
  rp.innerHTML=h;const best=Math.max(...G.pl.map(p=>p.a[G.i].t??-1));if($('tz')){const p=getProfile();dressCanvas($('tz'),p.look,p.activeAccessories)}
  if(best>=0)jingle(best);
- setTimeout(()=>{if(!G)return;G.pl.forEach((pl,k)=>{const a=pl.a[G.i];S.cl[k].s=pl.s;if(a.t>=0){floater(`+${fmt(alt(TIERS[a.t].p))} מ'`,TIERS[a.t].c);if(a.t>=4)burst(k,a.t===5?40:22,a.t===5?['#ff6b3d','#ecc66e','#fff']:['#c48bff','#e6d3ff','#fff'])}});hudOv()},350);
+ const success=G.pl.map((pl,k)=>({pl,k,a:pl.a[G.i]})).filter(x=>x.a.t>=0);
+ if(success.length){
+  const next=$('next'),moving=!reducedMotion(),highest=Math.max(...success.map(x=>TIERS[x.a.t].p));
+  // Show the same height gain and rarity while the scenery moves.
+  if(moving){
+   document.activeElement?.blur();
+   next.disabled=true;
+   fullClimb(G.pl.length===1?TIERS[success[0].a.t].n:'מטפסים על ההר',success.map(({pl,a})=>
+    (G.pl.length>1?pl.n+' · ':'')+a.c+' · +'+fmt(alt(TIERS[a.t].p))+' מ׳'),
+    Math.max(850,Math.round(highest/55*1000)+300),()=>{next.disabled=false});
+  }
+  for(const {pl,k,a} of success){
+   S.cl[k].s=pl.s;
+   if(a.t>=4&&moving)burst(k,a.t===5?40:22,a.t===5?['#ff6b3d','#ecc66e','#fff']:['#c48bff','#e6d3ff','#fff']);
+  }
+  hudOv();
+ }
  $('next').onclick=()=>{if(G.i>=G.qs.length-1)finishDive();else{G.i++;G.p=0;G.pl.length>1?handoff():ask()}}}
 function ladderHtml(s){const ri=rankAt(s);return `<div class="full card">${RANKS.map((r,k)=>`<div class="${k<ri?'got':k===ri?'cur':''}">${ins(r[2],k<=ri?undefined:'#2a3550')}<span>${r[0]}</span><small>${fmt(alt(r[1]))} מ'</small></div>`).reverse().join('')}</div>`}
 const grid=pl=>pl.res.map(x=>x<0?'⬛':TIERS[x].e).join('');
@@ -2857,7 +2950,7 @@ function clearInviteUrl(){
   u.searchParams.delete('duel');if(u.hash.startsWith('#duel-'))u.hash='';history.replaceState(null,'',u);
  }
 }
-const DUEL_ERRORS={update_required:'החדר נפתח בגרסה חדשה יותר. רעננו או פתחו את הקישור שקיבלתם.',expired:'החדר נסגר כי לא התחלתם תוך 30 דקות. אפשר לפתוח חדר חדש.',missing:'לא מצאתי את האתגר. בדקו את הקוד או בקשו קישור חדש.',auth:'עוד אין חיבור למשחק ברשת. נסו לרענן.',network:'לא הצלחנו להתחבר. נסו שוב.',unavailable:'החדר כבר תפוס או שההזמנה לא מיועדת לכם.',not_ready:'אי אפשר להתחיל עד ששני השחקנים בחדר.',limit:'נפתחו יותר מדי אתגרים בשעה האחרונה. נסו שוב מאוחר יותר.',clan:'אפשר להזמין חבר מאושר או שחקן שנמצא איתכם בקלאן.',already_invited:'כבר יש ביניכם אתגר פתוח. אפשר לחזור אליו מהתפריט.',bad_score:'לא הצלחתי לשמור את התוצאה. נסו שוב.'};
+const DUEL_ERRORS={update_required:'החדר נפתח בגרסה חדשה יותר. רעננו או פתחו את הקישור שקיבלתם.',expired:'החדר נסגר כי לא התחלתם תוך 3 דקות. אפשר לפתוח חדר חדש.',missing:'לא מצאתי את האתגר. בדקו את הקוד או בקשו קישור חדש.',auth:'עוד אין חיבור למשחק ברשת. נסו לרענן.',network:'לא הצלחנו להתחבר. נסו שוב.',unavailable:'החדר כבר תפוס או שההזמנה לא מיועדת לכם.',not_ready:'אי אפשר להתחיל עד ששני השחקנים בחדר.',limit:'נפתחו יותר מדי אתגרים בשעה האחרונה. נסו שוב מאוחר יותר.',clan:'אפשר להזמין חבר מאושר או שחקן שנמצא איתכם בקלאן.',already_invited:'כבר יש ביניכם אתגר פתוח. אפשר לחזור אליו מהתפריט.',already_room:'כבר יש לך חדר שמחכה למשחק. אפשר לחזור אליו דרך חברתי או לסגור אותו.',bad_score:'לא הצלחתי לשמור את התוצאה. נסו שוב.'};
 function duelQuestions(room){
  if(room.series.startsWith('v6:'))return Array.isArray(room.deck)?room.deck.map(id=>id<=DUEL_V5.length?DUEL_V5[id-1]:GROWING_CATS[id-DUEL_V5.length-1]&&questionOf(GROWING_CATS[id-DUEL_V5.length-1])):[];
  if(room.series.startsWith('v5:'))return Array.isArray(room.deck)?room.deck.map(id=>DUEL_V5[id-1]):[];
@@ -3048,6 +3141,22 @@ function duelFinishModel(r,qs){
  const decisive=diff!==0?(ordered.find(x=>Math.sign(diff-x.gap)!==Math.sign(diff))||null):null;
  return {hs,gs,diff,rounds,decisive,highlight:decisive||ordered[0]||null};
 }
+function finishPodium(players){
+ const ordered=players.map(f=>({...f,points:Number(f.points)||0})).sort((a,b)=>b.points-a.points);
+ let rank=0;
+ const steps=[
+  ['#ffdc82','#7a501b',140],['#e1eaff','#49617e',115],['#ffc098','#774b42',97],['#bcd4f5','#3c506e',80],
+ ];
+ const tie=ordered.length>1&&ordered[0].points===ordered[1].points;
+ return '<section class="finishPodium" aria-label="פודיום הסיום" style="--podium-count:'+ordered.length+'"><h4>'+
+  (tie?'תיקו במקום הראשון':'המנצח בפסגה')+'</h4><ol>'+ordered.map((f,i)=>{
+   if(!i||f.points!==ordered[i-1].points)rank=i+1;
+   const [trim,face,height]=steps[rank-1];
+   return '<li data-rank="'+rank+'" style="--podium-trim:'+trim+';--podium-face:'+face+';--podium-height:'+height+'px">'+
+    duelLook(f.look,!!f.me)+'<div class="pillar"><span class="podiumPlace" aria-label="מקום '+rank+'">'+rank+'</span>'+
+    '<strong>'+esc(f.name||'שחקן')+'</strong><small>'+fmt(f.points)+' נק׳</small></div></li>';
+  }).join('')+'</ol></section>';
+}
 function duelFinishHeadline(r){
  const m=duelFinishModel(r,[]),win=m.diff===0?'תיקו בפסגה!':(m.diff>0)===r.host?'ניצחת!':'היריב ניצח';
  const distance=Math.abs(alt(m.diff)).toLocaleString('he-IL');
@@ -3098,7 +3207,10 @@ function renderLiveDuel(r){
   const liveForm=phase==='play'?'<form id="liveForm" autocomplete="off"><div class="field"><input id="liveAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" aria-label="תשובה" placeholder="הקלד תשובה…"><button class="go" id="liveSend" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></form>':'';
   const myTurns=r.host?r.host_turns:r.guest_turns;
   const score=fmt(liveScore((myTurns||[]).slice(0,r.i+(phase==='reveal'?1:0))));
-  setup('<div class="duelScreen '+phase+'">'+(phase==='play'||phase==='reveal'?'<div id="duelSoloScene"'+(phase==='reveal'?' class="hidden"':'')+'></div>':'')+(phase==='end'?duelFinishHeadline(r)+duelFinishDetails(r,'strips'):
+  setup('<div class="duelScreen '+phase+'">'+(phase==='play'||phase==='reveal'?'<div id="duelSoloScene"'+(phase==='reveal'?' class="hidden"':'')+'></div>':'')+(phase==='end'?duelFinishHeadline(r)+finishPodium([
+   {name:r.host_name,look:r.host_look,me:r.host,points:duelFinishModel(r,[]).hs},
+   {name:r.guest_name,look:r.guest_look,me:!r.host,points:duelFinishModel(r,[]).gs}
+  ])+duelFinishDetails(r,'strips'):
     '<div class="duelLivePrompt"><div class="duelLiveMeta"><small class="duelRoundPoints"><b>'+score+'</b> נק׳</small><div class="duelInRun" aria-label="ההתקדמות שלי">'+liveRoundStrip(r)+'</div></div><div class="qp"><div class="qhead"><div><span class="pill">שאלה '+(r.i+1)+' מתוך 7</span><p class="liveQuestion">'+esc(questionDisplay(q))+'</p></div>'+(phase==='play'?'<div class="ring" aria-label="זמן משותף"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bgc" cx="38" cy="38" r="32"/><circle class="fg" id="liveArc" cx="38" cy="38" r="32" stroke-dasharray="201.06"/></svg><b class="px" id="liveClock">25</b></div>':'')+'</div>'+liveForm+'</div></div>')+
    '<p id="liveMsg" role="status"></p><p id="liveStatus" role="status"></p><div id="livePlayers" class="duo"></div>'+
    (phase==='play'?'<button class="ghost" id="liveSkip">לוותר על השאלה</button>':
@@ -3113,12 +3225,29 @@ function renderLiveDuel(r){
    const marks=$('steps');
    if(marks)marks.innerHTML=liveRoundStrip(r);
    if(phase==='reveal'){
-    const gain=liveScore((myTurns||[]).slice(r.i,r.i+1)),surface=$('duelSoloScene').closest('.duelScreen');
-    if(gain){
+    const oppTurns=(r.host?r.guest_turns:r.host_turns)||[],oppName=(r.host?r.guest_name:r.host_name)||'השחקן השני';
+    const gain=liveScore((myTurns||[]).slice(r.i,r.i+1)),oppGain=liveScore(oppTurns.slice(r.i,r.i+1));
+    if(gain||oppGain){
+     const soloScene=$('duelSoloScene'),surface=soloScene.closest('.duelScreen'),next=$('liveNext');
+     const opp=liveScore(oppTurns.slice(0,r.i));
+     climbers([{n:(r.host?r.host_name:r.guest_name)||myName||'אתם',s:own},{n:oppName,s:opp}]);
+     const opponentLook=r.host?r.guest_look:r.host_look;
+     if(LOOKS[opponentLook])S.cl[1].look=opponentLook;
+     const entries=[myTurns?.[r.i],oppTurns[r.i]].map((t,k)=>{
+      const scored=k?oppGain:gain;
+      return S.cl[k].n+' · '+(scored?(t?.a?t.a+' · ':'')+(TIERS[t?.t]?.n||'')+' · +'+fmt(alt(scored))+' מ׳':'בלי תוספת גובה');
+     });
+     soloScene.classList.remove('hidden');surface.classList.add('solo-climb');
      const animKey=liveViewKey;
-     $('duelSoloScene').classList.remove('hidden');surface.classList.add('solo-climb');
-     S.cl[0].s=own+gain;burst(0,15,['#ffd878','#fbeabd','#a6e070']);floater('+'+fmt(alt(gain))+' מ׳','#fbeabd');
-     setTimeout(()=>{if(liveViewKey!==animKey||!surface.isConnected)return;$('duelSoloScene').classList.add('hidden');surface.classList.remove('solo-climb');},Math.min(1900,Math.max(780,gain*16)));
+     fullClimb('ראש בראש · שאלה '+(r.i+1),entries,
+      Math.max(900,Math.round(Math.max(gain,oppGain)/55*1000)+300),()=>{
+       if(liveViewKey!==animKey||!surface.isConnected)return;
+       soloScene.classList.add('hidden');surface.classList.remove('solo-climb');
+       next.disabled=liveBusy||!!(duelRoom?.host?duelRoom.host_ready:duelRoom?.guest_ready);
+      });
+     S.cl[0].s=own+gain;S.cl[1].s=opp+oppGain;
+     if(gain)burst(0,15,['#ffd878','#fbeabd','#a6e070']);
+     if(oppGain)burst(1,15,['#ffd878','#fbeabd','#a6e070']);
     }
    }
   }
@@ -3128,6 +3257,7 @@ function renderLiveDuel(r){
    bindAnswerField($('liveAnswer'),()=>duelRoom?.i===r.i&&livePhase(duelRoom)==='play'&&!liveBusy?q:null);
   }else if(phase==='reveal')$('liveNext').onclick=()=>liveAction('next',r.i);
   else {
+   paintDuelLooks($('setup').querySelector('.finishPodium'));
    bindRematch(r,$('liveMsg'));
    $('duelShareResult').onclick=()=>shareDuelFinish(r,$('liveMsg'));
    const add=$('duelAddFriend'), status=$('duelFriendStatus');
@@ -3167,7 +3297,7 @@ function renderLiveDuel(r){
  const waiting=phase==='play'&&(!!mine||!(r.ms_left>0));
  if(waiting&&!surface.classList.contains('waiting')&&document.activeElement===$('liveAnswer'))$('liveAnswer').blur();
  surface.classList.toggle('waiting',waiting);
- if($('liveNext'))$('liveNext').disabled=ready||liveBusy;
+ if($('liveNext'))$('liveNext').disabled=ready||liveBusy||surface.classList.contains('solo-climb');
  liveClock();
  if(phase==='end'){clearInterval(duelInterval);duelInterval=null;void syncTrophyHistory(true);void refreshTrophyMap(true)}
 }
@@ -3682,11 +3812,30 @@ function render(r){
    $('groupChatForm').onsubmit=async e=>{e.preventDefault();const f=$('groupChatInput'),b=f.value.trim();if(!b)return;const data=await action('chat',{body:b});if(data&&!data.error&&f.isConnected&&f.value.trim()===b)f.value='';};
   }else if(r.phase==='done'){
    const top=Math.max(...r.players.map(f=>f.points)), leaders=r.players.filter(f=>f.points===top);
-   frame('<h3>'+(leaders.length>1?'תיקו':leaders[0].me?'ניצחת!':esc(leaders[0].name)+' ניצח/ה')+'</h3><div id="groupTrack"></div><div id="groupScores"></div><small>משחק חברים · ללא גביעים</small>');
+   frame('<h3>'+(leaders.length>1?'תיקו':leaders[0].me?'ניצחת!':esc(leaders[0].name)+' ניצח/ה')+'</h3>'+finishPodium(r.players)+'<div id="groupTrack"></div><small>משחק חברים · ללא גביעים</small>');
+   paintDuelLooks($('setup').querySelector('.finishPodium'));
   }else{
    const q=question(r.question);
    if(!q){frame('<h3>אין שאלה זמינה</h3><p>פתחו את הקישור בגרסה העדכנית של צפריר.</p>');return;}
-   if(r.phase==='reveal')frame('<div class="qp"><span class="pill">שאלה '+(r.round+1)+' מתוך 7</span><h3>'+esc(questionDisplay(q))+'</h3></div><div id="groupTrack"></div><div id="groupScores"></div><p id="groupTimer" aria-live="off"></p>');
+   if(r.phase==='reveal'){frame('<div id="groupClimbScene" class="hidden"></div><div class="qp"><span class="pill">שאלה '+(r.round+1)+' מתוך 7</span><h3>'+esc(questionDisplay(q))+'</h3></div><div id="groupTrack"></div><div id="groupScores"></div><p id="groupTimer" aria-live="off"></p>');
+    const runners=r.players.map(f=>({f,gain:Math.min(f.points,TIERS[f.tier]?.p||0)}));
+    const highest=Math.max(0,...runners.map(x=>x.gain));
+    if(highest&&!reducedMotion()&&r.remaining>450){
+     document.activeElement?.blur();S.menu=false;S.fol=Math.max(0,runners.findIndex(x=>x.f.me));
+     climbers(runners.map(({f,gain})=>({n:f.name,s:f.points-gain})));
+     runners.forEach(({f},i)=>{
+      S.cl[i].look=f.me?getProfile().look:(LOOKS[f.look]?f.look:'starter');
+      S.cl[i].accessories=f.me?getProfile().activeAccessories:{};S.cl[i].hat={};
+     });
+     const stage=$('groupClimbScene');stage.classList.remove('hidden');mount(stage,118);
+     $('sceneWrap').classList.remove('hidden');$('ov').replaceChildren();
+     runners.forEach(({f},i)=>{S.cl[i].s=f.points});
+     fullClimb('חדר חברים · שאלה '+(r.round+1),runners.map(({f,gain})=>f.name+' · '+
+      (gain?(f.answer?f.answer+' · ':'')+TIERS[f.tier].n+' · +'+fmt(alt(gain))+' מ׳':'בלי תוספת גובה')),
+      Math.min(r.remaining-100,Math.max(850,Math.round(highest/55*1000)+300)),
+      ()=>{if(screen===k&&stage.isConnected)stage.classList.add('hidden')},true);
+    }
+   }
    else {
     frame('<div id="groupSoloScene"></div><div class="qp"><div class="qhead"><div><span class="pill">שאלה '+(r.round+1)+' מתוך 7</span><h3>'+esc(questionDisplay(q))+'</h3></div><div class="ring"><b id="groupTimer"></b></div></div><form id="groupForm"><div class="field"><input id="groupAnswer" autocomplete="off" spellcheck="false" enterkeyhint="send" maxlength="60" placeholder="הקלד תשובה…" aria-label="תשובה"><button id="groupSend" class="go" aria-label="שליחה">←</button></div></form><button id="groupSkip" class="ghost">לוותר על השאלה</button></div>');
     const own=r.players.find(p=>p.me);if(own){S.menu=false;S.fol=0;climbers([{n:myName||'אני',s:own.points}]);mount($('groupSoloScene'),118);S.cam=Math.max(0,Math.min(WH-S.vh,trail(own.points)[1]-S.vh*.62));$('sceneWrap').classList.remove('hidden');$('ovB').innerHTML='';hudOv();}
