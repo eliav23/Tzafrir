@@ -645,10 +645,11 @@ html:has(#sceneWrap.climb-full),body:has(#sceneWrap.climb-full){overflow:hidden;
 #sceneWrap.climb-full #cv{width:100%;height:100%;object-fit:fill;background:#223452}
 #sceneWrap.climb-full .ov{top:max(12px,env(safe-area-inset-top))}
 #sceneWrap.climb-full #ovB{bottom:max(23px,calc(env(safe-area-inset-bottom) + 16px));z-index:2}
-#sceneWrap.climb-full.squad-climb #ovB{top:max(14px,calc(env(safe-area-inset-top) + 8px));bottom:auto}
+#sceneWrap.climb-full.caption-high #ovB{top:max(76px,calc(env(safe-area-inset-top) + 62px));bottom:auto}
 .climb-caption{width:min(100%,480px);box-sizing:border-box;padding:12px;border:1px solid #92856c;border-radius:14px;background:#101b31ee;color:#fff2d5;box-shadow:0 4px 24px #081125;text-align:center}
 .climb-caption b,.climb-caption small{display:block;overflow-wrap:anywhere}
 .climb-caption small{font-size:14px;margin-top:4px;color:#ffe9b3}
+.climb-caption .climb-next{display:block;width:100%;margin-top:8px;min-height:36px;padding-block:5px}
 .climb-lines{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px}
 #sceneWrap.squad-climb .climb-lines{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 9px}
 #sceneWrap.squad-climb .climb-lines small{margin:0;font-size:clamp(11px,3.3vw,14px);line-height:1.3}
@@ -669,6 +670,31 @@ html:has(#sceneWrap.climb-full),body:has(#sceneWrap.climb-full){overflow:hidden;
 .finishPodium .podiumPlace{display:block;font-weight:900;color:var(--podium-trim);font-size:clamp(18px,5vw,33px);line-height:1.05}
 .finishPodium li[data-rank="1"] .podiumPlace{text-shadow:0 0 10px #ffd88466}
 .finishPodium li[data-rank="1"] .liveLook{width:clamp(38px,14vw,86px)}
+
+.finishMountain{isolation:isolate;position:relative;min-height:clamp(400px,69svh,645px);display:grid;
+ grid-template-rows:auto 1fr;align-content:start;gap:8px;padding:30px 9px 30px;box-sizing:border-box;
+ overflow:hidden;border-radius:19px;border:1px solid #637996;background:#17234b}
+.finishMountain>.duelMountain{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.finishMountain:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,#0b152a88 0%,transparent 42%,transparent 87%,#08141faa)}
+.finishMountain .finishResultContent{align-self:start;min-width:0}
+.finishMountain .duelFinishHead{margin:0 auto 8px;background:#111c33df;border-radius:11px;padding:6px 12px}
+.finishMountain .duelFinishHead h3,.finishMountain .duelFinishHead p{margin-block:3px}
+.finishMountain .finishPodium{max-width:440px;margin:0 auto;background:#111d35be;padding:7px 6px 5px}
+.finishMountain .finishPodium h4{font-size:clamp(16px,4.7vw,23px);margin:0 0 6px}
+.finishMountain .finishPodium .pillar{height:auto;min-height:calc(var(--podium-height) * .55);padding:5px 2px}
+.finishMountain .finishPodium .liveLook{width:clamp(29px,8vw,52px)}
+.finishMountain .finishPodium li[data-rank="1"] .liveLook{width:clamp(35px,10vw,58px)}
+.finishMountain .finishHeightMarker{position:absolute;z-index:-1;display:grid;justify-items:center;transform:translate(-50%,-93%)}
+.finishMountain .finishHeightMarker .liveLook{width:32px;height:42px;filter:drop-shadow(0 2px 1px #041020)}
+.finishMountain .finishHeightMarker b{white-space:nowrap;background:#101d32ec;border-radius:5px;padding:1px 5px;font-size:11px;color:#ffe0a1}
+.finishMountain .mountainLegend{position:absolute;font-size:11px;letter-spacing:.015em;color:#e9edfc;line-height:1.15;padding:4px 7px;background:#111c33e6;border-radius:7px}
+.finishMountain .mountainLegend.summit{top:5px;inset-inline-end:7px}
+.finishMountain .mountainLegend.base{bottom:5px;inset-inline-start:7px}
+.finishMountain .big.card{max-width:470px;margin-inline:auto;background:#111c33df;padding:9px 12px}
+.finishMountain .big.card .rn{font-size:clamp(26px,6vw,42px)}
+#end #endSlot:empty,.duelScreen.end #livePlayers:empty{display:none}
+@media(max-height:620px){.finishMountain{min-height:385px;padding-top:26px}.finishMountain .duelFinishHead{padding-block:3px}}
 </style>
 </head>
 <body>
@@ -834,7 +860,7 @@ td.s{font-weight:700;text-align:end}
 <section id="social" class="hidden">
   <div class="hubTitle"><h2>חברתי</h2><p>ראש בראש משני טלפונים, או פינג׳אן סביב טלפון אחד.</p></div>
   <div class="modes"><button class="mode" id="bDuel" disabled><b>ראש בראש</b><span>שני שחקנים באותו סיבוב, שאלה־שאלה.</span><i>2 שחקנים</i></button><button class="mode" id="bParty" disabled><b>פינג'אן רותח</b><span>מעבירים את הטלפון במעגל. הפינג'אן רותח בזמן אקראי, ומי שמחזיק אותו נכווה.</span><i>3–10 שחקנים</i></button></div>
-  <button type="button" class="mode hidden" id="groupLaunch"><b>חדר חברים</b><span>אותן שאלות יחד · 2–4 שחקנים</span></button><div class="sec card hidden" id="groupInbox" aria-label="חדרים והזמנות"></div>
+  <button type="button" class="mode hidden" id="groupLaunch"><b>ראש בראש עם חברים</b><span>2–4 שחקנים ביחד · בלי גביעים</span></button><div class="sec card hidden" id="groupInbox" aria-label="חדרים והזמנות"></div>
   <details class="sec card socialRank" id="duelHistoryPanel"><summary>משחקים קודמים</summary><p id="duelHistoryStatus" role="status"></p><div id="duelHistoryList"></div></details>
   <div class="sec card hidden" id="duelNotices"></div><div class="sec card" id="friendsBox"><h4>חברים</h4><p>טוען…</p></div><div class="sec card clan" id="clanBox"></div><button type="button" class="mode hidden" id="clanChatLaunch">צ׳אט לקלאן</button>
   <div class="sec card socialRank"><h4 style="margin:18px 0 6px">טבלת הקלאנים · היום</h4><table><tbody id="ctb"></tbody></table></div>
@@ -871,7 +897,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 55</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 56</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -1045,7 +1071,7 @@ td .fl{width:22px;height:22px;vertical-align:middle;margin-inline-end:6px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
-const TIERS=[{n:'לארפ',d:'המלכודת',p:10,c:'#7c879e',e:'⬜'},{n:'גדנ"ע חובלים',d:'לפחות ניסית',p:15,c:'#5fb7e0',e:'🟦'},{n:'קבלה לא בטוחה',d:'הוועדה מתלבטת',p:30,c:'#ffdf40',e:'🟨'},{n:'קבלה בטוחה',d:'אתה בפנים',p:60,c:'#a6e070',e:'🟩'},{n:'קרייזי סיירות',d:'גיבוש בלי שינה',p:85,c:'#c48bff',e:'🟪'},{n:'אחד בצפריריון',d:'התשובה של צפריר',p:100,c:'#ff6b3d',e:'🟥'}];
+const TIERS=[{n:'לארפ',d:'המלכודת',p:10,c:'#a3a9b4',e:'⬜'},{n:'גדנ"ע חובלים',d:'לפחות ניסית',p:15,c:'#93df60',e:'🟩'},{n:'קבלה לא בטוחה',d:'הוועדה מתלבטת',p:30,c:'#6cbdff',e:'🟦'},{n:'קבלה בטוחה',d:'אתה בפנים',p:60,c:'#c898ff',e:'🟪'},{n:'קרייזי סיירות',d:'גיבוש בלי שינה',p:85,c:'#ffdf40',e:'🟨'},{n:'אחד בצפריריון',d:'התשובה של צפריר',p:100,c:'#ff871f',e:'🟧'}];
 const RANKS=[['טוראי',0,'n0'],['רב"ט',40,'c1'],['סמל',90,'c2'],['סמ"ר',150,'c3'],['סג"ם',210,'b1'],['סגן',280,'b2'],['סרן',350,'b3'],['רס"ן',420,'l1'],['סא"ל',490,'l2'],['אל"מ',560,'l3'],['תא"ל',620,'s1'],['אלוף',670,'s2'],['רמטכ"ל',700,'s3']];
 const LINES=[['אחי… זה לארפ. נפלת למלכודת.','שמעתי את זה עשרים פעם במעגל שיחה.','לארפ. נדבר על זה בשיחת אישי.'],['גדנ"ע חובלים. חמוד, אבל לא.','שבוע של שייט וחזרת הביתה.','יש מאמץ. אין קבלה.'],['יש פה משהו. הוועדה מתלבטת.','קבלה לא בטוחה. תמשיך לעבוד על עצמך.','אתה ברשימת המתנה.'],['וואלה, אתה בפנים.','קבלה בטוחה. תביא סנדלי שורש.','מישהו שעושה תורנות בלי שמזכירים לו.'],['קרייזי סיירות! לא ישנת שלושה ימים בשביל זה.','זה מישהו שסוחב אלונקה עם חיוך.','גיבוש סיירות, ועברת אותו.'],['אחד בצפריריון!! פינג\'אן לכבודך.','זה מישהו שקרא את כל הספרייה של המכינה.','אחי. עצרו את הקומזיץ.']];
 const WRONG=['התשובה לא התקבלה. אפשר לנסות שוב.'];
@@ -1220,7 +1246,7 @@ function stopFullClimb(){
  clearTimeout(climbTimer);climbTimer=0;
  const scene=$('sceneWrap');
  if(!scene.classList.contains('climb-full'))return;
- scene.classList.remove('climb-full','squad-climb');$('ovB').replaceChildren();
+ scene.classList.remove('climb-full','squad-climb','caption-high');$('ovB').replaceChildren();
  resizeClimbCanvas(climbOriginalHeight);climbOriginalHeight=0;
 }
 function resizeClimbCanvas(h){
@@ -1230,26 +1256,24 @@ function resizeClimbCanvas(h){
 }
 function fitClimbCanvas(){
  const scene=$('sceneWrap');if(!scene.classList.contains('climb-full'))return;
- const {width,height}=scene.getBoundingClientRect();
- if(width&&height){
-  const range=scene.classList.contains('squad-climb')?S.cl.flatMap(c=>[trail(c.d)[1],trail(c.s)[1]]):[];
-  const squadFit=range.length?Math.ceil((Math.max(...range)-Math.min(...range)+60)/.72):0;
-  resizeClimbCanvas(Math.max(1,Math.min(WH,Math.max(squadFit,Math.round(W*height/width)))));
- }
+ resizeClimbCanvas(WH);S.cam=0;
 }
 window.addEventListener('resize',fitClimbCanvas,{passive:true});
 window.visualViewport?.addEventListener('resize',fitClimbCanvas,{passive:true});
-function fullClimb(title,entries,ms,after,squad=false){
+function fullClimb(title,entries,ms,after,squad=false,advance=null){
  stopFullClimb();
  climbOriginalHeight=S.vh;
  const scene=$('sceneWrap');
  const panel=document.createElement('div');panel.className='climb-caption';panel.setAttribute('role','status');
- const heading=document.createElement('b');heading.textContent=title;panel.append(heading);
+ const heading=document.createElement('b');heading.textContent=typeof title==='string'?title:title.n;if(title.c)heading.style.color=title.c;panel.append(heading);
  const lines=document.createElement('div');lines.className='climb-lines';
- for(const entry of entries){const line=document.createElement('small');line.textContent=entry;lines.append(line)}
- panel.append(lines);$('ovB').replaceChildren(panel);scene.classList.add('climb-full');scene.classList.toggle('squad-climb',squad);
+ for(const entry of entries){const line=document.createElement('small');line.textContent=typeof entry==='string'?entry:entry.text;if(entry.color)line.style.color=entry.color;lines.append(line)}
+ panel.append(lines);
+ if(advance){const btn=document.createElement('button');btn.id='climbNext';btn.className='climb-next';btn.type='button';btn.textContent=advance.textContent;btn.disabled=advance.disabled;btn.onclick=()=>advance.click();panel.append(btn);}
+ $('ovB').replaceChildren(panel);scene.classList.add('climb-full');scene.classList.toggle('squad-climb',squad);
+ const ys=S.cl.map(c=>trail(c.d)[1]);scene.classList.toggle('caption-high',!ys.length||Math.min(...ys)>WH*.38);
  fitClimbCanvas();
- climbTimer=setTimeout(()=>{stopFullClimb();after?.()},ms);
+ if(ms>0)climbTimer=setTimeout(()=>{stopFullClimb();after?.()},ms);
 }
 function mount(slot,vh){stopFullClimb();S.vh=vh;cv.height=vh;cx.imageSmoothingEnabled=false;slot.prepend($('sceneWrap'));S.cam=Math.max(0,Math.min(WH-vh,S.cam))}
 function climbers(list){S.cl=list.map((c,i)=>({n:c.n,s:c.s||0,d:c.s||0,look:i?'starter':getProfile().look,accessories:i?{}:getProfile().activeAccessories,hat:i?{h:'#d94a3b',H:'#9a2a22'}:{}}))}
@@ -2906,15 +2930,12 @@ function reveal(){const q=G.qs[G.i];show('game');mount(slot('game'),150);$('qp')
  if(best>=0)jingle(best);
  const success=G.pl.map((pl,k)=>({pl,k,a:pl.a[G.i]})).filter(x=>x.a.t>=0);
  if(success.length){
-  const next=$('next'),moving=!reducedMotion(),highest=Math.max(...success.map(x=>TIERS[x.a.t].p));
-  // Show the same height gain and rarity while the scenery moves.
-  if(moving){
-   document.activeElement?.blur();
-   next.disabled=true;
-   fullClimb(G.pl.length===1?TIERS[success[0].a.t].n:'מטפסים על ההר',success.map(({pl,a})=>
-    (G.pl.length>1?pl.n+' · ':'')+a.c+' · +'+fmt(alt(TIERS[a.t].p))+' מ׳'),
-    Math.max(850,Math.round(highest/55*1000)+300),()=>{next.disabled=false});
-  }
+  const moving=!reducedMotion();
+  document.activeElement?.blur();
+  fullClimb(G.pl.length===1?TIERS[success[0].a.t]:'מטפסים על ההר',G.pl.map(pl=>{
+   const a=pl.a[G.i],tier=TIERS[a.t];
+   return {text:(G.pl.length>1?pl.n+' · ':'')+(tier?a.c+' · +'+tier.p+' נק׳ · +'+fmt(alt(tier.p))+' מ׳':'בלי תוספת גובה'),color:tier?.c};
+  }),0,null,G.pl.length>1,$('next'));
   for(const {pl,k,a} of success){
    S.cl[k].s=pl.s;
    if(a.t>=4&&moving)burst(k,a.t===5?40:22,a.t===5?['#ff6b3d','#ecc66e','#fff']:['#c48bff','#e6d3ff','#fff']);
@@ -2927,12 +2948,14 @@ const grid=pl=>pl.res.map(x=>x<0?'⬛':TIERS[x].e).join('');
 function reviewHtml(){if(!G.qs)return '';return `<div class="card rv"><h4>סיכום השאלות</h4><p class="rvh">לחצו על שאלה כדי לראות את התשובה שלכם ודוגמאות עם ניקוד.</p>${G.qs.map((q,i)=>{const [com,rare]=examples(q);
  return `<details><summary><span class="rq">${i+1}. ${esc(questionDisplay(q))}</span><span class="ra">${G.pl.map(pl=>{const a=pl.a?.[i],t=pl.res[i];return `<em style="color:${t>=0?TIERS[t].c:'#7c879e'}">${G.pl.length>1?esc(pl.n)+': ':''}${t>=0?esc(a?.c||'')+' · '+TIERS[t].n:'בלי תשובה'}</em>`}).join('')}</span></summary>
  <div class="rvb"><p>דוגמאות לתשובות רגילות</p><div class="chips">${com.map(x=>exampleChip(x)).join('')}</div><p>${rare.length?'דוגמאות לתשובות נדירות':'אין דוגמאות לנדירות גבוהה במאגר של השאלה'}</p><div class="chips">${rare.map(x=>exampleChip(x,true)).join('')}</div></div></details>`}).join('')}</div>`}
-function finishDive(){show('end');mount(slot('end'),170);S.cl.forEach((c,k)=>{c.s=G.pl[k].s;c.d=c.s});const m=G.mode;let h='';
+function finishDive(){show('end');if($('sceneWrap').closest('#end'))document.body.append($('sceneWrap'));$('sceneWrap').classList.add('hidden');S.cl.forEach((c,k)=>{c.s=G.pl[k].s;c.d=c.s});const m=G.mode;let h='';
+ const mountainSolo=html=>finishMountain(G.pl.map((f,i)=>({name:f.n,points:f.s,look:S.cl[i]?.look,me:i===0})),html);
  if(G.pl.length>1){const [a,b]=G.pl;const w=a.s===b.s?null:a.s>b.s?a:b;S.fol=w?G.pl.indexOf(w):0;
   h+=`<div class="big card"><div class="rn px">${w?esc(w.n)+' הגיע גבוה יותר':'תיקו על ההר'}</div>${G.pl.map(p=>`<div style="display:flex;align-items:center;gap:10px">${ins(RANKS[rankAt(p.s)][2])}<span class="sc">${esc(p.n)} · ${RANKS[rankAt(p.s)][0]} · ${p.s}</span></div><div class="gr">${grid(p)}</div>`).join('')}</div>`;
-  h+=reviewHtml();G.share=`צפריר · ראש בראש\n${G.pl.map(p=>`${p.n}: ${grid(p)} ${p.s} (${RANKS[rankAt(p.s)][0]})`).join('\n')}`}
+  h=mountainSolo(h);h+=reviewHtml();G.share=`צפריר · ראש בראש\n${G.pl.map(p=>`${p.n}: ${grid(p)} ${p.s} (${RANKS[rankAt(p.s)][0]})`).join('\n')}`}
  else{const p=G.pl[0],ri=rankAt(p.s);S.fol=0;
   h+=`<div class="big card">${ins(RANKS[ri][2])}<div class="rn px">${RANKS[ri][0]}</div><div class="sc">${p.s} נקודות · ${fmt(alt(p.s))} מ'</div><div class="gr">${grid(p)}</div><div style="color:var(--mute)">${ri===12?'הגעת לפסגה, 7,000 מ\'. אחד בצפריריון בכל שאלה.':'עוד '+(RANKS[ri+1][1]-p.s)+' נקודות לדרגת '+RANKS[ri+1][0]}</div></div>`;
+  h=mountainSolo(h);
   if(m==='duel')h+=`<div class="card" style="padding:16px 18px"><h4>אתגר <span dir="ltr">${esc(G.code)}</span></h4><div id="duelResults"></div><p id="duelSaveMsg" role="status"></p></div>`;
   G.share=`צפריר · ${m==='daily'?'גיבוש יומי '+today.split('-').reverse().slice(0,2).join('.'):m==='duel'?'אתגר '+G.code:m==='focused'?'אימון ממוקד':'אימון מעורב'}\n${grid(p)}\n${RANKS[ri][0]} · ${p.s} נק' · ${fmt(alt(p.s))} מ'${m==='duel'?`\nקישור לאתגר: ${duelLink(G.code)}`:''}`;
   h+=reviewHtml()+ladderHtml(p.s);
@@ -2950,7 +2973,7 @@ function finishDive(){show('end');mount(slot('end'),170);S.cl.forEach((c,k)=>{c.
   if(m==='duel'&&p.a){ls.set('tz-duel-room-'+G.code,{res:p.res});}}
  hudOv();
  h+=`<div class="row"><button id="copy">העתק תוצאה</button>${['free','focused','local'].includes(m)?'<button id="again" class="ghost">עוד מסע</button>':''}<button id="home2" class="ghost">לתפריט</button></div>`;
- const box=document.createElement('div');box.style.cssText='display:grid;gap:12px';box.innerHTML=h;$('end').querySelectorAll(':scope>div:not(#endSlot)').forEach(n=>n.remove());$('end').append(box);
+ const box=document.createElement('div');box.style.cssText='display:grid;gap:12px';box.innerHTML=h;$('end').querySelectorAll(':scope>div:not(#endSlot)').forEach(n=>n.remove());$('end').append(box);paintDuelLooks(box.querySelector('.finishMountain'));
  $('home2').onclick=(m==='duel'||m==='local')?returnSocial:home;if($('again'))$('again').onclick=()=>m==='local'?startDive('local',null,G.pl.map(p=>p.n)):m==='focused'?openFocused():startDive('free');
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(G.share);$('copy').textContent='הועתק'}catch(e){$('copy').textContent='לא הצלחתי להעתיק'}setTimeout(()=>{if($('copy'))$('copy').textContent='העתק תוצאה'},1800)};
  if(m==='duel'){renderDuel();submitDuelRun(G.code,G.pl[0].res)}}
@@ -3182,6 +3205,18 @@ function duelFinishModel(r,qs){
  const decisive=diff!==0?(ordered.find(x=>Math.sign(diff-x.gap)!==Math.sign(diff))||null):null;
  return {hs,gs,diff,rounds,decisive,highlight:decisive||ordered[0]||null};
 }
+function finishMountain(players,content){
+ const marks=players.map((f,i)=>{
+  const points=Math.max(0,Math.min(700,Number(f.points)||0)),[x,y]=trail(points);
+  const offset=players.length>1?(i-(players.length-1)/2)*14:0;
+  return '<span class="finishHeightMarker" style="left:'+Math.max(9,Math.min(91,(x+offset)*100/W))+'%;top:'+(y*100/WH)+'%">'+
+   '<b dir="rtl">'+fmt(alt(points))+' מ׳</b>'+duelLook(f.look,!!f.me)+'</span>';
+ }).join('');
+ return '<section class="finishMountain" aria-label="כל ההר ותוצאות הטיפוס">'+
+  '<canvas class="duelMountain" width="'+W+'" height="'+WH+'" data-world-y="0" aria-hidden="true"></canvas>'+
+  '<span class="mountainLegend summit" aria-hidden="true">פסגה · 7,000 מ׳</span>'+marks+
+  '<div class="finishResultContent">'+content+'</div><span class="mountainLegend base" aria-hidden="true">נקודת הזינוק</span></section>';
+}
 function finishPodium(players){
  const ordered=players.map(f=>({...f,points:Number(f.points)||0})).sort((a,b)=>b.points-a.points);
  let rank=0;
@@ -3247,17 +3282,15 @@ function renderLiveDuel(r){
   if(!q&&phase!=='end'){setup('<h3>ראש בראש</h3><p>'+duelError('update_required')+'</p><button id="liveBack">לתפריט</button>');$('liveBack').onclick=returnSocial;return}
   const liveForm=phase==='play'?'<form id="liveForm" autocomplete="off"><div class="field"><input id="liveAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" aria-label="תשובה" placeholder="הקלד תשובה…"><button class="go" id="liveSend" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></form>':'';
   const myTurns=r.host?r.host_turns:r.guest_turns;
+  const finalists=phase==='end'?[{name:r.host_name,look:r.host_look,me:r.host,points:duelFinishModel(r,[]).hs},{name:r.guest_name,look:r.guest_look,me:!r.host,points:duelFinishModel(r,[]).gs}]:[];
   const score=fmt(liveScore((myTurns||[]).slice(0,r.i+(phase==='reveal'?1:0))));
-  setup('<div class="duelScreen '+phase+'">'+(phase==='play'||phase==='reveal'?'<div id="duelSoloScene"'+(phase==='reveal'?' class="hidden"':'')+'></div>':'')+(phase==='end'?duelFinishHeadline(r)+finishPodium([
-   {name:r.host_name,look:r.host_look,me:r.host,points:duelFinishModel(r,[]).hs},
-   {name:r.guest_name,look:r.guest_look,me:!r.host,points:duelFinishModel(r,[]).gs}
-  ])+duelFinishDetails(r,'strips'):
+  setup('<div class="duelScreen '+phase+'">'+(phase==='play'||phase==='reveal'?'<div id="duelSoloScene"'+(phase==='reveal'?' class="hidden"':'')+'></div>':'')+(phase==='end'?finishMountain(finalists,duelFinishHeadline(r)+finishPodium(finalists))+duelFinishDetails(r,'strips'):
     '<div class="duelLivePrompt"><div class="duelLiveMeta"><small class="duelRoundPoints"><b>'+score+'</b> נק׳</small><div class="duelInRun" aria-label="ההתקדמות שלי">'+liveRoundStrip(r)+'</div></div><div class="qp"><div class="qhead"><div><span class="pill">שאלה '+(r.i+1)+' מתוך 7</span><p class="liveQuestion">'+esc(questionDisplay(q))+'</p></div>'+(phase==='play'?'<div class="ring" aria-label="זמן משותף"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bgc" cx="38" cy="38" r="32"/><circle class="fg" id="liveArc" cx="38" cy="38" r="32" stroke-dasharray="201.06"/></svg><b class="px" id="liveClock">25</b></div>':'')+'</div>'+liveForm+'</div></div>')+
    '<p id="liveMsg" role="status"></p><p id="liveStatus" role="status"></p><div id="livePlayers" class="duo"></div>'+
    (phase==='play'?'<button class="ghost" id="liveSkip">לוותר על השאלה</button>':
    phase==='reveal'?'<button id="liveNext">לשאלה הבאה</button>':duelFinishDetails(r)+'<button class="ghost" id="duelAddFriend">לשלוח בקשת חברות</button><p id="duelFriendStatus" role="status"></p>')+
    '<button id="liveBack" class="ghost">לחברתי</button></div>');
-  if(phase==='play'||phase==='reveal'&&!reducedMotion()){
+  if(phase==='play'||phase==='reveal'){
    const own=liveScore((myTurns||[]).slice(0,r.i));
    S.menu=false;S.fol=0;climbers([{n:myName||'אתם',s:own}]);
    mount($('duelSoloScene'),118);
@@ -3276,16 +3309,11 @@ function renderLiveDuel(r){
      if(LOOKS[opponentLook])S.cl[1].look=opponentLook;
      const entries=[myTurns?.[r.i],oppTurns[r.i]].map((t,k)=>{
       const scored=k?oppGain:gain;
-      return S.cl[k].n+' · '+(scored?(t?.a?t.a+' · ':'')+(TIERS[t?.t]?.n||'')+' · +'+fmt(alt(scored))+' מ׳':'בלי תוספת גובה');
+      const tier=TIERS[t?.t];
+      return {text:S.cl[k].n+' · '+(scored?(t?.a?t.a+' · ':'')+(tier?.n||'')+' · +'+fmt(alt(scored))+' מ׳':'בלי תוספת גובה'),color:tier?.c};
      });
-     soloScene.classList.remove('hidden');surface.classList.add('solo-climb');
-     const animKey=liveViewKey;
-     fullClimb('ראש בראש · שאלה '+(r.i+1),entries,
-      Math.max(900,Math.round(Math.max(gain,oppGain)/55*1000)+300),()=>{
-       if(liveViewKey!==animKey||!surface.isConnected)return;
-       soloScene.classList.add('hidden');surface.classList.remove('solo-climb');
-       next.disabled=liveBusy||!!(duelRoom?.host?duelRoom.host_ready:duelRoom?.guest_ready);
-      });
+     soloScene.classList.remove('hidden');
+     fullClimb('ראש בראש · שאלה '+(r.i+1),entries,0,null,true,next);
      S.cl[0].s=own+gain;S.cl[1].s=opp+oppGain;
      if(gain)burst(0,15,['#ffd878','#fbeabd','#a6e070']);
      if(oppGain)burst(1,15,['#ffd878','#fbeabd','#a6e070']);
@@ -3298,7 +3326,7 @@ function renderLiveDuel(r){
    bindAnswerField($('liveAnswer'),()=>duelRoom?.i===r.i&&livePhase(duelRoom)==='play'&&!liveBusy?q:null);
   }else if(phase==='reveal')$('liveNext').onclick=()=>liveAction('next',r.i);
   else {
-   paintDuelLooks($('setup').querySelector('.finishPodium'));
+   paintDuelLooks($('setup').querySelector('.finishMountain'));
    bindRematch(r,$('liveMsg'));
    $('duelShareResult').onclick=()=>shareDuelFinish(r,$('liveMsg'));
    const add=$('duelAddFriend'), status=$('duelFriendStatus');
@@ -3318,7 +3346,7 @@ function renderLiveDuel(r){
   $('liveBack').onclick=returnSocial;
   clearInterval(liveTick);liveTick=phase==='play'?setInterval(liveClock,200):null;
  }
- const cards=liveCards(r);
+ const cards=phase==='end'?'':liveCards(r);
  const players=$('livePlayers');
  if(players.dataset.rendered!==cards){
   players.innerHTML=cards;players.dataset.rendered=cards;paintDuelLooks(players);
@@ -3338,7 +3366,7 @@ function renderLiveDuel(r){
  const waiting=phase==='play'&&(!!mine||!(r.ms_left>0));
  if(waiting&&!surface.classList.contains('waiting')&&document.activeElement===$('liveAnswer'))$('liveAnswer').blur();
  surface.classList.toggle('waiting',waiting);
- if($('liveNext'))$('liveNext').disabled=ready||liveBusy||surface.classList.contains('solo-climb');
+ if($('liveNext'))$('liveNext').disabled=ready||liveBusy;if($('climbNext')){$('climbNext').disabled=ready||liveBusy;$('climbNext').textContent=ready?'מחכים לשחקן השני…':'לשאלה הבאה';}
  liveClock();
  if(phase==='end'){clearInterval(duelInterval);duelInterval=null;void syncTrophyHistory(true);void refreshTrophyMap(true)}
 }
@@ -3853,15 +3881,15 @@ function render(r){
    $('groupChatForm').onsubmit=async e=>{e.preventDefault();const f=$('groupChatInput'),b=f.value.trim();if(!b)return;const data=await action('chat',{body:b});if(data&&!data.error&&f.isConnected&&f.value.trim()===b)f.value='';};
   }else if(r.phase==='done'){
    const top=Math.max(...r.players.map(f=>f.points)), leaders=r.players.filter(f=>f.points===top);
-   frame('<h3>'+(leaders.length>1?'תיקו':leaders[0].me?'ניצחת!':esc(leaders[0].name)+' ניצח/ה')+'</h3>'+finishPodium(r.players)+'<div id="groupTrack"></div><small>משחק חברים · ללא גביעים</small>');
-   paintDuelLooks($('setup').querySelector('.finishPodium'));
+   frame(finishMountain(r.players,'<header class="duelFinishHead"><small>חדר חברים · תוצאות</small><h3>'+(leaders.length>1?'תיקו':leaders[0].me?'ניצחת!':esc(leaders[0].name)+' ניצח/ה')+'</h3></header>'+finishPodium(r.players))+'<small>משחק חברים · ללא גביעים</small>');
+   paintDuelLooks($('setup').querySelector('.finishMountain'));
   }else{
    const q=question(r.question);
    if(!q){frame('<h3>אין שאלה זמינה</h3><p>פתחו את הקישור בגרסה העדכנית של צפריר.</p>');return;}
    if(r.phase==='reveal'){frame('<div id="groupClimbScene" class="hidden"></div><div class="qp"><span class="pill">שאלה '+(r.round+1)+' מתוך 7</span><h3>'+esc(questionDisplay(q))+'</h3></div><div id="groupTrack"></div><div id="groupScores"></div><p id="groupTimer" aria-live="off"></p>');
     const runners=r.players.map(f=>({f,gain:Math.min(f.points,TIERS[f.tier]?.p||0)}));
     const highest=Math.max(0,...runners.map(x=>x.gain));
-    if(highest&&!reducedMotion()&&r.remaining>450){
+    if(r.remaining>0){
      document.activeElement?.blur();S.menu=false;S.fol=Math.max(0,runners.findIndex(x=>x.f.me));
      climbers(runners.map(({f,gain})=>({n:f.name,s:f.points-gain})));
      runners.forEach(({f},i)=>{
@@ -3871,10 +3899,8 @@ function render(r){
      const stage=$('groupClimbScene');stage.classList.remove('hidden');mount(stage,118);
      $('sceneWrap').classList.remove('hidden');$('ov').replaceChildren();
      runners.forEach(({f},i)=>{S.cl[i].s=f.points});
-     fullClimb('חדר חברים · שאלה '+(r.round+1),runners.map(({f,gain})=>f.name+' · '+
-      (gain?(f.answer?f.answer+' · ':'')+TIERS[f.tier].n+' · +'+fmt(alt(gain))+' מ׳':'בלי תוספת גובה')),
-      Math.min(r.remaining-100,Math.max(850,Math.round(highest/55*1000)+300)),
-      ()=>{if(screen===k&&stage.isConnected)stage.classList.add('hidden')},true);
+     fullClimb('חדר חברים · שאלה '+(r.round+1),runners.map(({f,gain})=>({text:f.name+' · '+
+      (gain?(f.answer?f.answer+' · ':'')+TIERS[f.tier].n+' · +'+fmt(alt(gain))+' מ׳':'בלי תוספת גובה'),color:TIERS[f.tier]?.c})),0,null,true);
     }
    }
    else {
@@ -3937,7 +3963,7 @@ async function inbox(){
  for(const b of node.querySelectorAll('[data-group-decline]'))b.onclick=async()=>{b.disabled=true;await rpc('decline',b.dataset.groupDecline);await inbox();if(b.isConnected)b.disabled=false;};
 }
 function picker(target=null){
- stop();stopDuelView();frame('<h3>לשחק עם חברים</h3><p>פותחים חדר, מזמינים חברים ומתחילים כשכולם בפנים.</p><label>מספר מקומות <select id="groupCapacity"><option>2</option><option>3</option><option selected>4</option></select></label><button id="groupNew">לפתוח חדר</button><form id="groupJoin"><label>קיבלתם קישור? <input class="tin" id="groupJoinInput" placeholder="הדביקו קישור לחדר" aria-label="קישור לחדר"></label><button type="submit" class="ghost">להצטרף</button></form><button id="groupRanked" class="ghost">ראש־בראש רגיל · גביעים</button>');
+ stop();stopDuelView();frame('<h3>ראש בראש עם חברים</h3><p>בחרו כמה שחקנים, שלחו קישור והתחילו כשכולם בחדר.</p><label>מספר מקומות <select id="groupCapacity"><option>2</option><option>3</option><option selected>4</option></select></label><button id="groupNew">לפתוח חדר</button><form id="groupJoin"><label>קיבלתם קישור? <input class="tin" id="groupJoinInput" placeholder="הדביקו קישור לחדר" aria-label="קישור לחדר"></label><button type="submit" class="ghost">להצטרף</button></form><button id="groupRanked" class="ghost">ראש־בראש רגיל · גביעים</button>');
  $('groupRanked').onclick=duelHome;
  $('groupNew').onclick=async()=>{const b=$('groupNew');b.disabled=true;const created=await rpc('create',null,{cap:+$('groupCapacity').value,...(target?{target}:{})});if(!b.isConnected)return;if(created.error){b.disabled=false;say(err(created.error));return;}
   watch(created);if(target)say(created.host?'ההזמנה נשלחה.':'הצטרפת לחדר של החבר.');
