@@ -35,7 +35,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ember);outline-
 @keyframes bootStep{to{transform:translate(9px,-7px)}}
 @media(prefers-reduced-motion:reduce){#bootClimber{animation:none}}
 :root[data-reduce-motion="true"] #bootClimber{animation:none}
-:root[data-text-large="true"] .qhead h2,:root[data-text-large="true"] #qt,:root[data-text-large="true"] .liveQuestion{font-size:clamp(30px,8vw,46px)}
+:root[data-text-large="true"] .qhead h2,:root[data-text-large="true"] #qt,:root[data-text-large="true"] 
+.liveTrack{height:76px;position:relative;display:block;overflow:hidden;width:100%;border-radius:10px;background:linear-gradient(0deg,#263743 1px,transparent 1px) 0 0/100% 12px,linear-gradient(165deg,#162f3e,#0c1423)}
+.liveAvatar{position:absolute;inset-inline:0;bottom:2px;display:grid;place-items:center;transform:translateY(var(--to))}
+.duelRise .liveAvatar.hasGain{animation:duelRise .68s ease-out both}
+@keyframes duelRise{from{transform:translateY(var(--from))}66%{transform:translateY(calc(var(--to) - 6px))}to{transform:translateY(var(--to))}}
+.duelWinner{outline:2px solid #f2c46d;animation:duelWinner .6s ease-out both}
+@keyframes duelWinner{0%{scale:.95}65%{scale:1.015;box-shadow:0 0 18px #f2c46d66}100%{scale:1}}
+.liveNotice{padding:7px 10px;border-radius:9px;color:#ffe29b;background:#47371f;animation:duelNotice .38s ease-out both}
+@keyframes duelNotice{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+html[data-reduce-motion=true] .duelRise .liveAvatar,html[data-reduce-motion=true] .duelWinner,html[data-reduce-motion=true] .liveNotice{animation:none!important}
+.liveQuestion{font-size:clamp(30px,8vw,46px)}
 :root[data-text-large="true"] .hubTitle p,:root[data-text-large="true"] .mode span,:root[data-text-large="true"] .settingsLine label{font-size:17px}
 .settingsGrid{display:grid;gap:12px}
 .settingsLine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px}
@@ -1312,7 +1322,7 @@ async function joinDuel(code,msg){
  if(room.error){if(msg)msg.textContent=duelError(room.error);else{duelHome();$('cMsg').textContent=duelError(room.error)}return}
  watchDuelRoom(room);
 }
-function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','19');return url.href}
+function duelLink(code){const url=new URL('./',location.href);url.searchParams.set('duel',code);if(DUEL_V5.length)url.searchParams.set('v','20');return url.href}
 function showDuelLink(code){
  const link=duelLink(code),input=$('inviteLink'),note=$('roomMsg');
  if(!input||!note)return;
@@ -1364,9 +1374,9 @@ function refreshDuelRoom(room){
  }
  showDuelLobby(room);
 }
-let liveViewKey='',liveUntil=0,liveTick=null,liveBusy=false;
+let liveViewKey='',liveMotionKey='',liveUntil=0,liveTick=null,liveBusy=false;
 function stopLiveDuel(){
- clearInterval(liveTick);liveTick=null;liveViewKey='';liveUntil=0;liveBusy=false;
+ clearInterval(liveTick);liveTick=null;liveViewKey='';liveMotionKey='';liveUntil=0;liveBusy=false;
 }
 function livePhase(r){return r.state==='finished'?'end':r.reveal?'reveal':'play'}
 function liveScore(turns){return turns.reduce((s,x)=>s+(TIERS[x.t]?.p||0),0)}
@@ -1379,9 +1389,12 @@ function liveCards(r){
  const phase=livePhase(r);
  return [[r.host_name,r.host_turns,r.host_sent,r.host_ready,r.host,r.host?r.host_look||getProfile().look:r.host_look],
          [r.guest_name,r.guest_turns,r.guest_sent,r.guest_ready,!r.host,!r.host?r.guest_look||getProfile().look:r.guest_look]].map(([n,turns,sent,ready,mine,look])=>{
-  const turn=turns[r.i];
-  const result=phase==='play'?(sent?'ענה ✓':'עונה…'):turn?.t>=0?escapeDuelAnswer(turn.a,turn.t):'בלי תשובה · 0 נק׳';
-  return '<div class="card livePlayer">'+duelLook(look)+'<b>'+esc(n)+(mine?' (אתם)':'')+'</b><span>'+liveScore(turns)+' נק׳</span><small>'+result+(phase==='reveal'&&ready?' · מוכן ✓':'')+'</small></div>';
+  const turn=turns[r.i],score=liveScore(turns),previous=phase==='play'?score:liveScore(turns.slice(0,r.i));
+  const theirScore=liveScore(r.host_turns===turns?r.guest_turns:r.host_turns);
+  const lift=v=>Math.min(30,Math.sqrt(Math.max(0,v)/700)*30).toFixed(2);
+  const winner=phase==='end'&&score>theirScore;
+  const result=phase==='play'?(sent?'סיים תור ✓':'עונה…'):turn?.t>=0?escapeDuelAnswer(turn.a,turn.t):'בלי תשובה · 0 נק׳';
+  return '<div class="card livePlayer'+(winner?' duelWinner':'')+'"><span class="liveTrack" style="--from:-'+lift(previous)+'px;--to:-'+lift(score)+'px"><span class="liveAvatar'+(score>previous?' hasGain':'')+'">'+duelLook(look)+'</span></span><b>'+esc(n)+(mine?' (אתם)':'')+'</b><span>'+score+' נק׳</span><small>'+result+(phase==='reveal'&&ready?' · מוכן ✓':'')+(winner?' · ניצחון 🏆':'')+'</small></div>';
  }).join('');
 }
 function escapeDuelAnswer(a,t){return esc(a)+' · +'+TIERS[t].p}
@@ -1452,11 +1465,21 @@ function renderLiveDuel(r){
   clearInterval(liveTick);liveTick=phase==='play'?setInterval(liveClock,200):null;
  }
  const cards=liveCards(r);
- if($('livePlayers').dataset.rendered!==cards){const players=$('livePlayers');players.innerHTML=cards;players.dataset.rendered=cards;paintDuelLooks(players)}
- const mine=r.host?r.host_sent:r.guest_sent,ready=r.host?r.host_ready:r.guest_ready;
- const status=phase==='play'?(mine?'התשובה נשמרה. מחכים לשחקן השני.':'התשובות ייחשפו ביחד.'):
-             phase==='reveal'?(ready?'מחכים שהשחקן השני יעבור לשאלה הבאה.':'שניכם עניתם או שהזמן נגמר. ממשיכים כשתהיו מוכנים.'):'';
- if($('liveStatus').textContent!==status)$('liveStatus').textContent=status;
+ const players=$('livePlayers');
+ if(players.dataset.rendered!==cards){
+  players.innerHTML=cards;players.dataset.rendered=cards;paintDuelLooks(players);
+  players.classList.remove('duelRise');
+  if(phase!=='play'&&liveMotionKey!==r.code+':'+r.i){
+   liveMotionKey=r.code+':'+r.i;
+   if(!reducedMotion())players.classList.add('duelRise');
+  }
+ }
+ const mine=r.host?r.host_sent:r.guest_sent,other=r.host?r.guest_sent:r.host_sent,ready=r.host?r.host_ready:r.guest_ready;
+ const status=phase==='play'?(mine&&!other?'סיימתם ראשונים! מחכים לשחקן השני.':other&&!mine?'היריב סיים את התור לפניכם. עדיין אפשר לענות.':'התשובות ייחשפו ביחד.'):
+             phase==='reveal'?(ready?'מחכים שהשחקן השני יעבור לשאלה הבאה.':'שניכם סיימתם או שהזמן נגמר. ממשיכים כשתהיו מוכנים.'):'';
+ const liveStatus=$('liveStatus');
+ if(liveStatus.textContent!==status)liveStatus.textContent=status;
+ liveStatus.classList.toggle('liveNotice',phase==='play'&&!!mine!==!!other);
  if($('liveNext'))$('liveNext').disabled=ready||liveBusy;
  liveClock();
  if(phase==='end'){clearInterval(duelInterval);duelInterval=null}
