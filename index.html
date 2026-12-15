@@ -1085,7 +1085,7 @@ td.s{font-weight:700;text-align:end}
   <div class="hubTitle"><h2>חברתי</h2><p>ראש בראש משני טלפונים, או פינג׳אן סביב טלפון אחד.</p></div>
   <div class="modes"><button class="mode" id="bDuel" disabled><b>ראש בראש</b><span>שני שחקנים באותו סיבוב, שאלה־שאלה.</span><i>2 שחקנים</i></button><button class="mode" id="bParty" disabled><b>פינג'אן רותח</b><span>מעבירים את הטלפון במעגל. הפינג'אן רותח בזמן אקראי, ומי שמחזיק אותו נכווה.</span><i>3–10 שחקנים</i></button></div>
   <button type="button" class="mode hidden" id="groupLaunch"><b>ראש בראש עם חברים</b><span>2–4 שחקנים ביחד · בלי גביעים</span></button><div class="sec card hidden" id="groupInbox" aria-label="חדרים והזמנות"></div>
-  <details class="sec card socialRank" id="duelHistoryPanel"><summary>משחקים קודמים</summary><p id="duelHistoryStatus" role="status"></p><div id="duelHistoryList"></div></details>
+  <details class="sec card socialRank" id="duelHistoryPanel"><summary>משחקים קודמים</summary><p id="duelHistoryStatus" role="status"></p><div id="duelHistoryList"></div><button type="button" class="ghost hidden" id="personalHistoryMore">עוד משחקים</button></details>
   <div class="sec card hidden" id="duelNotices"></div><div class="sec card" id="friendsBox"><h4>חברים</h4><p>טוען…</p></div>
 </section>
 <section id="clan" class="hidden">
@@ -1148,7 +1148,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 67</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 68</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -2965,7 +2965,7 @@ async function syncTrophyHistory(force=false){
  try{
   const list=await duelRPC('history');
   if(me!==player||!Array.isArray(list))return;
-  trophyBatch(list.map(x=>({mode:'online-duel',official:true,complete:true,code:x.match_id,playedAt:x.played_at,mine:x.mine,theirs:x.theirs})));
+  trophyBatch(list.filter(x=>!x.technical).map(x=>({mode:'online-duel',official:true,complete:true,code:x.match_id,playedAt:x.played_at,mine:x.mine,theirs:x.theirs})));
  }finally{trophyHistoryPending=false}
 }
 function foundMapSecrets(){const v=ls.get(MAP_SECRETS);return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}
@@ -3534,6 +3534,7 @@ function refreshDuelRoom(room){
  if(duelRoom?.code===room.code&&room.synced&&room.rev<duelRoom.rev)return;
  duelRoom=room;
  if(room.synced&&(room.state==='playing'||room.state==='finished')){renderLiveDuel(room);return}
+ if(['cancelled','declined'].includes(room.state)){clearInterval(duelInterval);duelInterval=null;}
  if(liveViewKey)stopLiveDuel();const playingHere=G?.code===room.code&&G?.mode==='duel';
  if(playingHere){
   if(room.state==='cancelled'&&$('end').classList.contains('hidden')){clearInterval(duelInterval);stopT();G=null;showDuelLobby(room);return}
@@ -3726,6 +3727,11 @@ function finishPodium(players){
   }).join('')+'</ol></section>';
 }
 function duelFinishHeadline(r){
+ if(r.technical){
+  const why=r.technical_reason==='left'?(r.won?'היריב יצא מהמשחק.':'יצאת מהמשחק.'):(r.won?'היריב התנתק.':'החיבור שלך למשחק נותק.');
+  const mine=Number((r.host?r.host_result:r.guest_result)?.s)||0,other=Number((r.host?r.guest_result:r.host_result)?.s)||0;
+  return '<header class="duelFinishHead"><small>ראש בראש · תוצאה טכנית</small><h3>'+(r.won?'ניצחת ניצחון טכני':'הפסדת טכנית')+'</h3><p>'+why+' לא חולקו גביעים.</p><b>הניקוד בפועל: '+fmt(mine)+' לך · '+fmt(other)+' ליריב</b></header>';
+ }
  const m=duelFinishModel(r,[]),win=m.diff===0?'תיקו בפסגה!':(m.diff>0)===r.host?'ניצחת!':'היריב ניצח';
  const distance=Math.abs(alt(m.diff)).toLocaleString('he-IL');
  return '<header class="duelFinishHead"><small>ראש בראש · תוצאות</small><h3>'+win+'</h3><p>'+(m.diff===0?'שניכם סיימתם באותו גובה':esc(m.diff>0?r.host_name:r.guest_name)+' הגיע/ה '+distance+' מ׳ גבוה יותר · פער של '+Math.abs(m.diff)+' נק׳')+'</p></header>';
@@ -3776,12 +3782,12 @@ function renderLiveDuel(r){
   const myTurns=r.host?r.host_turns:r.guest_turns;
   const finalists=phase==='end'?[{name:r.host_name,look:r.host_look,me:r.host,points:duelFinishModel(r,[]).hs},{name:r.guest_name,look:r.guest_look,me:!r.host,points:duelFinishModel(r,[]).gs}]:[];
   const score=fmt(liveScore((myTurns||[]).slice(0,r.i+(phase==='reveal'?1:0))));
-  setup('<div class="duelScreen '+phase+'">'+(phase==='play'||phase==='reveal'?'<div id="duelSoloScene"'+(phase==='reveal'?' class="hidden"':'')+'></div>':'')+(phase==='end'?finishMountain(finalists,duelFinishHeadline(r)+finishPodium(finalists))+duelFinishDetails(r,'strips'):
+  setup('<div class="duelScreen '+phase+'">'+(phase==='play'||phase==='reveal'?'<div id="duelSoloScene"'+(phase==='reveal'?' class="hidden"':'')+'></div>':'')+(phase==='end'?finishMountain(finalists,duelFinishHeadline(r)+(r.technical?'':finishPodium(finalists)))+duelFinishDetails(r,'strips'):
     '<div class="duelLivePrompt"><div class="duelLiveMeta"><small class="duelRoundPoints"><b>'+score+'</b> נק׳</small><div class="duelInRun" aria-label="ההתקדמות שלי">'+liveRoundStrip(r)+'</div></div><div class="qp"><div class="qhead"><div><span class="pill">שאלה '+(r.i+1)+' מתוך 7</span><p class="liveQuestion">'+esc(questionDisplay(q))+'</p></div>'+(phase==='play'?'<div class="ring" aria-label="זמן משותף"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="bgc" cx="38" cy="38" r="32"/><circle class="fg" id="liveArc" cx="38" cy="38" r="32" stroke-dasharray="201.06"/></svg><b class="px" id="liveClock">25</b></div>':'')+'</div>'+liveForm+'</div></div>')+
    '<p id="liveMsg" role="status"></p><p id="liveStatus" role="status"></p><div id="livePlayers" class="duo"></div>'+
    (phase==='play'?'<button class="ghost" id="liveSkip">לוותר על השאלה</button>':
    phase==='reveal'?'<button id="liveNext">לשאלה הבאה</button>':duelFinishDetails(r)+'<button class="ghost" id="duelAddFriend">לשלוח בקשת חברות</button><p id="duelFriendStatus" role="status"></p>')+
-   '<button id="liveBack" class="ghost">לחברתי</button></div>');
+   '<button id="liveBack" class="ghost">'+(phase==='end'?'לחברתי':'לפרוש מהמשחק')+'</button></div>');
   if(phase==='play'||phase==='reveal'){
    const own=liveScore((myTurns||[]).slice(0,r.i));
    S.menu=false;S.fol=0;climbers([{n:myName||'אתם',s:own}]);
@@ -3823,7 +3829,19 @@ function renderLiveDuel(r){
    $('duelShareResult').onclick=()=>shareDuelFinish(r,$('liveMsg'));
    bindOpponentFriend($('duelAddFriend'),$('duelFriendStatus'),()=>duelRPC('friend_request',r.code));
   }
-  $('liveBack').onclick=returnSocial;
+  $('liveBack').onclick=phase==='end'?returnSocial:async()=>{
+   const button=$('liveBack'),id=r.code,e=duelEpoch;if(!button||button.disabled)return;
+   if(!button.dataset.confirmUntil||Number(button.dataset.confirmUntil)<Date.now()){
+    const limit=Date.now()+5000;button.dataset.confirmUntil=String(limit);button.textContent='לאשר פרישה';
+    setTimeout(()=>{if(button.isConnected&&button.dataset.confirmUntil===String(limit)){delete button.dataset.confirmUntil;button.textContent='לפרוש מהמשחק';}},5000);
+    return;
+   }
+   button.disabled=true;
+   const left=await duelRPC('leave_play',id);
+   if(e!==duelEpoch||duelRoom?.code!==id)return;
+   if(left.error){button.disabled=false;if($('liveMsg'))$('liveMsg').textContent=duelError(left.error);return;}
+   returnSocial();
+  };
   clearInterval(liveTick);liveTick=phase==='play'?setInterval(liveClock,200):null;
  }
  const cards=phase==='end'?'':liveCards(r);
@@ -3913,21 +3931,40 @@ function bindRematch(room,msg){
   watchDuelRoom(next);
  };
 }
-async function refreshDuelHistory(){
- const panel=$('duelHistoryPanel'),status=$('duelHistoryStatus'),list=$('duelHistoryList');
- if(!panel?.open||!status||!list)return;
- status.textContent='טוען תוצאות…';
- const entries=await duelRPC('history');
- if(!Array.isArray(entries)){status.textContent='ההיסטוריה לא זמינה כרגע. נסו שוב בעוד רגע.';return}
- status.textContent=entries.length?'עד 50 המשחקים האחרונים שהסתיימו.':'עדיין אין משחקים שהסתיימו.';
- const date=new Intl.DateTimeFormat('he-IL',{dateStyle:'medium',timeZone:'Asia/Jerusalem'});
- list.innerHTML=entries.map(m=>{
-  const stamp=new Date(m.played_at);
-  const label=m.mine===m.theirs?'תיקו':m.mine>m.theirs?'ניצחת':'הפסדת';
-  return `<div class="card" style="padding:9px 12px;margin:6px 0"><strong>מול ${esc(m.opponent||'שחקן')}</strong> · ${label}<br><small>${Number.isFinite(+stamp)?date.format(stamp):''} · אתה ${esc(m.mine)} : ${esc(m.theirs)} היריב</small></div>`;
- }).join('');
+let historyCursor=null,historySeq=0,historyBusy=false;
+async function refreshDuelHistory(more=false){
+ const panel=$('duelHistoryPanel'),status=$('duelHistoryStatus'),list=$('duelHistoryList'),button=$('personalHistoryMore');
+ if(!panel?.open||!status||!list||!button||(more===true&&(historyBusy||!historyCursor)))return;
+ const append=more===true,c=append?historyCursor:null,seq=++historySeq;
+ if(!append){historyCursor=null;list.replaceChildren()}
+ historyBusy=true;button.disabled=true;status.textContent='טוען תוצאות…';
+ try{
+  if(mode!=='supa'||!sb)throw Error('offline');
+  const {data,error}=await sb.rpc('tsafrir_personal_history',{p_before:c?.played_at??null,p_key:c?.page_key??null});
+  if(seq!==historySeq)return;
+  if(error||!Array.isArray(data))throw Error('history');
+  const date=new Intl.DateTimeFormat('he-IL',{dateStyle:'medium',timeZone:'Asia/Jerusalem'});
+  status.textContent=data.length?'מוצגים משחקים מקוונים שנשמרו.':append?'אין עוד משחקים.':'עדיין אין משחקים מקוונים שהסתיימו ונשמרו.';
+  const page=data.slice(0,20);
+  const markup=page.map(m=>{
+   const players=Array.isArray(m.players)?m.players:[],you=players.find(x=>x.mine),top=Math.max(...players.map(x=>Number(x.score)||0));
+   const tied=players.filter(x=>x.score===top).length>1;
+   const technical=['left','disconnected'].includes(m.technical_reason);
+   const result=technical?(m.won?'ניצחון טכני':'הפסד טכני'):!you?'':you.score===top?(tied?'תיקו במקום הראשון':'ניצחת'):'הפסדת';
+   const stamp=new Date(m.played_at),kind=m.kind==='ranked'?'ראש בראש · גביעים':m.kind==='group'?'משחק חברים':'ראש בראש';
+   return `<article class="card" style="padding:9px 12px;margin:7px 0"><strong>${kind}</strong> · ${result}<br><small>${Number.isFinite(+stamp)?date.format(stamp):''}${technical?' · '+(m.technical_reason==='left'?'עזיבת משחק':'ניתוק מהמשחק'):''}</small>
+    <ul style="padding-inline-start:18px;margin:7px 0 2px">${players.map(p=>`<li>${esc(p.name||'שחקן')}${p.mine?' (אתם)':''}: <b>${Number.isFinite(p.score)?esc(p.score)+' נק׳':'אין ניקוד שמור'}</b></li>`).join('')}</ul></article>`;
+  }).join('');
+  list.insertAdjacentHTML('beforeend',markup);
+  historyCursor=data.length>20?page.at(-1):null;
+  button.classList.toggle('hidden',!historyCursor);
+ }catch{
+  if(seq===historySeq){status.textContent='לא הצלחנו לטעון. אפשר לסגור ולפתוח את הרשימה מחדש.';if(!append)button.classList.add('hidden')}
+ }finally{if(seq===historySeq){historyBusy=false;button.disabled=false}}
 }
-$('duelHistoryPanel')?.addEventListener('toggle',refreshDuelHistory);
+$('duelHistoryPanel')?.addEventListener('toggle',()=>refreshDuelHistory());
+$('personalHistoryMore')?.addEventListener('click',()=>refreshDuelHistory(true));
+
 async function refreshDuelList(){
  if(mode!=='supa'||!CATS.length||document.hidden||$('social').classList.contains('hidden'))return;
  const seq=++duelListSerial;
