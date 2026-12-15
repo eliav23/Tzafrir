@@ -818,6 +818,14 @@ html:has(#sceneWrap.climb-full),body:has(#sceneWrap.climb-full){overflow:hidden;
 .climb-compare small{font-size:clamp(10px,3.05vw,13px);line-height:1.16;margin:2px 0;display:block}
 .climb-compare .climb-result-gap{color:#ffebae;font-weight:800}
 </style>
+<style>
+.clanComposer #clanOpenGame{display:block;width:100%;margin:0 0 6px;border:1px solid #829bc9;background:#243e61;color:#fff1cb;font-weight:750;min-height:40px}
+.clanComposer #clanOfferPicker{margin:6px 0;padding:8px;background:#14263d;border:1px solid #7997be66;border-radius:9px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px;align-items:center}
+.clanComposer #clanOfferPicker [hidden],.clanComposer #clanOfferPicker[hidden]{display:none!important}
+.clanComposer #clanOfferPicker label{font-size:12px}
+.clanComposer #clanOfferPicker select{max-width:100%;min-width:0;border-radius:6px;padding:5px;min-height:32px;background:#21344f;color:#faf9f6;border:1px solid #6387ab}
+.clanComposer #clanPostOffer{grid-column:1/-1;min-height:37px;margin:0}
+</style>
 <style data-clan-clouds>/* Optional pure-decoration wrapper. No existing IDs/actions replaced. */
 #clanDiscover.clanCloudDiscover {
   position:relative;
@@ -1122,7 +1130,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 65</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 66</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -4496,8 +4504,9 @@ document.addEventListener('tz-profile-ready',receiveLink);
 void receiveLink();void receiveFriend();
 // Private clan chats. They do not use the public, legacy clan code as authorization.
 const clanLaunch=$('clanChatLaunch');
-let clanEpoch=0, clanTick=null;
-function leaveClanView(){clanEpoch++;clearInterval(clanTick);clanTick=null;}
+let clanEpoch=0, clanTick=null, clanOfferTick=null;
+const clanPendingOffers=new Map();
+function leaveClanView(){clanEpoch++;clearInterval(clanTick);clearInterval(clanOfferTick);clanTick=null;clanOfferTick=null;}
 async function crpc(op,tid=null,data={}){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
  try{const r=await sb.rpc('tsafrir_clan_chat',{op,tid,payload:{name:myName||'מכניסט',...data}});return r.error?{error:'network'}:r.data||{error:'network'};}catch{return {error:'network'};}
@@ -4598,8 +4607,8 @@ async function showClan(id){
  if(data.error){clanSayStatus(clanError(data.error));return;}
  if(window.tzClanDirectory)window.tzClanDirectory.activeThread=id;
  clanFrame('<div class="clanNativeChat"><header class="clanChatHeader"><h3>'+esc(data.label)+'</h3><small id="clanMemberCount"></small><button type="button" class="ghost" id="clanChatList">כל הצ׳אטים</button></header><div id="clanChatLog" role="log" aria-label="צ׳אט הקלאן"></div>'+
- '<div class="clanComposer"><div class="clanStickers hidden" id="clanStickers" aria-label="סטיקרים">'+CLAN_STICKERS.map(([symbol,name],i)=>'<button type="button" class="ghost" data-clan-sticker="'+i+'" aria-label="לשלוח '+esc(name)+'">'+symbol+'</button>').join('')+'</div><form id="clanChatForm"><button type="button" class="ghost" id="clanStickerToggle" aria-label="סטיקרים" aria-controls="clanStickers" aria-expanded="false">☺</button><input id="clanSay" class="tin" maxlength="180" aria-label="הודעה" placeholder="הודעה לקלאן" enterkeyhint="send"><button type="submit" aria-label="לשלוח הודעה">שלח</button></form></div></div>'+
- '<details class="clanChatActions"><summary>פעולות בקלאן</summary><label>סוג משחק <select id="clanGameMode"><option value="casual">חברים · ללא גביעים</option><option value="ranked">ראש בראש · גביעים</option></select></label><label id="clanGameCapLabel">שחקנים <select id="clanGameCap"><option>2</option><option>3</option><option selected>4</option></select></label><button id="clanOpenGame">להציע משחק לקלאן</button>'+(data.owner?'<details><summary>להזמין חברים לצ׳אט</summary><div id="clanInviteChoices"></div></details>':'<button class="ghost" id="clanLeaveChat">לצאת מהצ׳אט</button>')+'</details>');
+ '<div class="clanComposer"><button type="button" class="ghost" id="clanOpenGame" aria-controls="clanOfferPicker" aria-expanded="false">להציע משחק</button><div id="clanOfferPicker" hidden><label for="clanOfferMode">סוג המשחק</label><select id="clanOfferMode"><option value="ranked">ראש בראש · על גביעים</option><option value="casual">חברים · בלי גביעים</option></select><label for="clanOfferCap" hidden>מספר שחקנים</label><select id="clanOfferCap" hidden><option>2</option><option>3</option><option selected>4</option></select><button id="clanPostOffer" type="button">לשלוח לצ׳אט</button></div><div class="clanStickers hidden" id="clanStickers" aria-label="סטיקרים">'+CLAN_STICKERS.map(([symbol,name],i)=>'<button type="button" class="ghost" data-clan-sticker="'+i+'" aria-label="לשלוח '+esc(name)+'">'+symbol+'</button>').join('')+'</div><form id="clanChatForm"><button type="button" class="ghost" id="clanStickerToggle" aria-label="סטיקרים" aria-controls="clanStickers" aria-expanded="false">☺</button><input id="clanSay" class="tin" maxlength="180" aria-label="הודעה" placeholder="הודעה לקלאן" enterkeyhint="send"><button type="submit" aria-label="לשלוח הודעה">שלח</button></form></div></div>'+
+ '<details class="clanChatActions"><summary>פעולות בקלאן</summary>'+(data.owner?'<details><summary>להזמין חברים לצ׳אט</summary><div id="clanInviteChoices"></div></details>':'<button class="ghost" id="clanLeaveChat">לצאת מהצ׳אט</button>')+'</details>');
  $('clanChatList').onclick=()=>void clanList(false);
  window.tzClanChatMounted?.({id,data,frame:$('clanChatPane')});
  function refresh(data){
@@ -4629,7 +4638,7 @@ async function showClan(id){
  let sending=false;
  const composer=$('clanChatForm'),field=$('clanSay'),send=composer.querySelector('[type=submit]'),stickers=$('clanStickers'),toggle=$('clanStickerToggle');
  const setStickers=open=>{stickers.classList.toggle('hidden',!open);toggle.setAttribute('aria-expanded',String(open));};
- toggle.onclick=()=>setStickers(stickers.classList.contains('hidden'));
+ toggle.onclick=()=>{const choices=$('clanOfferPicker');if(choices&&!choices.hidden){choices.hidden=true;$('clanOpenGame').setAttribute('aria-expanded','false');}setStickers(stickers.classList.contains('hidden'));};
  async function sendClanBody(body,text){
   if(sending||!body)return;
   sending=true;send.disabled=true;
@@ -4644,15 +4653,54 @@ async function showClan(id){
  }
  composer.onsubmit=event=>{event.preventDefault();void sendClanBody(field.value.trim(),true);};
  for(const btn of stickers.querySelectorAll('[data-clan-sticker]'))btn.onclick=()=>{const item=CLAN_STICKERS[Number(btn.dataset.clanSticker)];if(item)void sendClanBody(item[0],false);};
- const gameMode=$('clanGameMode');
- gameMode.onchange=()=>{$('clanGameCapLabel').classList.toggle('hidden',gameMode.value==='ranked');};
- $('clanOpenGame').onclick=async()=>{
-  const button=$('clanOpenGame');if(button.disabled)return;button.disabled=true;
-  const kind=gameMode.value,cap=kind==='ranked'?2:Number($('clanGameCap').value);
-  const result=await clanGames('create_game',id,{kind,cap});if(!button.isConnected)return;
-  if(result.error||!result.room){button.disabled=false;clanSayStatus(clanError(result.error));return;}
-  leaveClanView();if(result.game_kind==='ranked')watchDuelRoom(result.room);else watch(result.room);
+ const openOffer=$('clanOpenGame'),picker=$('clanOfferPicker'),modeChoice=$('clanOfferMode'),capChoice=$('clanOfferCap'),postOffer=$('clanPostOffer');
+ const pendingKey=me+':'+id;
+ let watchingOffer=false;
+ const redrawOffer=()=>{
+  const exists=clanPendingOffers.has(pendingKey);
+  openOffer.disabled=exists;
+  openOffer.textContent=exists?'מחכים שיצטרפו…':'להציע משחק';
  };
+ const toggleOffer=show=>{picker.hidden=!show;openOffer.setAttribute('aria-expanded',String(show));if(show){setStickers(false);modeChoice.focus();}};
+ openOffer.onclick=()=>toggleOffer(picker.hidden);
+ modeChoice.onchange=()=>{
+  capChoice.hidden=modeChoice.value==='ranked';
+  picker.querySelector('[for=clanOfferCap]').hidden=capChoice.hidden;
+ };
+ postOffer.onclick=async()=>{
+  if(postOffer.disabled||clanPendingOffers.has(pendingKey))return;
+  postOffer.disabled=true;const kind=modeChoice.value,cap=kind==='ranked'?2:Number(capChoice.value);
+  const result=await clanGames('create_game',id,{kind,cap});
+  if(result.room?.code&&!result.error)clanPendingOffers.set(pendingKey,{kind:result.game_kind,code:result.room.code});
+  if(!postOffer.isConnected)return;
+  postOffer.disabled=false;
+  if(result.error||!result.room){clanSayStatus(clanError(result.error));return;}
+  toggleOffer(false);redrawOffer();clanSayStatus('ההצעה נשלחה לצ׳אט.');
+  const fresh=await decorateClanFeed(await crpc('read',id),id);
+  if(!postOffer.isConnected)return;
+  refresh(fresh);const log=$('clanChatLog');if(log)log.scrollTop=log.scrollHeight;
+ };
+ async function checkPostedOffer(){
+  if(watchingOffer||document.hidden||e!==clanEpoch||!openOffer.isConnected||$('clan').classList.contains('hidden'))return;
+  const offer=clanPendingOffers.get(pendingKey);if(!offer)return;watchingOffer=true;
+  try{
+   const duel=offer.kind==='ranked';
+   const r=duel?await duelRPC('state',offer.code):await rpc('state',offer.code);
+   if(e!==clanEpoch||!openOffer.isConnected||$('clan').classList.contains('hidden')||offer!==clanPendingOffers.get(pendingKey))return;
+   if(r.error==='expired_offer'||r.error==='missing'||['cancelled','declined','closed','expired'].includes(r.state||r.phase)){
+    clanPendingOffers.delete(pendingKey);redrawOffer();
+    if(r.error==='expired_offer')clanSayStatus('עברו 90 שניות. אפשר לשלוח הצעה חדשה.');
+    return;
+   }
+   if(r.error||!r.code)return;
+   if((duel&&['playing','finished'].includes(r.state))||(!duel&&['play','reveal','done'].includes(r.phase))){
+    clanPendingOffers.delete(pendingKey);leaveClanView();
+    if(duel)watchDuelRoom(r);else watch(r);
+   }
+  }finally{watchingOffer=false;}
+ }
+ redrawOffer();
+ clanOfferTick=setInterval(checkPostedOffer,1100);void checkPostedOffer();
  if($('clanLeaveChat'))$('clanLeaveChat').onclick=async()=>{const r=await crpc('leave',id);if(r.error)clanSayStatus(clanError(r.error));else void clanList();};
  if(data.owner){
   const f=await friendsRPC('list_v2'),box=$('clanInviteChoices');if(e!==clanEpoch||!box)return;
