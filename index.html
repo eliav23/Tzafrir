@@ -775,7 +775,12 @@ html:has(#sceneWrap.climb-full),body:has(#sceneWrap.climb-full){overflow:hidden;
 .finishMountain .finishPodium h4{font-size:clamp(16px,4.7vw,23px);margin:0 0 6px}
 .finishMountain .finishPodium .pillar{height:auto;min-height:calc(var(--podium-height) * .55);padding:5px 2px}
 .finishMountain .finishPodium .liveLook{width:clamp(29px,8vw,52px)}
-.finishMountain .finishPodium li[data-rank="1"] .liveLook{width:clamp(35px,10vw,58px)}
+.finishMountain .finishPodium li[data-rank="1"] .liveLook{width:clamp(43px,13vw,80px)}
+.finishPodium li[data-rank="1"] > canvas.liveLook{transform-origin:center bottom;animation:duelWinnerGrow .65s cubic-bezier(.22,.8,.3,1.2) both}
+.race-opponent-answer{display:block;font-size:clamp(11px,3vw,14px);font-weight:600;color:#fff4dc;overflow-wrap:anywhere}
+@keyframes duelWinnerGrow{from{transform:scale(.65)}to{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.finishPodium li[data-rank="1"] > canvas.liveLook{animation:none}}
+ .finishPodium[data-reduced-motion="true"] li[data-rank="1"] > canvas.liveLook{animation:none}
 .finishMountain .finishHeightMarker{position:absolute;z-index:-1;display:grid;justify-items:center;transform:translate(-50%,-93%)}
 .finishMountain .finishHeightMarker .liveLook{width:32px;height:42px;filter:drop-shadow(0 2px 1px #041020)}
 .finishMountain .finishHeightMarker b{white-space:nowrap;background:#101d32ec;border-radius:5px;padding:1px 5px;font-size:11px;color:#ffe0a1}
@@ -1198,7 +1203,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 74</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 75</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -1611,7 +1616,7 @@ function fitClimbCanvas(){
 }
 window.addEventListener('resize',fitClimbCanvas,{passive:true});
 window.visualViewport?.addEventListener('resize',fitClimbCanvas,{passive:true});
-function racePersonalResults(entries){
+function racePersonalResults(entries,showOpponentAnswers=false){
  const mine=entries.find(e=>e.me);
  const root=document.createElement('div');root.className='race-personal climb-result-pop';
  function text(parent,tag,value,className=''){
@@ -1625,6 +1630,7 @@ function racePersonalResults(entries){
   for(const e of entries.filter(e=>!e.me)){
    const gap=alt(e.total-mine.total);
    text(gaps,'p',e.name+' · '+(gap===0?'באותו גובה כמוך':fmt(Math.abs(gap))+' מ׳ '+(gap>0?'מעליך':'מתחתיך')));
+   if(showOpponentAnswers)text(gaps,'small','תשובה: '+(e.answer||'בלי תשובה')+' · '+(e.gain?'+':'')+fmt(e.gain)+' נק׳','race-opponent-answer');
   }
  }
  return root;
@@ -1635,7 +1641,8 @@ function updateClimbRace(now,rm){
  S.cl.forEach((c,i)=>{const start=r.from[i];c.d=start+(c.s-start)*eased;});
  if(p>=1){
   climbRace=null;
-  r.status.replaceWith(racePersonalResults(r.entries));
+  r.status.replaceWith(racePersonalResults(r.entries,r.showOpponentAnswers));
+  r.finished?.();
   if(r.btn)r.btn.hidden=false;
   const best=Math.max(...r.entries.map(e=>TIERS.indexOf(e.tier)));
   if(r.local&&best>=0)jingle(best);
@@ -1643,7 +1650,7 @@ function updateClimbRace(now,rm){
  }
  return true;
 }
-function fullClimb(entries,{advance=null,remaining=Infinity,local=false}={}){
+function fullClimb(entries,{advance=null,remaining=Infinity,local=false,showOpponentAnswers=false,finished=null}={}){
  stopFullClimb();
  climbOriginalHeight=S.vh;
  const scene=$('sceneWrap');
@@ -1656,7 +1663,7 @@ function fullClimb(entries,{advance=null,remaining=Infinity,local=false}={}){
  scene.classList.toggle('caption-high',Math.min(...ys)>WH*.36);
  const longest=Math.max(0,...S.cl.map(c=>c.s-c.d));
  const duration=Math.max(0,Math.min(longest?Math.min(1780,620+12*longest):0,remaining-650));
- climbRace={from:S.cl.map(c=>c.d),started:performance.now(),duration,entries,status,btn,local};
+ climbRace={from:S.cl.map(c=>c.d),started:performance.now(),duration,entries,status,btn,local,showOpponentAnswers,finished};
  installClimbDecor(scene);fitClimbCanvas();
  if(!duration||reducedMotion())updateClimbRace(performance.now(),true);
  updateClimbDecor();
@@ -2185,31 +2192,38 @@ function growingPracticePool(){return distinctCatalog([...expandedPool(),...GROW
 function expandedPool(){
  return distinctCatalog([...(PLAY_CATS.length?PLAY_CATS:CATS),...freshConceptQuestions(),...NEW_CATS].filter(c=>!c.mixed&&!retiredMainPrompts.has(norm(c.p))));
 }
-function drawCycle(pool,n,key){
- const old=ls.get(key)||{}, identity=c=>norm(c.p);
- const previousKey={'tz-practice-cycle-v15':'tz-practice-deck-v7','tz-party-cycle-v15':'tz-party-deck-v7','tz-focused-cycle-v15':'tz-focused-history-v1'}[key];
- const previous=previousKey?ls.get(previousKey):null;
- const recent=Array.isArray(old.recent)?old.recent.slice(-70):
-  Array.isArray(previous)?previous.filter(x=>typeof x==='string').slice(-70).map(norm):[];
- const seen=new Set(Array.isArray(old.seen)?old.seen.slice(-Math.max(500,pool.length+64)):[]),picked=[],usedKeys=new Set(),usedFamilies=new Set();
+const QUESTION_EXPOSURE='tz-question-exposure-v1';
+const legacyQuestionCycles=['tz-practice-cycle-v15','tz-focused-cycle-v15','tz-party-cycle-v15'];
+function exposureLedger(){
+ const saved=ls.get(QUESTION_EXPOSURE);
+ if(saved&&Array.isArray(saved.order))return saved.order;
+ const old=legacyQuestionCycles.map(key=>ls.get(key)||{});
+ const prior=[...old.flatMap(x=>Array.isArray(x.seen)?x.seen:[]),...old.flatMap(x=>Array.isArray(x.recent)?x.recent:[])];
+ const order=[...new Set(prior.filter(x=>typeof x==='string').map(norm).filter(Boolean).reverse())].reverse().slice(-5400);
+ ls.set(QUESTION_EXPOSURE,{order});return order;
+}
+let exposedView='';
+function recordQuestionShown(q,view){
+ const id=norm(q?.key||q?.t||'');
+ if(!id||!view||exposedView===view+':'+id)return;
+ exposedView=view+':'+id;
+ const order=exposureLedger().filter(x=>x!==id);
+ order.push(id);ls.set(QUESTION_EXPOSURE,{order:order.slice(-5400)});
+}
+function drawCycle(pool,n){
+ const identity=c=>norm(c.p), recent=new Map(exposureLedger().map((id,i)=>[id,i]));
+ const picked=[],usedFamilies=new Set();
  const options=shuffle(distinctCatalog(pool),Math.random);
- for(let i=0;i<Math.min(n,options.length);i++){
-  let candidates=options.filter(c=>!seen.has(identity(c))&&!usedKeys.has(identity(c)));
-  if(!candidates.length){
-   // With focused practice, only reset the selected topics; others retain their history.
-   for(const c of options)seen.delete(identity(c));
-   candidates=options.filter(c=>!usedKeys.has(identity(c)));
-  }
-  const diff=candidates.filter(c=>!usedFamilies.has(familyOf(c)));
-  if(diff.length)candidates=diff;
-  // At a cycle boundary, prefer the least recently played among equally eligible prompts.
-  candidates.sort((a,b)=>recent.lastIndexOf(identity(a))-recent.lastIndexOf(identity(b)));
-  const c=candidates[0];if(!c)break;const id=identity(c);
-  picked.push(questionOf(c));usedKeys.add(id);usedFamilies.add(familyOf(c));seen.add(id);recent.push(id);
+ // Unseen prompts always win, across game modes; then reuse the oldest exposure.
+ while(picked.length<n&&options.length){
+  const unseen=options.filter(c=>!recent.has(identity(c)));
+  const eligible=unseen.length?unseen:options;
+  let choice;
+  if(unseen.length)choice=eligible.find(c=>!usedFamilies.has(familyOf(c)))||eligible[0];
+  else choice=eligible.reduce((old,c)=>recent.get(identity(c))<recent.get(identity(old))?c:old);
+  picked.push(questionOf(choice));usedFamilies.add(familyOf(choice));
+  options.splice(options.indexOf(choice),1);
  }
- // Reinstate every question already allocated in this round after a mid-round reset.
- for(const id of usedKeys)seen.add(id);
- ls.set(key,{seen:[...seen],recent:recent.slice(-70)});
  return picked;
 }
 function practiceQuestions(n,party=false){
@@ -3585,7 +3599,7 @@ function showSummitIntro(round,begin){
  setTimeout(done,1400);
 }
 function handoff(){const pl=G.pl[G.p];show('hand');$('hand').innerHTML=`<span style="color:var(--mute)">שאלה ${G.i+1} מתוך 7 · מעבירים את הטלפון</span><b>תור של ${esc(pl.n)}</b><span style="color:var(--mute)">בלי להציץ בתשובה של השני.</span><button id="go">אני מוכן</button>`;$('go').onclick=ask}
-function ask(){const q=G.qs[G.i],pl=G.pl[G.p];mount(slot('game'),118);show('game');S.fol=G.p;hudOv();
+function ask(){const q=G.qs[G.i],pl=G.pl[G.p];recordQuestionShown(q,'solo:'+G.runId+':'+G.i);mount(slot('game'),118);show('game');S.fol=G.p;hudOv();
  $('qp').classList.remove('hidden');$('rp').classList.add('hidden');
  $('qsub').textContent=G.mode==='focused'?'אימון ממוקד · בלי מטבעות · '+q.sub:q.sub;$('who').textContent=G.pl.length>1?pl.n:'';$('qt').textContent=questionDisplay(q);$('qn').textContent=`שאלה ${G.i+1} מתוך ${G.qs.length}`;
  $('ans').value='';bindAnswerField($('ans'),()=>G&&!G.done&&!G.judging?G.qs[G.i]:null);toast('');G.left=250;G.done=false;stopT();tick();
@@ -4028,7 +4042,7 @@ function finishPodium(players){
   ['#ffdc82','#7a501b',140],['#e1eaff','#49617e',115],['#ffc098','#774b42',97],['#bcd4f5','#3c506e',80],
  ];
  const tie=ordered.length>1&&ordered[0].points===ordered[1].points;
- return '<section class="finishPodium" aria-label="פודיום הסיום" style="--podium-count:'+ordered.length+'"><h4>'+
+ return '<section class="finishPodium" data-reduced-motion="'+reducedMotion()+'" aria-label="פודיום הסיום" style="--podium-count:'+ordered.length+'"><h4>'+
   (tie?'תיקו במקום הראשון':'המנצח בפסגה')+'</h4><ol>'+ordered.map((f,i)=>{
    if(!i||f.points!==ordered[i-1].points)rank=i+1;
    const [trim,face,height]=steps[rank-1];
@@ -4082,12 +4096,41 @@ function liveRoundStrip(r){
  });
  return out.join('');
 }
+let rankedLastReveal='',rankedLastHandled='';
+function finalRace(slot,runners,next){
+ S.menu=false;S.fol=Math.max(0,runners.findIndex(f=>f.me));
+ climbers(runners.map(f=>({n:f.name,s:f.total-f.gain})));
+ runners.forEach((f,i)=>{S.cl[i].look=LOOKS[f.look]?f.look:(f.me?getProfile().look:'starter');S.cl[i].accessories=f.me?getProfile().activeAccessories:{};S.cl[i].hat={};});
+ mount(slot,118);$('sceneWrap').classList.remove('hidden');$('ov').replaceChildren();
+ runners.forEach((f,i)=>{S.cl[i].s=f.total});
+ fullClimb(runners,{showOpponentAnswers:true,finished:()=>setTimeout(()=>{if(slot.isConnected)next()},1750)});
+}
+function finalRunner(name,look,me,total,answer,tier){
+ total=Number(total)||0;
+ return {name,look,me,answer,tier:TIERS[tier],total,gain:Math.min(total,TIERS[tier]?.p||0)};
+}
 function renderLiveDuel(r){
  const phase=livePhase(r),key=r.code+':'+r.i+':'+phase;
+ if(phase==='end'&&!r.technical&&r.i===6){
+  if($('rankedFinalStage')?.dataset.room===r.code)return;
+  if(rankedLastHandled!==key&&rankedLastReveal!==r.code){
+   rankedLastHandled=key;
+   const h=r.host_turns?.[6],g=r.guest_turns?.[6];
+   if(h||g){
+    const runners=[finalRunner(r.host_name,r.host_look,r.host,r.host_result?.s,h?.a,h?.t),finalRunner(r.guest_name,r.guest_look,!r.host,r.guest_result?.s,g?.a,g?.t)];
+    setup('<div class="duelScreen reveal"><div id="rankedFinalStage"></div></div>');
+    const slot=$('rankedFinalStage');slot.dataset.room=r.code;
+    finalRace(slot,runners,()=>{slot.id='rankedFinalStageDone';if(duelRoom?.code===r.code&&livePhase(duelRoom)==='end')renderLiveDuel(duelRoom)});
+    return;
+   }
+  }
+ }
+ if(phase==='reveal'&&r.i===6)rankedLastReveal=r.code;
  liveUntil=performance.now()+(r.ms_left||0);
  if(key!==liveViewKey||!$('livePlayers')){
   liveViewKey=key;
   const q=duelQuestions(r)[r.i];
+  if(phase==='play')recordQuestionShown(q,'head:'+r.code+':'+r.i);
   if(!q&&phase!=='end'){setup('<h3>ראש בראש</h3><p>'+duelError('update_required')+'</p><button id="liveBack">לתפריט</button>');$('liveBack').onclick=returnSocial;return}
   const liveForm=phase==='play'?'<form id="liveForm" autocomplete="off"><div class="field"><input id="liveAnswer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="60" aria-label="תשובה" placeholder="הקלד תשובה…"><button class="go" id="liveSend" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div></form>':'';
   const myTurns=r.host?r.host_turns:r.guest_turns;
@@ -4123,7 +4166,7 @@ function renderLiveDuel(r){
      });
      soloScene.classList.remove('hidden');
      S.cl[0].s=own+gain;S.cl[1].s=opp+oppGain;
-     fullClimb(entries,{advance:next,remaining:r.ms_left??Infinity});
+     fullClimb(entries,{advance:next,remaining:r.ms_left??Infinity,showOpponentAnswers:true});
     }
    }
   }
@@ -4315,7 +4358,7 @@ const PB=document.createElement('canvas');PB.width=192;PB.height=120;
  [[20,92],[44,108],[150,104],[176,90],[100,114]].forEach(([x,y])=>{c.fillStyle='#5a4a38';c.fillRect(x,y,4,2);c.fillStyle='#3a2e22';c.fillRect(x,y+2,4,1)})})();
 function seatXY(i,n){const a=Math.PI/2+2*Math.PI*i/n;return[Math.round(96+74*Math.cos(a)),Math.round(84+22*Math.sin(a))]}
 function startParty(ns){if(!canStartPrivateGame())return;P={pl:ns.map((n,i)=>({n,l:2,s:0,col:PCOL[i%PCOL.length]})),cur:0,pos:null,parts:[],t:0,boom:null};newRound();requestAnimationFrame(pframe)}
-function newRound(){P.q=practiceQuestions(1,true)[0];P.used=new Set();P.usedList=[];P.fuse=120+Math.floor(Math.random()*200);P.el=0;P.boom=null;partyTurn()}
+function newRound(){P.q=practiceQuestions(1,true)[0];recordQuestionShown(P.q,'party:'+Date.now());P.used=new Set();P.usedList=[];P.fuse=120+Math.floor(Math.random()*200);P.el=0;P.boom=null;partyTurn()}
 const alive=()=>P.pl.filter(p=>p.l>0);
 function pdraw(){const cv=$('pcv');if(!cv)return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(PB,0,0);P.t++;
  const n=P.pl.length,fl=(P.t>>3)%2;
@@ -4740,9 +4783,23 @@ function frame(html){
  setup('<div class="groupScreen">'+html+'<p id="groupMsg" role="status"></p><button class="ghost" id="groupBack">לחברתי</button></div>');
  $('groupBack').onclick=back;
 }
+let groupLastReveal="",groupLastHandled="";
 function render(r){
  const k=r.code+':'+r.phase+':'+r.round+':'+(r.clan_offer_end||''), newScreen=k!==screen;
  room=r;due=performance.now()+Number(r.remaining||0);
+ if(r.phase==='done'&&r.round===6){
+  if($('groupFinalStage')?.dataset.room===r.code)return;
+  if(groupLastHandled!==r.code&&groupLastReveal!==r.code){
+   groupLastHandled=r.code;
+   if(r.players.some(f=>Number.isInteger(f.tier))){
+    const runners=r.players.map(f=>finalRunner(f.name,f.look,!!f.me,f.points,f.answer,f.tier));
+    frame('<div id="groupFinalStage"></div>');
+    const slot=$('groupFinalStage');slot.dataset.room=r.code;
+    finalRace(slot,runners,()=>{slot.id='groupFinalStageDone';if(room?.code===r.code&&room.phase==='done')render(room)});
+    return;
+   }
+  }
+ }
  if(newScreen){
   screen=k;clearInterval(tick);tick=null;
   if(r.phase==='lobby'){
@@ -4765,11 +4822,13 @@ function render(r){
    });
   }else{
    const q=question(r.question);
+   if(r.phase==='play')recordQuestionShown(q,'group:'+r.code+':'+r.round);
    if(!q){frame('<h3>אין שאלה זמינה</h3><p>פתחו את הקישור בגרסה העדכנית של צפריר.</p>');return;}
    if(r.phase==='reveal'){frame('<div id="groupClimbScene" class="hidden"></div><div class="qp"><span class="pill">שאלה '+(r.round+1)+' מתוך 7</span><h3>'+esc(questionDisplay(q))+'</h3></div><div id="groupTrack"></div><div id="groupScores"></div><p id="groupTimer" aria-live="off"></p>');
     const runners=r.players.map(f=>({f,gain:Math.min(f.points,TIERS[f.tier]?.p||0)}));
     const highest=Math.max(0,...runners.map(x=>x.gain));
     if(r.remaining>0){
+     if(r.round===6)groupLastReveal=r.code;
      document.activeElement?.blur();S.menu=false;S.fol=Math.max(0,runners.findIndex(x=>x.f.me));
      climbers(runners.map(({f,gain})=>({n:f.name,s:f.points-gain})));
      runners.forEach(({f},i)=>{
@@ -4781,7 +4840,7 @@ function render(r){
      runners.forEach(({f},i)=>{S.cl[i].s=f.points});
      fullClimb(runners.map(({f,gain})=>({
       name:f.name,me:!!f.me,answer:f.answer,tier:TIERS[f.tier],gain,total:f.points
-     })),{remaining:r.remaining});
+     })),{remaining:r.remaining,showOpponentAnswers:true});
     }
    }
    else {
