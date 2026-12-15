@@ -654,6 +654,11 @@ html:has(#sceneWrap.climb-full),body:has(#sceneWrap.climb-full){overflow:hidden;
 #sceneWrap.squad-climb .climb-lines{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 9px}
 #sceneWrap.squad-climb .climb-lines small{margin:0;font-size:clamp(11px,3.3vw,14px);line-height:1.3}
 
+ .homeGiftRail{position:absolute;inset-inline-end:max(8px,env(safe-area-inset-left));top:22%;z-index:7;width:max-content;max-width:46%;border:1px solid #e6b25b;border-radius:11px;padding:4px 6px;background:#20152cf2;color:#ffe4a8;text-align:center;box-shadow:0 3px 12px #120d20ad}
+ .homeGiftRail b{display:block;font-size:clamp(10px,3.2vw,13px);line-height:1.2;margin:2px 0}
+ .homeGiftRail div{display:flex;justify-content:center;gap:1px}
+ .homeGiftRail button{width:clamp(29px,8vw,42px);height:clamp(31px,9vw,43px);min-height:0;padding:3px;margin:0;border-radius:6px;background:#473147;box-shadow:none;border:1px solid #8e654c;display:grid;place-items:center}
+ .homeGiftRail svg{width:100%;height:100%}
 </style>
 <style data-finish-podium>
 .finishPodium{isolation:isolate;position:relative;padding:14px 8px 8px;overflow:hidden;border-radius:18px;
@@ -911,7 +916,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 57</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 58</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -1989,6 +1994,13 @@ function exampleChip(sample,rare=false){
 const israelDay=(d=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
 let today=israelDay();
 const MASKS={
+ phoenix:[
+  '.......y........','.....oyo........','....oYYyo.......','.....Ywyo.......',
+  '....roYoYyy.....','.....rYrr.......','y...ooYrr....y..','yo..rrYro...oy..',
+  'yoo.rrYror.oyy..','oyyorrYorroroy..','oYYorrYorroYY...','roYYooYoYYoor...',
+  '.roYoYYYooror...','..rooYYooror....','...rroyorr......','....roYorr......',
+  '...roYYYor......','..rooYyYor......','...roY.Yor......','....y...y.......','................'
+ ],
  capybara:{"0":".......g........","1":"......oo........","2":".....oooo.......","3":"......oo........","4":"....bb..........","5":"...bkkb.........","6":"..bkkkkkkkb.....","7":"..bkkkkkkkkb....","8":"..bkkekkkkkb....","9":"..bkkkkKKKKKb...","10":"..bkkkkKKKKKeb..","11":"..bkkkkkKKKKKb..","12":"...bkkkkkkkkb...","13":"..bkkkkkkkkb....","14":"..bkkkkkkkkb....","15":"..bkkkkkkkkkb...","16":"..bkkkkkkkkkb...","17":"..bbkkkkkkkbb...","18":"...bKbbKbbKb....","19":"...bb.bb.bb.....","20":"................"},
  axolotl:{"0":"................","1":".bK.......Kb....","2":"..bK......Kb....","3":"..bKKkkkkKKb....","4":".bbKkkkkkkKbb...","5":"..bKkekekKb.....","6":".bKKkkkkkkKKb...","7":"...kkwKwwk......","8":"....kkkkk.......","9":"....kkkkk.......","10":"...kkkkkkk......","11":"..KkkkkkkKh.....","12":"...kkkkkkKhh....","13":"...kkkkkkkkhh...","14":"...kkkkkkkkh....","15":"....kkkkkhh.....","16":"....Kk.Kk.......","17":"....Kk.Kk.......","18":"...KK..KK.......","19":"................","20":"................"},
  owl:{"0":"..b..........b..","1":"..bh........hb..","2":"..bhhbbbbbbhhb..","3":"..bhhhhhhhhhhb..","4":"..bkkkhhhkkkhb..","5":"..bkwwkhkwwkb...","6":"..bkwekkkewkb...","7":"..bkwwkykwwkb...","8":"...bkkkykkkb....","9":"...bhhkkkhhb....","10":"..bHhhkhhhHb....","11":"..bHhhkhhhHb....","12":"..bHhkkkhhHb....","13":"..bHhhkhhhHb....","14":"...bhhhhhhb.....","15":"....bhhhhb......","16":"....bHHHHb......","17":".....y..y.......","18":"....yy..yy......","19":"................","20":"................"},
@@ -2001,6 +2013,8 @@ const MASKS={
  astronaut:{0:'.....wwwwwww....',1:'...wwwwwwwwww...',2:'..wWWWWWWWWWWw..',3:'..wHhhhhhhhHww..',4:'..wHhhrrhhhHww..',5:'..wHhrrhhhhHww..',6:'..wHhhhhhhhHww..',7:'...wwwwwwwwww...',8:'....Wroorrw.....',9:'...WwwwwwwwWW...',10:'..WwwhhhhwwWw...',11:'..WwwhyyhwwWw...',12:'..MwwhhhhwwMo...',13:'..MwwwwwwwwM....',14:'...wrwrrwrr.....',15:'...wwwwwwww.....',16:'...wwwwwwww.....',17:'...WW...WW......',18:'...WW...WW......',19:'..ooW...Woo.....',20:'..MMMM..MMMM....'}
 };
 const LOOKS={
+ phoenix:{label:'פניקס',giftOnly:true,tint:{r:'#9e2e3b',o:'#fd702c',y:'#ffa91f',Y:'#ffe65c',w:'#fff9db'}},
+
  starter:{label:'מלש״ב',cost:0,tint:{h:'#30b5b1',H:'#277a85',g:'#e8ad54',G:'#a85a35'}},
  fox:{label:'שועל שלג',cost:25,tint:{o:'#f6a64b',r:'#68422e',g:'#b46836'}},
  penguin:{label:'הפינגווין',cost:55,tint:{h:'#61c4e8',o:'#ffc95d'}},
@@ -2123,6 +2137,7 @@ async function openTrailChest(button){
   const text=result.status==='already_open'?'התיבה כבר נפתחה.':result.status==='locked'?'צריך עוד גביעים כדי לפתוח.':'לא הצלחנו לשמור את הפרס. נסו שוב.';
   const msg=document.createElement('span');msg.setAttribute('role','status');msg.className='chestInline';msg.textContent=text;button.after(msg);setTimeout(()=>msg.remove(),3000);return;
  }
+ const gift=GIFT_CHESTS.includes(id);
  const {coins,accessory}=result.reward;
  const item=accessory?CHEST_ACCESSORIES[accessory]:null;
  const items=[coins?coins+' מטבעות':'',item?.name].filter(Boolean);
@@ -2133,14 +2148,14 @@ async function openTrailChest(button){
  }
  renderWardrobe();
  const dialog=document.createElement('dialog');dialog.id='chestCelebration';dialog.setAttribute('aria-labelledby','chestTitle');
- dialog.innerHTML='<div class="chestPanel"><small>דרך הגביעים</small><h2 id="chestTitle">תיבת פסגה</h2>'+
+ dialog.innerHTML='<div class="chestPanel"><small>'+(gift?'מתנה אישית':'דרך הגביעים')+'</small><h2 id="chestTitle">'+(gift?'תיבת הפתעה':'תיבת פסגה')+'</h2>'+
   '<div class="chestVisual" aria-hidden="true">'+TRAIL_CHEST+'</div>'+
   '<button type="button" id="chestShow">לפתוח!</button><div id="chestItems" class="hidden" role="status">'+
   (coins?'<div><b>+'+fmt(coins)+'</b><span>מטבעות</span></div>':'')+
   (item?'<div>'+prizeIcon(item.slot)+'<span>'+esc(item.name)+'</span></div>':'')+
   '</div><button type="button" class="hidden" id="chestClose">מעולה</button></div>';
  document.body.append(dialog);
- const close=()=>{dialog.remove();const f=overlay?$('mapViewerExit'):$('exploreTrophyMap');f?.focus({preventScroll:true});};
+ const close=()=>{dialog.remove();const f=gift?($('homeGiftRail')?.querySelector('button')||$('homeToLooks')):overlay?$('mapViewerExit'):$('exploreTrophyMap');f?.focus({preventScroll:true});};
  dialog.addEventListener('close',close,{once:true});
  const show=$('chestShow'),finish=$('chestClose');
  show.onclick=()=>{
@@ -2219,13 +2234,31 @@ function openedTrophyChests(profile=getProfile()){
  const legacy=ls.get('tz-opened-map-chests-v1');
  return [...new Set([...(Array.isArray(legacy)?legacy:[]),...Object.keys(profile.chestClaims||{})])];
 }
+const GIFT_CHESTS=Object.freeze(['phoenix-gift-a','phoenix-gift-b','phoenix-gift-c']);
+let giftPlayer=null,giftRead=null;
+const hasPhoenixGift=()=>mode==='supa'&&!!me&&giftPlayer===me;
+async function syncProfileGift(){
+ if(mode!=='supa'||!me||giftRead||hasPhoenixGift())return;
+ const player=me;
+ giftRead=(async()=>{
+  try{
+   const {data,error}=await sb.from('tsafrir_profile_gifts').select('gift').maybeSingle();
+   if(error||me!==player||data?.gift!=='phoenix-trio-v1')return;
+   giftPlayer=player;
+   if(HUB.some(id=>!$(id).classList.contains('hidden')))renderWardrobe();
+  }catch{}
+ })();
+ try{await giftRead}finally{giftRead=null}
+}
 async function claimTrophyChest(id){
  const work=()=>{
   // Re-read all state inside the lock; award and marker are saved together.
   const wallet=getProfile(),judged=trophyState(wallet.xp);
   const legacy=ls.get('tz-opened-map-chests-v1');
   try{
-   const result=applyChestReward(wallet,id,judged.badges,MILESTONES.map(m=>m.id),Array.isArray(legacy)?legacy:[]);
+   const eligible=[...MILESTONES.map(m=>m.id),...(hasPhoenixGift()?GIFT_CHESTS:[])];
+   const earned=[...judged.badges,...(hasPhoenixGift()?GIFT_CHESTS:[])];
+   const result=applyChestReward(wallet,id,earned,eligible,Array.isArray(legacy)?legacy:[]);
    if(result.status==='opened')localStorage.setItem('tz-rewards-v7',JSON.stringify(result.profile));
    return result;
   }catch{return {status:'unavailable'}}
@@ -2369,7 +2402,7 @@ function renderAccessoryDrawer(profile){
 
 function getProfile(){
  const v=ls.get('tz-rewards-v7')||{},num=k=>Number.isSafeInteger(v[k])&&v[k]>=0?v[k]:0;
- const owned=['starter',...(Array.isArray(v.owned)?v.owned.filter(x=>Object.hasOwn(LOOKS,x)):[])];
+ const owned=['starter',...(Array.isArray(v.owned)?v.owned.filter(x=>Object.hasOwn(LOOKS,x)&&!LOOKS[x].giftOnly):[]),...(hasPhoenixGift()?['phoenix']:[])];
  return {...normalizeChestFields(v),xp:num('xp'),coins:num('coins'),rounds:num('rounds'),owned:[...new Set(owned)],look:owned.includes(v.look)?v.look:'starter',claimed:Array.isArray(v.claimed)?v.claimed.slice(-350):[],
   podium:Array.isArray(v.podium)?v.podium.filter(s=>typeof s==='string'&&/^[0-9a-f-]{36}:\d{4}-\d{2}-\d{2}$/.test(s)):[]}
 }
@@ -2388,7 +2421,7 @@ function chooseLook(id){
  if(!Object.hasOwn(LOOKS,id))return false;
  const p=getProfile(),opt=LOOKS[id];
  if(!p.owned.includes(id)){
-  if(p.coins<opt.cost)return false;
+  if(opt.giftOnly||p.coins<opt.cost)return false;
   p.coins-=opt.cost;p.owned.push(id);cue('unlock');
  }
  p.look=id;ls.set('tz-rewards-v7',p);
@@ -2403,7 +2436,7 @@ function renderWardrobe(){
  if(overview)renderLeagueHome(overview,p,world,state);
  if(profile){profile.className='card homeLook worldLook';profile.style.setProperty('--peakTone',world.tone);profile.innerHTML='<div class="wardrobeTop"><canvas id="settingPortrait" class="pixelPortrait" width="16" height="21"></canvas><div><b>'+esc(myName||'שחקן')+'</b><small>'+LOOKS[p.look].label+'</small></div></div>';dressCanvas($('settingPortrait'),p.look,p.activeAccessories)}
  el.innerHTML='<div class="wardrobeTop"><canvas id="mainLook" class="pixelPortrait" width="16" height="21" aria-label="הדמות שלי"></canvas><div><b>'+LOOKS[p.look].label+'</b><span>🪙 '+fmt(p.coins)+' מטבעות · '+fmt(p.xp)+' נק׳ ניסיון</span><small>'+fmt(p.rounds)+' אימונים וגיבושים שהושלמו במכשיר הזה</small></div></div><div class="wardrobeGrid">'+
- Object.entries(LOOKS).map(([id,opt])=>{
+ Object.entries(LOOKS).filter(([id,opt])=>!opt.giftOnly||p.owned.includes(id)).map(([id,opt])=>{
   const mine=p.owned.includes(id),active=id===p.look;
   return '<button type="button" data-look="'+id+'" aria-pressed="'+active+'" '+(!mine&&p.coins<opt.cost?'disabled':'')+'><canvas width="16" height="21" class="pixelPortrait"></canvas><b>'+opt.label+'</b><small>'+(active?'הדמות שלי':mine?'לבחור':opt.cost+' 🪙')+'</small></button>';
  }).join('')+'</div><p id="wardrobeTip">קרייזי סיירות = מטבע אחד · אחד בצפריריון = 2 · בלי כסף אמיתי. הדמויות נשמרות בדפדפן הזה.</p>';
@@ -2647,6 +2680,15 @@ function renderLeagueHome(overview,profile,world,state){
  if(homeScene)$('homeMountain').append(homeScene);
  const stageArt=overview.querySelector('.arenaStage');
  if(playControl)stageArt.append(playControl);
+ if(hasPhoenixGift()){
+  const available=GIFT_CHESTS.filter(id=>!opened.includes(id));
+  if(available.length){
+   const rail=document.createElement('div');rail.id='homeGiftRail';rail.className='homeGiftRail';rail.setAttribute('aria-label','התיבות שלי');
+   rail.innerHTML='<b>'+available.length+' תיבות מחכות לך</b><div>'+available.map((id,i)=>'<button type="button" data-gift-chest="'+id+'" aria-label="פתיחת תיבה '+(i+1)+'">'+TRAIL_CHEST+'</button>').join('')+'</div>';
+   rail.querySelectorAll('button').forEach(btn=>{btn.dataset.mapChest=btn.dataset.giftChest;btn.onclick=()=>void openTrailChest(btn)});
+   stageArt.append(rail);
+  }
+ }
  if(dailyControl||focusControl){
   const quick=document.createElement('div');quick.className='arenaQuick';
   if(focusControl)quick.append(focusControl);
@@ -3837,7 +3879,7 @@ async function refreshFriends(){
  try{await work}finally{if(friendsRefreshInFlight===work)friendsRefreshInFlight=null}
 }
 
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshGrowingQuestions();if(mode==='supa'){refreshFriends();refreshDuelList()}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshGrowingQuestions();if(mode==='supa'){refreshFriends();refreshDuelList();void syncProfileGift()}}});
 const onlineReady=(async()=>{const off=()=>{$('bnote').textContent='הטבלה המשותפת לא מחוברת כאן. המשחק עובד גם בלעדיה.';renderClan()};
  if(window.claude?.use){const to=setTimeout(()=>{if(mode==='none')off()},10000);
   try{db=await claude.use('db');user=await claude.use('user');if(!db||!user)throw 0;me=await user.id();mode='claude';
@@ -3852,7 +3894,7 @@ const onlineReady=(async()=>{const off=()=>{$('bnote').textContent='הטבלה �
   if(!session){const signed=await sb.auth.signInAnonymously();if(signed.error)throw signed.error;session=signed.data.session}
   if(!session?.user?.id)throw new Error('Missing Supabase player identity');
   me=session.user.id;
-  mode='supa';nameBox();void pull();refreshDuelHistory();setInterval(()=>{if(!document.hidden)pull()},12000);setInterval(refreshDuelList,6000);setInterval(refreshFriends,10000);refreshFriends()}catch(e){mode='none';off()}})();
+  mode='supa';nameBox();void syncProfileGift();void pull();refreshDuelHistory();setInterval(()=>{if(!document.hidden)pull()},12000);setInterval(refreshDuelList,6000);setInterval(refreshFriends,10000);refreshFriends()}catch(e){mode='none';off()}})();
 
 /* ---------- home-screen app (website only) ---------- */
 (function(){const inClaude=!!window.claude?.use;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(inClaude||location.protocol!=='https:')return;
