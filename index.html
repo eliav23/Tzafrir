@@ -924,6 +924,21 @@ html[data-reduce-motion=true] #pvpIntro>.pvp-landscape{transform:translateY(-69.
 @media(prefers-reduced-motion:no-preference){.climb-result-pop{animation:climbResultPop .25s ease-out both}}
 @keyframes climbResultPop{from{opacity:.5;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
 </style>
+<style data-private-offer>
+#privateGameOffer{position:fixed;z-index:220;top:max(6px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(calc(100% - 16px),520px);
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:7px 9px;background:#172b47;color:#fff1ca;border:1px solid #e1b775;border-radius:12px;box-shadow:0 3px 12px #071125a0;box-sizing:border-box}
+#privateGameOffer.hidden{display:none!important}
+#privateGameOffer strong,#privateGameOffer small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#privateGameOffer strong{font-size:13px}
+#privateGameOffer small{font-size:11px;color:#d4dfef}
+#privateGameOffer [role=status]:empty{display:none}
+#privateGameOffer [role=status]{grid-column:1/-1;margin:0;font-size:12px;color:#ffe0a1}
+#privateGameOffer button{margin:0;min-width:44px;min-height:40px;padding:5px 8px;font-size:12px}
+#privateGameOffer .private-offer-actions{display:flex;gap:5px}
+body.private-offer-open>header.top{margin-top:58px}
+body.private-offer-open #sceneWrap.climb-full.caption-high #ovB{top:max(112px,calc(env(safe-area-inset-top,0px) + 100px))}
+body.private-offer-open #sceneWrap.climb-full .climb-league{top:max(68px,calc(env(safe-area-inset-top,0px) + 60px))}
+</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -1060,6 +1075,11 @@ td.s{font-weight:700;text-align:end}
 <button type="button" class="ghost" data-hub="menu" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>בית</span></button>
 <button type="button" class="ghost" data-hub="events"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v5m8-5v5m-4 5 1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg><span>אירועים</span></button>
 </nav>
+<aside id="privateGameOffer" class="hidden" aria-label="הצעת משחק פרטית" tabindex="-1">
+  <div aria-live="polite"><strong id="privateGameSender"></strong><small id="privateGameKind"></small></div>
+  <div class="private-offer-actions"><button type="button" id="privateGameAccept">לקבל</button><button type="button" id="privateGameDecline" class="ghost">לדחות</button></div>
+  <p id="privateGameNote" role="status"></p>
+</aside>
 <button id="friendNotice" type="button" class="hidden"></button>
 <section id="menu">
 <div class="hero">
@@ -1142,6 +1162,30 @@ td.s{font-weight:700;text-align:end}
 .names div{display:flex;gap:8px}
 .names button{flex:none;width:52px;padding:0}
 .tin{font:500 18px Rubik,sans-serif;color:var(--ink);background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:12px 16px;min-height:52px;width:100%}
+#friendsBox .friendSectionHead{display:flex;align-items:center;justify-content:space-between;margin:7px 0}
+#friendsBox .friendSectionHead b{background:#1e405c;border-radius:16px;padding:3px 9px;color:#c6e6ff}
+#friendsBox .friendRosterList{display:grid;gap:6px}
+#friendsBox .friendRosterRow{width:100%;min-height:53px;display:flex;align-items:center;justify-content:space-between;text-align:start;gap:8px;background:#223c58;border:1px solid #749cb553;border-radius:11px;padding:6px 10px}
+#friendsBox .friendRosterRow:nth-child(even){background:#1c3048}
+#friendsBox .friendRosterRow .tinyHead,#friendsBox .friendRequestRow .tinyHead{width:31px!important;height:31px!important}
+#friendsBox .friendRosterOpen{font-size:.76rem;color:#b9d7ed;white-space:nowrap}
+#friendsBox .friendRequestRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:center;margin:0 0 6px;padding:6px 8px;background:#243a52;border-radius:9px}
+#friendsBox .friendRosterEmpty,#friendsBox .friendRequestPending{color:#b8c8db;margin:8px 0;font-size:.82rem}
+#friendsBox .friendAddPanel{padding:8px 9px;margin-top:10px;border:1px solid #7397ba55;border-radius:12px;background:#14263c}
+#friendsBox .friendAddPanel summary{cursor:pointer;padding:4px 0;font-size:.88rem;font-weight:700}
+#friendsBox .friendAddPanel .socialWa{margin-top:7px}
+#friendsBox .friendPlayerCard{box-sizing:border-box;width:min(94vw,456px);padding:0;max-height:86dvh;overflow:auto;border:1px solid #7499bf;border-radius:20px;color:#fff;background:#172940;box-shadow:0 14px 80px #030c18}
+#friendsBox .friendPlayerCard::backdrop{background:#071525d9}
+#friendsBox .friendCardInner{display:grid;justify-items:center;gap:11px;text-align:center;padding:19px;background:radial-gradient(ellipse at center 30%,#426689,#172940 70%)}
+#friendsBox .friendCardInner h3{margin:0;overflow-wrap:anywhere}
+#friendsBox .friendCardInner small{color:#c3d7ea}
+#friendsBox .friendCardInner button{width:min(100%,290px)}
+#friendsBox .friendCardSkin{width:clamp(92px,33vw,153px)!important;height:auto!important;aspect-ratio:16/21;filter:drop-shadow(0 7px 9px #050a16)}
+#friendsBox .friendNoSkin{font-size:60px;opacity:.79;padding:14px 0}
+#friendsBox .friendCardStats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+#friendsBox .friendCardStats:empty{display:none}
+#friendsBox .friendCardStats div{display:grid;gap:3px;padding:8px 13px;background:#15243a;border-radius:9px}
+@media(prefers-reduced-motion:no-preference){#friendsBox .friendPlayerCard[open]{animation:friendCardEnter .16s ease-out both}@keyframes friendCardEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 #friendsBox h3{margin:0 0 10px} #friendsBox .friendLab{color:var(--mute);font-size:13px;margin-top:12px}
 #friendsBox .friendCodeRow,#friendsBox form[data-friend-request],#friendsBox .friendRow{display:flex;align-items:center;gap:8px}
 #friendsBox .friendCodeRow code,#friendsBox form[data-friend-request] input,#friendsBox .friendRow span{flex:1;min-width:0}
@@ -1153,7 +1197,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 70</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 71</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -3171,7 +3215,63 @@ new MutationObserver(()=>{if(!$('events').classList.contains('hidden'))paintEven
 $('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=event=>{if(b.dataset.hub==='events'&&eventsUnderlay){closeEvents(event.detail===0);return}if(b.getAttribute('aria-current')==='page')return;cue('tab');openHub(b.dataset.hub,event.detail===0)});
 $('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
 $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
-function show(id){closePvPIntro();stopFullClimb();closeEvents();if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));if(id==='social'||id==='characters')$(id).scrollTop=0;window.scrollTo({top:0,left:0,behavior:'instant'});layoutPhoneArena()}
+const privateGameFeeds={duel:[],group:[]}, removedPrivateOffers=new Map();
+let privateGameBusy=false,privateGameCurrent=null,privateGameScope=null,privateGameNote='';
+function pendingPrivateGame(){
+ if(mode!=='supa'||!me||privateGameScope!==me)return null;
+ const now=Date.now();
+ for(const [k,t] of removedPrivateOffers)if(t<now)removedPrivateOffers.delete(k);
+ return [...privateGameFeeds.duel,...privateGameFeeds.group].find(o=>!removedPrivateOffers.has(o.kind+':'+o.code))||null;
+}
+function matchUnderway(){
+ return ['game','hand','summitIntro','party'].some(id=>!$(id).classList.contains('hidden'))||
+ !!document.querySelector('#setup:not(.hidden) :is(.duelScreen.play,.duelScreen.reveal,.group-match-active)');
+}
+function displayPrivateGame(){
+ const box=$('privateGameOffer'), current=pendingPrivateGame();
+ const oldKey=privateGameCurrent&&privateGameCurrent.kind+':'+privateGameCurrent.code, key=current&&current.kind+':'+current.code;
+ if(oldKey!==key)privateGameNote='';
+ privateGameCurrent=current;
+ box.classList.toggle('hidden',!current);document.body.classList.toggle('private-offer-open',!!current);
+ if(!current)return;
+ const active=matchUnderway(), count=[...privateGameFeeds.duel,...privateGameFeeds.group].filter(o=>!removedPrivateOffers.has(o.kind+':'+o.code)).length;
+ const sender=current.name+' מזמין אותך למשחק', label=(current.kind==='duel'?'ראש בראש · על גביעים':'משחק חברים · עד '+current.cap+' שחקנים')+(count>1?' · '+count+' הזמנות':'');
+ if($('privateGameSender').textContent!==sender)$('privateGameSender').textContent=sender;
+ if($('privateGameKind').textContent!==label)$('privateGameKind').textContent=label;
+ $('privateGameAccept').disabled=privateGameBusy||active;$('privateGameDecline').disabled=privateGameBusy;
+ $('privateGameNote').textContent=privateGameNote||(active?'אפשר לקבל אחרי סיום המשחק הנוכחי.':'');
+}
+function replacePrivateFeed(kind,rows){
+ if(privateGameScope!==me){privateGameScope=me;privateGameFeeds.duel=[];privateGameFeeds.group=[];removedPrivateOffers.clear();}
+ privateGameFeeds[kind]=rows;displayPrivateGame();
+}
+function canStartPrivateGame(){
+ if(!pendingPrivateGame()&&!privateGameBusy)return true;
+ privateGameNote='כדי להתחיל משחק אחר, צריך לקבל או לדחות את ההזמנה.';
+ displayPrivateGame();$('privateGameOffer').focus({preventScroll:true});return false;
+}
+async function actOnPrivateGame(accept){
+ const offer=pendingPrivateGame();if(!offer||privateGameBusy||accept&&matchUnderway())return;
+ const scope=me;
+ privateGameBusy=true;privateGameNote='';displayPrivateGame();
+ try{
+  const result=offer.kind==='duel'?await duelRPC(accept?'join':'decline',offer.code):
+   await window.tzPrivateGroupRPC(accept?'join':'decline',offer.code);
+  if(me!==scope)return;
+  const unavailable=['missing','expired','expired_offer','unavailable','started','full','cancelled','declined','not_found','not_waiting','closed'].includes(result?.error);
+  if(!result||result.error&&!unavailable){
+   privateGameNote=result?.error==='already_room'?'כבר יש לך חדר פתוח. אפשר לסגור אותו או לדחות את ההזמנה.':'לא הצלחנו לעדכן את ההזמנה. אפשר לנסות שוב.';return;
+  }
+  removedPrivateOffers.set(offer.kind+':'+offer.code,Date.now()+5*60*1000);
+  if(accept&&!unavailable&&result.code){
+   if(offer.kind==='duel')watchDuelRoom(result);else window.tzWatchPrivateGroup(result);
+  }
+ }catch{privateGameNote='לא הצלחנו לעדכן את ההזמנה. אפשר לנסות שוב.';}
+ finally{privateGameBusy=false;displayPrivateGame();void refreshDuelList();void window.tzRefreshPrivateGroup?.();}
+}
+$('privateGameAccept').onclick=()=>void actOnPrivateGame(true);
+$('privateGameDecline').onclick=()=>void actOnPrivateGame(false);
+function show(id){queueMicrotask(displayPrivateGame);closePvPIntro();stopFullClimb();closeEvents();if(id!=='summitIntro')S.sweep=null;SCREENS.forEach(s=>$(s).classList.toggle('hidden',s!==id));$('hubNav').classList.toggle('hidden',!HUB.includes(id));renderFriendNotice(id);$('hubNav').querySelectorAll('[data-hub]').forEach(b=>{if(b.dataset.hub===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('sceneWrap').classList.toggle('hidden',!['menu','summitIntro','game','end'].includes(id));if(id==='social'||id==='characters')$(id).scrollTop=0;window.scrollTo({top:0,left:0,behavior:'instant'});layoutPhoneArena()}
 let G=null,timer=null;const stopT=()=>{clearInterval(timer);timer=null};
 const slot=id=>{let s=$(id+'Slot');if(!s){s=document.createElement('div');s.id=id+'Slot';$(id).prepend(s)}return s};
 let arenaResizeFrame=0,dockOffset=0;
@@ -3258,6 +3358,7 @@ $('logo').onclick=home;
 
 /* ---------- dive ---------- */
 function startDive(mode,seed,names,onlineQuestions=null){
+ if(mode!=='duel'&&!canStartPrivateGame())return;
  const qs=onlineQuestions||(mode==='daily'?dailyQuestions(today):practiceQuestions(7));
  if(!qs.length)return;
  const saved=mode==='daily'&&today>=DAILY_V7?dailyProgress(today):null;
@@ -3483,7 +3584,7 @@ function duelHome(){
 }
 $('bDuel').onclick=duelHome;
 async function createDuel(target,button,msg){
- if(!button||button.disabled)return;
+ if(!button||button.disabled||!canStartPrivateGame())return;
  const epoch=duelEpoch;button.disabled=true;msg.textContent='פותח חדר…';
  const room=await duelRPC('create_live',null,target);
  if(epoch!==duelEpoch)return;
@@ -3491,6 +3592,7 @@ async function createDuel(target,button,msg){
  watchDuelRoom(room);
 }
 async function joinDuel(code,msg){
+ if(!canStartPrivateGame())return;
  const epoch=duelEpoch;
  if(msg)msg.textContent='מצטרף לחדר…';
  const room=await duelRPC('join',code);
@@ -3891,7 +3993,7 @@ function showDuelLobby(room){
   catch{$('inviteLink').focus();$('inviteLink').select();$('roomMsg').textContent='הקוד מסומן להעתקה.'}
  };
  for(const [el,action] of [['startRoom','start'],['cancelRoom','cancel']]){
-  const b=$(el);if(!b)continue;b.onclick=async()=>{
+  const b=$(el);if(!b)continue;b.onclick=async()=>{if(action==='start'&&!canStartPrivateGame())return;
    b.disabled=true;const epoch=duelEpoch;
    const next=await duelRPC(action,room.code);
    if(epoch!==duelEpoch)return;
@@ -3922,7 +4024,7 @@ function renderDuel(){
 function bindRematch(room,msg){
  const b=$('duelRematch');if(!b)return;
  b.onclick=async()=>{
-  if(b.disabled)return;
+  if(b.disabled||!canStartPrivateGame())return;
   const epoch=duelEpoch;b.disabled=true;
   if(msg)msg.textContent='פותח רימאץ׳…';
   const next=await duelRPC('rematch',room.code);
@@ -3966,21 +4068,20 @@ $('duelHistoryPanel')?.addEventListener('toggle',()=>refreshDuelHistory());
 $('personalHistoryMore')?.addEventListener('click',()=>refreshDuelHistory(true));
 
 async function refreshDuelList(){
- if(mode!=='supa'||!CATS.length||document.hidden||$('social').classList.contains('hidden'))return;
+ if(mode!=='supa'||!CATS.length||document.hidden)return;
  const seq=++duelListSerial;
- const list=await duelRPC('list');const box=$('duelNotices');
- if(seq!==duelListSerial||!box||!Array.isArray(list)||$('social').classList.contains('hidden'))return;
+ const data=await duelRPC('list');const box=$('duelNotices');
+ if(seq!==duelListSerial||!Array.isArray(data))return;
+ replacePrivateFeed('duel',data.filter(d=>d.invite&&d.code).map(d=>({kind:'duel',code:d.code,name:d.host_name||'חבר'})));
+ if(!box||$('social').classList.contains('hidden'))return;
+ const list=data.filter(d=>!d.invite);
  box.classList.toggle('hidden',!list.length);
- box.innerHTML=list.length?`<h4>אתגרי ראש בראש</h4>${list.map(d=>`<div class="row" style="margin:8px 0"><span>${d.invite?esc(d.host_name)+' מזמין אותך לראש בראש':'חדר '+esc(d.code)}${d.guest_name?' · '+esc(d.guest_name):''}</span><button class="ghost" data-duel-join="${esc(d.code)}">${d.invite?'לקבל את האתגר' : d.state==='finished'?'לתוצאות':'לחזור לחדר'}</button>${d.invite?`<button class="ghost" data-duel-decline="${esc(d.code)}">לדחות</button>`:''}</div>`).join('')}<p id="duelNoticeMsg" role="status"></p>`:'';
- box.querySelectorAll('[data-duel-join]').forEach(b=>b.onclick=()=>{
-   if(b.closest('.row').querySelector('[data-duel-decline]'))joinDuel(b.dataset.duelJoin,$('duelNoticeMsg'));
-   else reopenDuel(b.dataset.duelJoin);
- });
- box.querySelectorAll('[data-duel-decline]').forEach(b=>b.onclick=async()=>{
-  b.disabled=true;const r=await duelRPC('decline',b.dataset.duelDecline);if(r.error){b.disabled=false;if($('duelNoticeMsg'))$('duelNoticeMsg').textContent=duelError(r.error)}else refreshDuelList();
- });
+ box.innerHTML=list.length?'<h4>אתגרי ראש בראש</h4>'+list.map(d=>'<div class="row" style="margin:8px 0"><span>חדר '+esc(d.code)+(d.guest_name?' · '+esc(d.guest_name):'')+'</span><button type="button" class="ghost" data-duel-join="'+esc(d.code)+'">'+(d.state==='finished'?'לתוצאות':'לחזור לחדר')+'</button></div>').join('')+'<p id="duelNoticeMsg" role="status"></p>':'';
+ box.querySelectorAll('[data-duel-join]').forEach(b=>b.onclick=()=>reopenDuel(b.dataset.duelJoin));
 }
+
 async function reopenDuel(code){
+ if(!canStartPrivateGame())return;
  const epoch=duelEpoch,room=await duelRPC('state',code);
  if(epoch!==duelEpoch)return;
  if(room.error){const msg=$('duelNoticeMsg');if(msg)msg.textContent=duelError(room.error);return}
@@ -4006,7 +4107,7 @@ const PB=document.createElement('canvas');PB.width=192;PB.height=120;
  for(let y=78;y<120;y++)for(let x=0;x<192;x++){c.fillStyle=(x*7+y*3)%11===0?'#3a2a1c':(y<80?'#3c2c1e':'#2a1f16');c.fillRect(x,y,1,1)}
  [[20,92],[44,108],[150,104],[176,90],[100,114]].forEach(([x,y])=>{c.fillStyle='#5a4a38';c.fillRect(x,y,4,2);c.fillStyle='#3a2e22';c.fillRect(x,y+2,4,1)})})();
 function seatXY(i,n){const a=Math.PI/2+2*Math.PI*i/n;return[Math.round(96+74*Math.cos(a)),Math.round(84+22*Math.sin(a))]}
-function startParty(ns){P={pl:ns.map((n,i)=>({n,l:2,s:0,col:PCOL[i%PCOL.length]})),cur:0,pos:null,parts:[],t:0,boom:null};newRound();requestAnimationFrame(pframe)}
+function startParty(ns){if(!canStartPrivateGame())return;P={pl:ns.map((n,i)=>({n,l:2,s:0,col:PCOL[i%PCOL.length]})),cur:0,pos:null,parts:[],t:0,boom:null};newRound();requestAnimationFrame(pframe)}
 function newRound(){P.q=practiceQuestions(1,true)[0];P.used=new Set();P.usedList=[];P.fuse=120+Math.floor(Math.random()*200);P.el=0;P.boom=null;partyTurn()}
 const alive=()=>P.pl.filter(p=>p.l>0);
 function pdraw(){const cv=$('pcv');if(!cv)return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(PB,0,0);P.t++;
@@ -4236,8 +4337,32 @@ async function friendMutate(box,button,action,code,other){
   if($('friendsBox')===box)await refreshFriends();
  }finally{delete button.dataset.busy;button.disabled=false}
 }
+function inviteFriendFrom(button,box){
+ const id=button.dataset.friendDuel;
+ if(id)window.tzStartGroup?window.tzStartGroup(id):createDuel(id,button,box.querySelector('[data-friend-status]'));
+}
+function openFriendCard(box,friend,source){
+ const dialog=box.querySelector('[data-friend-card]');
+ if(!dialog||!friend.friend_id)return;
+ const known=rows.find(row=>row.id===friend.friend_id);
+ const days=known?.d&&typeof known.d==='object'&&!Array.isArray(known.d)?Object.keys(known.d).length:null;
+ const daily=known?dayScore(known):null;
+ const look=typeof friend.look==='string'&&Object.hasOwn(LOOKS,friend.look)?friend.look:null;
+ dialog.innerHTML='<div class="friendCardInner"><small>כרטיס חבר · צפריר</small><h3 id="friendCardTitle">'+esc(friend.nickname||'חבר')+'</h3>'+
+  (look?duelLook(look).replace('class="liveLook"','class="liveLook clanMemberSkin friendCardSkin"'):'<div class="friendNoSkin" aria-hidden="true">👤</div>')+
+  '<div class="friendCardStats">'+(days!==null?'<div><b>'+fmt(days)+'</b><small>ימי גיבוש</small></div>':'')+
+  (Number.isSafeInteger(daily)&&daily>=0?'<div><b>'+fmt(daily)+'</b><small>נקודות בגיבוש היום</small></div>':'')+'</div>'+
+  '<button type="button" data-friend-duel="'+esc(friend.friend_id)+'">להזמין למשחק</button><button type="button" class="ghost" data-friend-card-close>חזרה לחברים</button></div>';
+ paintDuelLooks(dialog);
+ dialog.querySelector('[data-friend-card-close]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-friend-duel]').onclick=e=>{dialog.close();inviteFriendFrom(e.currentTarget,box);};
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+ dialog.onclose=()=>{if(source.isConnected)source.focus({preventScroll:true});};
+ dialog.showModal();
+}
 function mountFriends(box){
  box.innerHTML=`<h3>חברים</h3>
+ <div data-friend-list></div><details class="friendAddPanel"><summary><span>＋</span> הוספת חברים</summary>
  <div class="friendLab">הקוד שלי</div>
  <div class="friendCodeRow"><code data-friend-own-code dir="ltr" tabindex="0">…</code>
  <button type="button" class="ghost" data-friend-copy disabled>העתקה</button></div>
@@ -4246,7 +4371,7 @@ function mountFriends(box){
  <form data-friend-request>
  <input type="text" data-friend-code-input dir="ltr" maxlength="22" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="קוד החבר" placeholder="קוד חבר">
  <button type="submit" data-friend-send disabled>הוסף חבר</button></form>
- <div data-friend-status role="status"></div><div data-friend-list></div>`;
+ </details><div data-friend-status role="status"></div><dialog class="friendPlayerCard" data-friend-card aria-labelledby="friendCardTitle"></dialog>`;
  box.querySelector('[data-friend-copy]').onclick=async()=>{
   const shown=box.querySelector('[data-friend-own-code]');
   try{await navigator.clipboard.writeText(shown.textContent);friendStatus(box,'הקוד הועתק.')}
@@ -4296,15 +4421,14 @@ async function refreshFriends(){
   const accepted=links.filter(x=>x.state==='accepted');
   const incoming=links.filter(x=>x.state==='pending'&&x.incoming);
   const outgoing=links.filter(x=>x.state==='pending'&&!x.incoming).length;
-  list.innerHTML=`<p><strong>החברים שלי</strong></p>${
-   accepted.length?accepted.map(x=>`<div class="friendRow">${headName(x.nickname,x.look)}
-    <button type="button" data-friend-duel="${esc(x.friend_id)}">להזמין למשחק</button></div>`).join(''):'<p>עוד אין חברים ברשימה.</p>'
-  }${incoming.length?`<p><strong>בקשות נכנסות</strong></p>${incoming.map(x=>`<div class="friendRow">${headName(x.nickname,x.look)}
-   <button type="button" data-friend-accept="${esc(x.friend_id)}">אשר</button>
-   <button type="button" class="ghost" data-friend-decline="${esc(x.friend_id)}">דחה</button></div>`).join('')}`:''}
-  ${outgoing?`<p>בקשות ששלחת וממתינות לאישור: ${outgoing}</p>`:''}`;
+  const card=box.querySelector('[data-friend-card]');
+  if(card?.open&&!accepted.some(f=>f.friend_id===card.querySelector('[data-friend-duel]')?.dataset.friendDuel))card.close();
+  list.innerHTML=`${incoming.length?`<div class="friendSectionHead"><strong>בקשות חדשות</strong><b>${incoming.length}</b></div>${incoming.map(x=>`<div class="friendRequestRow">${headName(x.nickname,x.look)}<button type="button" data-friend-accept="${esc(x.friend_id)}">אשר</button><button type="button" class="ghost" data-friend-decline="${esc(x.friend_id)}">דחה</button></div>`).join('')}`:''}
+  <div class="friendSectionHead"><strong>החברים שלי</strong><b>${accepted.length}</b></div>
+  <div class="friendRosterList">${accepted.length?[...accepted].sort((a,b)=>(a.nickname||'').localeCompare(b.nickname||'','he')).map(x=>`<button type="button" class="ghost friendRosterRow" data-friend-profile="${esc(x.friend_id)}">${headName(x.nickname,x.look)}<span class="friendRosterOpen">לכרטיס <span aria-hidden="true">‹</span></span></button>`).join(''):'<p class="friendRosterEmpty">עוד אין חברים. אפשר להתחיל עם קוד חבר או לשלוח הזמנה.</p>'}</div>
+  ${outgoing?`<p class="friendRequestPending">${outgoing} בקשות ששלחת ממתינות לאישור</p>`:''}`;
   paintHeads(list);
-  list.querySelectorAll('[data-friend-duel]').forEach(b=>{b.onclick=()=>window.tzStartGroup?window.tzStartGroup(b.dataset.friendDuel):createDuel(b.dataset.friendDuel,b,box.querySelector('[data-friend-status]'))});
+  for(const b of list.querySelectorAll('[data-friend-profile]'))b.onclick=()=>{const f=accepted.find(x=>x.friend_id===b.dataset.friendProfile);if(f)openFriendCard(box,f,b);};
   for(const action of ['accept','decline'])list.querySelectorAll('[data-friend-'+action+']').forEach(b=>{
    b.onclick=()=>friendMutate(box,b,action,null,b.getAttribute('data-friend-'+action));
   });
@@ -4355,7 +4479,7 @@ load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent='';$('
  if(!initialDuel&&!myName&&!ls.get('tz-onboarded')&&!$('menu').classList.contains('hidden'))show('welcome');
  onlineReady.then(()=>{
   if(initialDuel&&duelEpoch===inviteReadyEpoch&&$('cMsg')){
-   $('oNew').disabled=false;joinDuel(initialDuel,$('cMsg'));
+   $('oNew').disabled=false;void Promise.all([refreshDuelList(),window.tzRefreshPrivateGroup?.()]).then(()=>{if(duelEpoch===inviteReadyEpoch&&$('cMsg'))return joinDuel(initialDuel,$('cMsg'));});
   }else refreshDuelList();
   document.dispatchEvent(new Event('tz-online-deck-ready'));
  })})
@@ -4418,7 +4542,7 @@ function render(r){
    frame('<h3 id="groupRoomTitle">'+groupRoomTitle(r.cap)+'</h3><p id="groupSeats"></p><div id="groupScores"></div>'+
    (r.clan_offer_end?'<p>הצעת משחק בקלאן'+offerClockMarkup(r.clan_offer_end)+'</p>':r.host?'<button id="groupStart">להתחיל</button><a id="groupWA" class="socialWa" target="_blank" rel="noopener noreferrer">להזמין בוואטסאפ</a><button class="ghost" id="groupShare">להעתיק קוד</button><details><summary>להזמין חברים במשחק</summary><div id="groupInvites"></div></details><label>קוד החדר <input id="groupURL" class="tin" readonly dir="ltr" value="'+esc(r.short_code||'')+'"></label>':'')+
    '<div class="groupChat"><h4>צ׳אט בחדר</h4><div id="groupChatLog" role="log" aria-label="הודעות בחדר"></div><form id="groupChatForm"><input id="groupChatInput" class="tin" aria-label="הודעה" maxlength="180" placeholder="כתבו הודעה קצרה"><button type="submit">שליחה</button></form></div><button id="groupClose" class="ghost">'+(r.host?(r.clan_offer_end?'לבטל הצעה':'לסגור חדר'):'לצאת מהחדר')+'</button>');
-   if(r.host&&!r.clan_offer_end){$('groupStart').onclick=()=>void action('start');$('groupShare').onclick=share;$('groupWA').href=whatsappLink('קוד חדר חברים בצפריר: '+(r.short_code||''));void inviteFriends();}
+   if(r.host&&!r.clan_offer_end){$('groupStart').onclick=()=>{if(canStartPrivateGame())void action('start')};$('groupShare').onclick=share;$('groupWA').href=whatsappLink('קוד חדר חברים בצפריר: '+(r.short_code||''));void inviteFriends();}
    $('groupClose').onclick=async()=>{const result=await action(r.host?'close':'leave');if(result?.ok)back();};
    $('groupChatForm').onsubmit=async e=>{e.preventDefault();const f=$('groupChatInput'),b=f.value.trim();if(!b)return;const data=await action('chat',{body:b});if(data&&!data.error&&f.isConnected&&f.value.trim()===b)f.value='';};
   }else if(r.phase==='done'){
@@ -4461,6 +4585,7 @@ function render(r){
     $('groupSkip').onclick=()=>void submit(q,null);
     bindAnswerField($('groupAnswer'),()=>room?.phase==='play'&&room.round===r.round&&!working?q:null);
    }
+   $('setup').querySelector('.groupScreen')?.classList.toggle('group-match-active',r.phase==='play'||r.phase==='reveal');
    tick=setInterval(clockHere,200);
   }
  }
@@ -4509,29 +4634,36 @@ function apply(r,seq){if(seq<applied)return;applied=seq;if(r.error){if(r.error==
 function watch(r){stop();if(r.error){frame('<h3>חדר חברים</h3>');say(err(r.error));return;}render(r);const e=epoch;
  poll=setInterval(async()=>{if(!room||e!==epoch||document.hidden||local.classList.contains('hidden')||!$('groupBack')){if(!room||!$('groupBack'))stop();return;}if(working)return;const s=++request;const updated=await rpc('state',room.code);if(e===epoch)apply(updated,s);},1350);
 }
+let groupInboxSerial=0;
 async function inbox(){
- const node=$('groupInbox');if(!node||mode!=='supa'||document.hidden||$('social').classList.contains('hidden'))return;
- const data=await rpc('inbox');if(!Array.isArray(data))return;
- const html=data.map(r=>'<div class="row"><span>'+esc(r.host)+' · חדר עד '+r.cap+'</span><button class="ghost" data-group-join="'+esc(r.code)+'">'+(r.invited?'להצטרף':'לחזור לחדר')+'</button>'+(r.invited?'<button type="button" class="ghost" data-group-decline="'+esc(r.code)+'">לא עכשיו</button>':'')+'</div>').join('');
- if(node.dataset.signature===html)return;node.dataset.signature=html;node.classList.toggle('hidden',!html);node.innerHTML=html?'<h4>חדרים והזמנות</h4>'+html:'';
- for(const b of node.querySelectorAll('[data-group-join]'))b.onclick=async()=>{b.disabled=true;const r=await rpc('join',b.dataset.groupJoin);if(b.isConnected)watch(r);};
- for(const b of node.querySelectorAll('[data-group-decline]'))b.onclick=async()=>{b.disabled=true;await rpc('decline',b.dataset.groupDecline);await inbox();if(b.isConnected)b.disabled=false;};
+ if(mode!=='supa'||document.hidden)return;
+ const seq=++groupInboxSerial,data=await rpc('inbox');if(seq!==groupInboxSerial||!Array.isArray(data))return;
+ replacePrivateFeed('group',data.filter(r=>r.invited&&r.phase==='lobby'&&r.code).map(r=>({kind:'group',code:r.code,name:r.host||'חבר',cap:r.cap})));
+ const node=$('groupInbox');if(!node||$('social').classList.contains('hidden'))return;
+ const html=data.filter(r=>!r.invited||r.phase!=='lobby').map(r=>'<div class="row"><span>'+esc(r.host)+' · חדר עד '+r.cap+'</span><button type="button" class="ghost" data-group-join="'+esc(r.code)+'">לחזור לחדר</button></div>').join('');
+ if(node.dataset.signature===html)return;node.dataset.signature=html;node.classList.toggle('hidden',!html);node.innerHTML=html?'<h4>חדרים</h4>'+html:'';
+ for(const b of node.querySelectorAll('[data-group-join]'))b.onclick=async()=>{if(!canStartPrivateGame())return;b.disabled=true;const r=await rpc('join',b.dataset.groupJoin);if(b.isConnected)watch(r);};
 }
+window.tzPrivateGroupRPC=rpc;
+window.tzWatchPrivateGroup=watch;
+window.tzRefreshPrivateGroup=inbox;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void inbox();});
 function groupRoomTitle(cap){
  return ({2:'ראש בראש',3:'ראש בראש בראש',4:'ראש בראש בראש בראש'})[Number(cap)]||'ראש בראש עם חברים';
 }
 function picker(target=null){
+ if(!canStartPrivateGame())return;
  stop();stopDuelView();frame('<h3 id="groupPickerTitle" aria-live="polite"></h3><p>בחרו כמה שחקנים, שלחו קישור והתחילו כשכולם בחדר.</p><label>מספר מקומות <select id="groupCapacity"><option>2</option><option>3</option><option selected>4</option></select></label><button id="groupNew">לפתוח חדר</button><form id="groupJoin"><label>קיבלתם קוד? <input class="tin" id="groupJoinInput" placeholder="6 אותיות באנגלית" aria-label="קוד חדר חברים" dir="ltr" spellcheck="false" autocorrect="off" autocapitalize="characters"></label><button type="submit" class="ghost">להצטרף</button></form><button id="groupRanked" class="ghost">ראש־בראש רגיל · גביעים</button>');
  const capacity=$('groupCapacity'),title=$('groupPickerTitle');
  const updateTitle=()=>{title.textContent=groupRoomTitle(capacity.value)};
  capacity.onchange=updateTitle;updateTitle();
  $('groupRanked').onclick=duelHome;
- $('groupNew').onclick=async()=>{const b=$('groupNew');b.disabled=true;const created=await rpc('create',null,{cap:+$('groupCapacity').value,...(target?{target}:{})});if(!b.isConnected)return;if(created.error){b.disabled=false;say(err(created.error));return;}
+ $('groupNew').onclick=async()=>{if(!canStartPrivateGame())return;const b=$('groupNew');b.disabled=true;const created=await rpc('create',null,{cap:+$('groupCapacity').value,...(target?{target}:{})});if(!b.isConnected)return;if(created.error){b.disabled=false;say(err(created.error));return;}
   watch(created);if(target)say(created.host?'ההזמנה נשלחה.':'הצטרפת לחדר של החבר.');
  };
  $('groupJoin').onsubmit=async e=>{
   e.preventDefault();const raw=$('groupJoinInput').value.trim(),button=e.submitter;
-  if(button?.disabled)return;
+  if(button?.disabled||!canStartPrivateGame())return;
   if(button)button.disabled=true;
   try {
    const short=raw.toUpperCase();
@@ -4552,6 +4684,7 @@ async function receiveFriend(){
  await onlineReady;
  openHub('social');await refreshFriends();
  const input=$('friendsBox')?.querySelector('[data-friend-code-input]');if(!input)return;
+ const addPanel=input.closest('details');if(addPanel)addPanel.open=true;
  input.value=friendCode;friendStatus($('friendsBox'),'קוד החבר מוכן. לחצו על ״הוסף חבר״ כדי לשלוח בקשה.');
  input.scrollIntoView({block:'center',behavior:'instant'});
  const u=new URL(location.href);u.searchParams.delete('friend');history.replaceState(null,'',u);
@@ -4561,13 +4694,13 @@ document.addEventListener('tz-online-deck-ready',receiveFriend);
 window.tzStartGroup=null;
 $('groupLaunch').onclick=()=>picker();
 async function enableGroup(){const data=await rpc('inbox');if(!Array.isArray(data))return;window.tzStartGroup=picker;$('groupLaunch').classList.remove('hidden');}
-document.addEventListener('tz-online-deck-ready',enableGroup);
+document.addEventListener('tz-online-deck-ready',()=>{void enableGroup();void inbox();void refreshDuelList();});
 void enableGroup();
 setInterval(inbox,5000);$('hubNav').querySelector('[data-hub="social"]').addEventListener('click',()=>void inbox());
 let inviteTried=false;
 async function receiveLink(){
  if(inviteTried||!uuid.test(initial)||!myName||!DUEL_V5.length)return;
- inviteTried=true;await onlineReady;watch(await rpc('join',initial));
+ await onlineReady;await Promise.all([inbox(),refreshDuelList()]);if(inviteTried||!canStartPrivateGame())return;inviteTried=true;watch(await rpc('join',initial));
 }
 document.addEventListener('tz-online-deck-ready',receiveLink);
 document.addEventListener('tz-profile-ready',receiveLink);
@@ -4697,11 +4830,11 @@ async function showClan(id){
    else{clanSayStatus('ההצעה בוטלה.');refresh(await decorateClanFeed(await crpc('read',id),id));}
   };
   for(const button of log.querySelectorAll('[data-clan-offer]'))button.onclick=async()=>{
-   button.disabled=true;const result=await clanGames('join_game',id,{invite_id:button.dataset.clanOffer});
+   if(!canStartPrivateGame())return;button.disabled=true;const result=await clanGames('join_game',id,{invite_id:button.dataset.clanOffer});
    if(!button.isConnected)return;if(result.error||!result.room){button.disabled=false;clanSayStatus(clanError(result.error));return;}
    leaveClanView();if(result.game_kind==='ranked')watchDuelRoom(result.room);else watch(result.room);
   };
-  for(const button of log.querySelectorAll('[data-clan-game]'))button.onclick=async()=>{button.disabled=true;const joined=await rpc('join',button.dataset.clanGame);if(!button.isConnected)return;if(joined.error){say(err(joined.error));button.disabled=false;}else {leaveClanView();watch(joined);}};
+  for(const button of log.querySelectorAll('[data-clan-game]'))button.onclick=async()=>{if(!canStartPrivateGame())return;button.disabled=true;const joined=await rpc('join',button.dataset.clanGame);if(!button.isConnected)return;if(joined.error){say(err(joined.error));button.disabled=false;}else {leaveClanView();watch(joined);}};
  }
  refresh(data);
  let sending=false;
@@ -4737,7 +4870,7 @@ async function showClan(id){
   picker.querySelector('[for=clanOfferCap]').hidden=capChoice.hidden;
  };
  postOffer.onclick=async()=>{
-  if(postOffer.disabled||clanPendingOffers.has(pendingKey))return;
+  if(postOffer.disabled||clanPendingOffers.has(pendingKey)||!canStartPrivateGame())return;
   postOffer.disabled=true;const kind=modeChoice.value,cap=kind==='ranked'?2:Number(capChoice.value);
   const result=await clanGames('create_game',id,{kind,cap});
   if(result.room?.code&&!result.error)clanPendingOffers.set(pendingKey,{kind:result.game_kind,code:result.room.code});
