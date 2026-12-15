@@ -1198,7 +1198,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 72</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 73</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -1989,6 +1989,7 @@ async function refreshGrowingQuestions(force=false){
  try{await growingInFlight}finally{growingInFlight=null}
 }
 const PRACTICE_EDITORIAL_SKIP=new Set([
+ "משהו שמנגישים איתו בניין לאנשים עם מוגבלות",
  "עיר שהייתה בירה לאומית ואינה בירה לאומית כיום",
  "ספר בסדרת פרסי ג׳קסון והאולימפיים או גיבורי האולימפוס",
  "איזה דבר גורם לאור להתפזר, כך שקשה לראות דרכו בבירור?",
