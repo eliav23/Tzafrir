@@ -1148,7 +1148,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 68</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 69</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -4678,7 +4678,7 @@ async function showClan(id){
  if(window.tzClanDirectory)window.tzClanDirectory.activeThread=id;
  clanFrame('<div class="clanNativeChat"><header class="clanChatHeader"><h3>'+esc(data.label)+'</h3><small id="clanMemberCount"></small><button type="button" class="ghost" id="clanChatList">כל הצ׳אטים</button></header><div id="clanChatLog" role="log" aria-label="צ׳אט הקלאן"></div>'+
  '<div class="clanComposer"><button type="button" class="ghost" id="clanOpenGame" aria-controls="clanOfferPicker" aria-expanded="false">להציע משחק</button><div id="clanOfferPicker" hidden><label for="clanOfferMode">סוג המשחק</label><select id="clanOfferMode"><option value="ranked">ראש בראש · על גביעים</option><option value="casual">חברים · בלי גביעים</option></select><label for="clanOfferCap" hidden>מספר שחקנים</label><select id="clanOfferCap" hidden><option>2</option><option>3</option><option selected>4</option></select><button id="clanPostOffer" type="button">לשלוח לצ׳אט</button></div><div class="clanStickers hidden" id="clanStickers" aria-label="סטיקרים">'+CLAN_STICKERS.map(([symbol,name],i)=>'<button type="button" class="ghost" data-clan-sticker="'+i+'" aria-label="לשלוח '+esc(name)+'">'+symbol+'</button>').join('')+'</div><form id="clanChatForm"><button type="button" class="ghost" id="clanStickerToggle" aria-label="סטיקרים" aria-controls="clanStickers" aria-expanded="false">☺</button><input id="clanSay" class="tin" maxlength="180" aria-label="הודעה" placeholder="הודעה לקלאן" enterkeyhint="send"><button type="submit" aria-label="לשלוח הודעה">שלח</button></form></div></div>'+
- '<details class="clanChatActions"><summary>פעולות בקלאן</summary>'+(data.owner?'<details><summary>להזמין חברים לצ׳אט</summary><div id="clanInviteChoices"></div></details>':'<button class="ghost" id="clanLeaveChat">לצאת מהצ׳אט</button>')+'</details>');
+ (!data.owner?'<details class="clanChatActions"><summary>פעולות בקלאן</summary><button class="ghost" id="clanLeaveChat">לצאת מהצ׳אט</button></details>':''));
  $('clanChatList').onclick=()=>void clanList(false);
  window.tzClanChatMounted?.({id,data,frame:$('clanChatPane')});
  function refresh(data){
@@ -4772,11 +4772,6 @@ async function showClan(id){
  redrawOffer();
  clanOfferTick=setInterval(checkPostedOffer,1100);void checkPostedOffer();
  if($('clanLeaveChat'))$('clanLeaveChat').onclick=async()=>{const r=await crpc('leave',id);if(r.error)clanSayStatus(clanError(r.error));else void clanList();};
- if(data.owner){
-  const f=await friendsRPC('list_v2'),box=$('clanInviteChoices');if(e!==clanEpoch||!box)return;
-  box.innerHTML=(f.links||[]).filter(x=>x.state==='accepted').map(x=>'<button class="ghost" data-clan-invite="'+esc(x.friend_id)+'">'+esc(x.nickname||'חבר/ה')+'</button>').join('')||'<p>אין חברים מאושרים להזמנה.</p>';
-  for(const b of box.querySelectorAll('[data-clan-invite]'))b.onclick=async()=>{b.disabled=true;const r=await crpc('invite',id,{target:b.dataset.clanInvite});if(!b.isConnected)return;if(r.error){clanSayStatus(clanError(r.error));b.disabled=false;}else{b.textContent='נשלחה הזמנה';clanSayStatus('ההזמנה מופיעה אצל החבר בצ׳אט לקלאן.');}};
- }
  if(e!==clanEpoch)return;
  clanTick=setInterval(async()=>{if(e!==clanEpoch||!$('clanChatList')||$('clan').classList.contains('hidden')){leaveClanView();return;}if(document.hidden||sending)return;refresh(await decorateClanFeed(await crpc('read',id),id));},2900);
 }
