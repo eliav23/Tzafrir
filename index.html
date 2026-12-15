@@ -450,6 +450,53 @@ body.has-events-panel #closeEvents{top:12px;left:12px}
 .clanRosterHead{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:6px}
 .clanRosterHead h3{margin-inline-end:auto}
 .clanRosterHead a{width:auto;padding:5px 9px}
+#clanRosterWell{position:fixed;z-index:26;top:max(env(safe-area-inset-top,0px),6px);bottom:calc(var(--nav-visual-inset,0px) + var(--nav-dock-height,58px) + 5px);left:50%;transform:translateX(-50%);width:min(calc(100vw - 12px),660px);box-sizing:border-box;border-radius:22px;border:1px solid #5b7694;overflow:hidden;display:flex;flex-direction:column;padding:0;background:linear-gradient(155deg,#233e60,#121e32 52%);box-shadow:0 11px 36px #020a20c0,0 0 0 100vmax #0b1626e8}
+body:has(#clan:not(.hidden) #clanRosterWell){overflow:hidden}
+#clanRosterWell .clanRosterHead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 9px;align-items:center;flex:none;padding:14px 12px 10px;margin:0;border-bottom:1px solid #b2d9ff32;background:linear-gradient(115deg,#263e5d,#1f3252)}
+#clanRosterWell .clanRosterHead .clanCrest,#clanRosterWell .clanRosterHead .fl,#clanRosterCrestFallback{width:40px;height:40px;margin:0;grid-row:1/3;object-fit:cover;border-radius:10px}
+#clanRosterWell .clanRosterHead h3{margin:0;overflow-wrap:anywhere;line-height:1.05}
+#clanRosterCaption{font-size:.76rem;color:#b8cce5;grid-column:2}
+#clanRosterCapacity{grid-column:3;grid-row:1;background:#142942;padding:5px 8px;border-radius:12px;font-variant-numeric:tabular-nums;color:#ffe08e;direction:ltr}
+#clanRosterWell #clanRosterShare{grid-column:2/4;grid-row:3;justify-self:start;margin:5px 0 0;min-height:33px;padding:4px 10px;font-size:.82rem}
+#clanRosterWell #clanRosterBack{margin:0;min-height:42px;width:100%;border-radius:11px}
+#clanRosterWell .clanRosterActions{font-size:12px;padding:5px 9px;margin:0;border-bottom:1px solid #b2d9ff32}
+#clanRosterWell .clanRosterActions button,#clanRosterWell .clanRosterActions label{font-size:12px;min-height:29px}
+#clanRosterBody{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:9px 10px}
+#clanRosterWell footer{padding:7px 10px;background:#162238;border-top:1px solid #b2d9ff32}
+#clanRosterWell .clanRosterItem{display:grid;grid-template-columns:24px minmax(0,1fr) auto 8px;gap:7px;width:100%;min-height:52px;margin:0 0 5px;padding:5px 8px;border:1px solid #80acdc28;border-radius:12px;background:#253d58;box-sizing:border-box}
+#clanRosterWell .clanRosterItem:nth-child(even){background:#1c3049}
+#clanRosterWell .clanRosterItem[aria-current=true]{border-color:#6cd8b5a3;background:#20423f}
+.clanRosterPos,.clanRosterNext{font-size:.79rem;color:#bed5eb;text-align:center}
+#clanRosterWell .clanRosterItem:nth-child(-n+3) .clanRosterPos{color:#ffdda0;font-weight:900}
+#clanRosterWell .tinyHead{width:32px!important;height:32px!important;border-radius:7px;box-shadow:0 0 0 1px #bbdbfb3b}
+.clanRosterTrophies{font-size:.84rem;color:#ffdf80;white-space:nowrap;font-variant-numeric:tabular-nums}
+.clanRosterTrophies.isPrivate{font-size:.7rem;color:#b7c3d1}
+#clanRosterWell .clanMemberCard{background:radial-gradient(ellipse at 50% 36%,#416890 0%,#243b5c 42%,#192c44 83%);border:1px solid #668ab360;border-radius:18px;padding:16px 10px;margin-bottom:10px}
+#clanRosterWell canvas.clanMemberSkin{width:clamp(92px,33vw,160px)!important;height:auto!important;aspect-ratio:16/21;filter:drop-shadow(0 7px 9px #030b1d)}
+#clanRosterWell .clanRosterMemberHeading{margin:0;font-size:1.2rem}
+.clanMemberBadges{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+.clanMemberBadges span{padding:6px 10px;background:#15243ad9;border-radius:10px}
+#clanRosterWell .clanRosterHead{grid-template-columns:1fr auto auto 1fr;gap:6px 10px;padding:12px 14px 10px;text-align:center;justify-items:center}
+#clanRosterWell .clanRosterHead :is(.clanCrest,.fl,#clanRosterCrestFallback){width:38px;height:38px;grid-column:1/5;grid-row:1}
+#clanRosterWell .clanRosterHead h3{grid-column:1/5;grid-row:2;font-size:clamp(19px,5vw,25px)}
+#clanRosterWell #clanRosterCaption{grid-column:1/5;grid-row:3}
+#clanRosterWell #clanRosterCapacity{grid-column:2;grid-row:4}
+#clanRosterWell #clanRosterShare{grid-column:3;grid-row:4;justify-self:center;margin:0}
+#clanRosterWell #clanRosterShare.hidden{display:none!important}
+#clanRosterWell .clanRosterHead:not(:has(#clanRosterShare:not(.hidden))) #clanRosterCapacity{grid-column:1/5}
+#clanRosterWell .clanRosterActions{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:7px 10px;text-align:center}
+#clanRosterWell footer{display:flex;justify-content:center;padding:8px 12px}
+#clanRosterWell #clanRosterBack,#clanRosterWell [data-roster-back],#clanRosterWell [data-roster-friend]{display:block;width:min(100%,320px);margin-inline:auto}
+#clanRosterWell [data-roster-friend]{margin-bottom:7px}
+#clanRosterWell [data-roster-status]{text-align:center;margin:7px auto}
+#clanChatPane .clanChatHeader{display:grid;grid-template-columns:minmax(53px,1fr) minmax(0,4fr) minmax(53px,1fr);text-align:center;gap:5px 8px;padding:10px 12px}
+#clanChatPane .clanChatHeader h3{grid-column:2;grid-row:1;max-width:none;white-space:normal}
+#clanChatPane #clanMemberCount{grid-column:2;grid-row:2;color:#c2d1e5}
+#clanChatPane #clanChatList{grid-column:3;grid-row:1/3;justify-self:end;font-size:.71rem;white-space:nowrap}
+#clanDiscover h3,#clanDiscover h2{text-align:center}
+#clanDiscover form{max-width:460px;margin-inline:auto}
+@media(prefers-reduced-motion:no-preference){#clanRosterWell{animation:clanWellIn .17s ease-out both}@keyframes clanWellIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}}
+
 .clanChatActions{margin:6px 0;padding:6px;border:1px solid #ffffff26;border-radius:10px}
 .clanChatActions summary{padding:5px;cursor:pointer}
 @media(max-width:390px){.clanChatHeader h3{max-width:53vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clanComposer button{padding-inline:7px}
@@ -811,6 +858,8 @@ html[data-reduce-motion=true] #clanDiscover .clanCloudArt::after{animation:none}
 /* Discovery and member controls are mutually exclusive, even when old requests finish later. */
 #clanDiscover:not([hidden]) ~ :is(#clanChatPane,#clanChatLaunch,.clanManage){display:none!important}
 #clan:has(#clanDiscover:not([hidden])) :is(#clanRosterOpen,#clanShareJoin){display:none!important}
+/* Legacy board controls stay available to old app code, not in the new clan UI. */
+#clan :is(#clanChatLaunch,.clanManage){display:none!important}
 
 .clanDirectoryControls{position:relative;z-index:1;display:grid;gap:10px;padding:12px;max-width:460px;margin-inline:auto;text-align:start}
 .clanDirectoryControls form>div{display:flex;gap:5px}.clanDirectoryControls form .tin{flex:1;min-width:0}
@@ -839,6 +888,10 @@ html[data-reduce-motion=true] #clanDiscover .clanCloudArt::after{animation:none}
 @media(prefers-reduced-motion:reduce){#pvpIntro>.pvp-landscape,#pvpIntro .pvp-stage,#pvpIntro .pvp-player{animation:none!important}#pvpIntro>.pvp-landscape{transform:translateY(-69.23%)}}
 html[data-reduce-motion=true] #pvpIntro>.pvp-landscape,html[data-reduce-motion=true] #pvpIntro .pvp-stage,html[data-reduce-motion=true] #pvpIntro .pvp-player{animation:none!important}
 html[data-reduce-motion=true] #pvpIntro>.pvp-landscape{transform:translateY(-69.23%)}
+</style>
+<style>
+#hubNav [data-hub="clan"]{position:relative}
+#hubNav [data-hub="clan"].has-clan-unread::after{content:'';position:absolute;inset-inline-end:calc(50% - 16px);top:5px;width:10px;height:10px;background:#ff4253;border:2px solid #182335;border-radius:100px;pointer-events:none;z-index:3}
 </style>
 </head>
 <body>
@@ -1069,7 +1122,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 63</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 65</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -3352,7 +3405,17 @@ function clearInviteUrl(){
   u.searchParams.delete('duel');if(u.hash.startsWith('#duel-'))u.hash='';history.replaceState(null,'',u);
  }
 }
-const DUEL_ERRORS={update_required:'החדר נפתח בגרסה חדשה יותר. רעננו או פתחו את הקישור שקיבלתם.',expired:'החדר נסגר כי לא התחלתם תוך 3 דקות. אפשר לפתוח חדר חדש.',missing:'לא מצאתי את האתגר. בדקו את הקוד או בקשו קישור חדש.',auth:'עוד אין חיבור למשחק ברשת. נסו לרענן.',network:'לא הצלחנו להתחבר. נסו שוב.',expired_play:'המשחק נסגר אחרי שלא המשיכו לשאלה הבאה במשך 3 דקות.',unavailable:'החדר כבר תפוס או שההזמנה לא מיועדת לכם.',not_ready:'אי אפשר להתחיל עד ששני השחקנים בחדר.',limit:'נפתחו יותר מדי אתגרים בשעה האחרונה. נסו שוב מאוחר יותר.',clan:'אפשר להזמין חבר מאושר או שחקן שנמצא איתכם בקלאן.',already_invited:'כבר יש ביניכם אתגר פתוח. אפשר לחזור אליו מהתפריט.',already_room:'כבר יש לך חדר שמחכה למשחק. אפשר לחזור אליו דרך חברתי או לסגור אותו.',bad_score:'לא הצלחתי לשמור את התוצאה. נסו שוב.'};
+function offerClockMarkup(deadline){
+ const stamp=Date.parse(deadline);
+ if(!Number.isFinite(stamp))return '';
+ return '<small class="clanOfferClock" data-clan-offer-end="'+stamp+'">'+offerClockText(stamp)+'</small>';
+}
+function offerClockText(stamp){const n=Math.ceil((stamp-Date.now())/1000);return n>0?' · נותרו '+n+' שנ׳':' · ההצעה נסגרה';}
+setInterval(()=>{for(const el of document.querySelectorAll('[data-clan-offer-end]')){
+ const stamp=Number(el.dataset.clanOfferEnd),msg=offerClockText(stamp);if(el.textContent!==msg)el.textContent=msg;
+ if(Date.now()>=stamp)for(const button of el.parentElement.querySelectorAll('[data-offer-action]'))button.disabled=true;
+}},500);
+const DUEL_ERRORS={expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',update_required:'החדר נפתח בגרסה חדשה יותר. רעננו או פתחו את הקישור שקיבלתם.',expired:'החדר נסגר כי לא התחלתם תוך 3 דקות. אפשר לפתוח חדר חדש.',missing:'לא מצאתי את האתגר. בדקו את הקוד או בקשו קישור חדש.',auth:'עוד אין חיבור למשחק ברשת. נסו לרענן.',network:'לא הצלחנו להתחבר. נסו שוב.',expired_play:'המשחק נסגר אחרי שלא המשיכו לשאלה הבאה במשך 3 דקות.',unavailable:'החדר כבר תפוס או שההזמנה לא מיועדת לכם.',not_ready:'אי אפשר להתחיל עד ששני השחקנים בחדר.',limit:'נפתחו יותר מדי אתגרים בשעה האחרונה. נסו שוב מאוחר יותר.',clan:'אפשר להזמין חבר מאושר או שחקן שנמצא איתכם בקלאן.',already_invited:'כבר יש ביניכם אתגר פתוח. אפשר לחזור אליו מהתפריט.',already_room:'כבר יש לך חדר שמחכה למשחק. אפשר לחזור אליו דרך חברתי או לסגור אותו.',bad_score:'לא הצלחתי לשמור את התוצאה. נסו שוב.'};
 function duelQuestions(room){
  if(room.series.startsWith('v6:'))return Array.isArray(room.deck)?room.deck.map(id=>id<=DUEL_V5.length?DUEL_V5[id-1]:GROWING_CATS[id-DUEL_V5.length-1]&&questionOf(GROWING_CATS[id-DUEL_V5.length-1])):[];
  if(room.series.startsWith('v5:'))return Array.isArray(room.deck)?room.deck.map(id=>DUEL_V5[id-1]):[];
@@ -3414,7 +3477,7 @@ async function pollDuelRoom(){
  try{
   const room=await duelRPC('state',code);
   if(epoch!==duelEpoch||duelRoom?.code!==code)return;
-  if(room.error){const n=$('roomMsg')||$('duelSaveMsg')||$('liveMsg');if(n)n.textContent=duelError(room.error);if(room.error==='missing')clearInterval(duelInterval);return}
+  if(room.error){const n=$('roomMsg')||$('duelSaveMsg')||$('liveMsg');if(n)n.textContent=duelError(room.error);if(['missing','expired_offer'].includes(room.error))clearInterval(duelInterval);return}
   refreshDuelRoom(room);
  }finally{roomPoll=false}
 }
@@ -3748,19 +3811,20 @@ function renderLiveDuel(r){
 }
 
 function showDuelLobby(room){
- const sig=JSON.stringify([room.code,room.state,room.guest_name,room.mine,room.other_finished]);
+ const sig=JSON.stringify([room.code,room.state,room.guest_name,room.mine,room.other_finished,room.clan_offer_end]);
  if(lobbySignature===sig&&!$('setup').classList.contains('hidden'))return;
  lobbySignature=sig;
  const active=['waiting','ready','playing'].includes(room.state);
  const msg=room.state==='waiting'?(room.clan?'ההזמנה מופיעה לחבר בתוך המשחק.':'מחכים שהחבר ייכנס עם הקוד.'):
  room.state==='ready'?(room.host?'שניכם בחדר. אפשר להתחיל!':'שניכם בחדר. מחכים שהמארח יתחיל.'):'';
- const share=room.host&&room.state==='waiting'&&!room.clan;
+ const share=room.host&&room.state==='waiting'&&!room.clan&&!room.clan_offer_end;
  setup(`<h3>חדר ראש בראש</h3><p>קוד: <b dir="ltr">${esc(room.code)}</b></p><p>${headName(room.host_name,room.host_look,room.host)}${room.guest_name?' מול '+headName(room.guest_name,room.guest_look,!room.host):''}</p>
  ${share?`<p>הקוד זמין ל־3 דקות. אחרי שמתחילים המשחק ממשיך כרגיל.</p><input id="inviteLink" aria-label="קוד החדר" class="tin" readonly dir="ltr" value="${esc(room.code)}"><button class="ghost" id="copyRoom">להעתיק קוד</button>`:''}
- ${room.state==='ready'&&room.host?'<button id="startRoom">להתחיל לשנינו</button>':''}
+ ${room.clan_offer_end?offerClockMarkup(room.clan_offer_end):''}
+ ${room.state==='ready'&&room.host&&!room.clan_offer_end?'<button id="startRoom">להתחיל לשנינו</button>':''}
  ${room.mine||['finished','declined','cancelled'].includes(room.state)?duelResultHtml(room):''}
  <p id="roomMsg" role="status">${msg}</p><button class="ghost" id="backRoom">לתפריט</button>
- ${active&&!room.mine?'<button class="ghost" id="cancelRoom">לבטל את האתגר</button>':''}`);
+ ${active&&!room.mine&&(!room.clan_offer_end||room.host)?'<button class="ghost" id="cancelRoom" '+(room.clan_offer_end?'data-offer-action>לבטל הצעה':' >לבטל את האתגר')+'</button>':''}`);
  paintHeads($('setup'));$('backRoom').onclick=returnSocial;bindRematch(room,$('roomMsg'));
  if($('shareRoom'))$('shareRoom').onclick=()=>showDuelLink(room.code);
  if($('copyRoom'))$('copyRoom').onclick=async()=>{
@@ -4222,7 +4286,7 @@ load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent='';$('
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let room=null, poll=null, epoch=0, screen='', working=false,tick=null, due=0, request=0, applied=0;
 const local=$('setup');
-const err=e=>({auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
+const err=e=>({expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
 async function rpc(op,code=null,data={}){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
  try{const res=await sb.rpc('tsafrir_group_room',{op,room:code,payload:{name:myName||'מכניסט',look:getProfile().look,...data}});return res.error?{error:'network'}:res.data||{error:'network'};}catch{return {error:'network'};}
@@ -4268,15 +4332,15 @@ function frame(html){
  $('groupBack').onclick=back;
 }
 function render(r){
- const k=r.code+':'+r.phase+':'+r.round, newScreen=k!==screen;
+ const k=r.code+':'+r.phase+':'+r.round+':'+(r.clan_offer_end||''), newScreen=k!==screen;
  room=r;due=performance.now()+Number(r.remaining||0);
  if(newScreen){
   screen=k;clearInterval(tick);tick=null;
   if(r.phase==='lobby'){
    frame('<h3 id="groupRoomTitle">'+groupRoomTitle(r.cap)+'</h3><p id="groupSeats"></p><div id="groupScores"></div>'+
-   (r.host?'<button id="groupStart">להתחיל</button><a id="groupWA" class="socialWa" target="_blank" rel="noopener noreferrer">להזמין בוואטסאפ</a><button class="ghost" id="groupShare">להעתיק קוד</button><details><summary>להזמין חברים במשחק</summary><div id="groupInvites"></div></details><label>קוד החדר <input id="groupURL" class="tin" readonly dir="ltr" value="'+esc(r.short_code||'')+'"></label>':'')+
-   '<div class="groupChat"><h4>צ׳אט בחדר</h4><div id="groupChatLog" role="log" aria-label="הודעות בחדר"></div><form id="groupChatForm"><input id="groupChatInput" class="tin" aria-label="הודעה" maxlength="180" placeholder="כתבו הודעה קצרה"><button type="submit">שליחה</button></form></div><button id="groupClose" class="ghost">'+(r.host?'לסגור חדר':'לצאת מהחדר')+'</button>');
-   if(r.host){$('groupStart').onclick=()=>void action('start');$('groupShare').onclick=share;$('groupWA').href=whatsappLink('קוד חדר חברים בצפריר: '+(r.short_code||''));void inviteFriends();}
+   (r.clan_offer_end?'<p>הצעת משחק בקלאן'+offerClockMarkup(r.clan_offer_end)+'</p>':r.host?'<button id="groupStart">להתחיל</button><a id="groupWA" class="socialWa" target="_blank" rel="noopener noreferrer">להזמין בוואטסאפ</a><button class="ghost" id="groupShare">להעתיק קוד</button><details><summary>להזמין חברים במשחק</summary><div id="groupInvites"></div></details><label>קוד החדר <input id="groupURL" class="tin" readonly dir="ltr" value="'+esc(r.short_code||'')+'"></label>':'')+
+   '<div class="groupChat"><h4>צ׳אט בחדר</h4><div id="groupChatLog" role="log" aria-label="הודעות בחדר"></div><form id="groupChatForm"><input id="groupChatInput" class="tin" aria-label="הודעה" maxlength="180" placeholder="כתבו הודעה קצרה"><button type="submit">שליחה</button></form></div><button id="groupClose" class="ghost">'+(r.host?(r.clan_offer_end?'לבטל הצעה':'לסגור חדר'):'לצאת מהחדר')+'</button>');
+   if(r.host&&!r.clan_offer_end){$('groupStart').onclick=()=>void action('start');$('groupShare').onclick=share;$('groupWA').href=whatsappLink('קוד חדר חברים בצפריר: '+(r.short_code||''));void inviteFriends();}
    $('groupClose').onclick=async()=>{const result=await action(r.host?'close':'leave');if(result?.ok)back();};
    $('groupChatForm').onsubmit=async e=>{e.preventDefault();const f=$('groupChatInput'),b=f.value.trim();if(!b)return;const data=await action('chat',{body:b});if(data&&!data.error&&f.isConnected&&f.value.trim()===b)f.value='';};
   }else if(r.phase==='done'){
@@ -4323,7 +4387,7 @@ function render(r){
   }
  }
  if(r.phase==='lobby'){
-  const seats=$('groupSeats');seats.textContent=r.players.length+' מתוך '+r.cap+' שחקנים · החדר פתוח ל־3 דקות';
+  const seats=$('groupSeats');seats.textContent=r.players.length+' מתוך '+r.cap+' שחקנים'+(r.clan_offer_end?' · יתחיל אוטומטית כשהחדר יתמלא':' · החדר פתוח ל־3 דקות');
   if($('groupStart'))$('groupStart').disabled=r.players.length<2||working;
   const log=$('groupChatLog'), sig=JSON.stringify(r.chat);
   if(log.dataset.signature!==sig){log.dataset.signature=sig;log.innerHTML=r.chat.map(m=>'<p><b>'+esc(m.nickname)+':</b> '+esc(m.body)+'</p>').join('')||'<p>עוד אין הודעות.</p>';log.scrollTop=log.scrollHeight;}
@@ -4363,7 +4427,7 @@ async function action(op,data={},ownBusy=false){
  const id=room.code,e=epoch,seq=++request;if(!ownBusy)working=true;
  try{const r=await rpc(op,id,data);if(e!==epoch||room?.code!==id)return;apply(r,seq);return r;}finally{if(e===epoch&&!ownBusy){working=false;clockHere();if($('groupStart')&&room)$('groupStart').disabled=room.players.length<2;}}
 }
-function apply(r,seq){if(seq<applied)return;applied=seq;if(r.error){say(err(r.error));return;}if(r.code)render(r);}
+function apply(r,seq){if(seq<applied)return;applied=seq;if(r.error){if(r.error==='expired_offer'){clearInterval(poll);clearInterval(tick);frame('<h3>ההצעה נסגרה</h3>');}say(err(r.error));return;}if(r.code)render(r);}
 function watch(r){stop();if(r.error){frame('<h3>חדר חברים</h3>');say(err(r.error));return;}render(r);const e=epoch;
  poll=setInterval(async()=>{if(!room||e!==epoch||document.hidden||local.classList.contains('hidden')||!$('groupBack')){if(!room||!$('groupBack'))stop();return;}if(working)return;const s=++request;const updated=await rpc('state',room.code);if(e===epoch)apply(updated,s);},1350);
 }
@@ -4466,8 +4530,10 @@ async function openClanRoster(){
  const c=myClan(),directory=window.tzClanDirectory,thread=directory?.activeThread;
  if(!c&&!thread)return;
  leaveClanView();const e=clanEpoch;
- clanFrame('<div class="clanRosterHead"><h3 id="clanRosterName">'+esc(c?.n||'חברי הקלאן')+'</h3><b id="clanRosterCapacity">—/30</b><a id="clanRosterShare" class="socialWa hidden" target="_blank" rel="noopener noreferrer">הזמנה בוואטסאפ</a></div><div id="clanRosterBody">טוען…</div><button type="button" class="ghost" id="clanRosterBack">חזרה לצ׳אט</button>');
- $('clanRosterBack').onclick=()=>thread?void showClan(thread):void clanList(true);
+ clanFrame('<section id="clanRosterWell" role="region" aria-labelledby="clanRosterName"><div class="clanRosterHead"><span id="clanRosterCrestFallback" aria-hidden="true">'+flag(c?.c||'')+'</span><h3 id="clanRosterName" tabindex="-1">'+esc(c?.n||'חברי הקלאן')+'</h3><small id="clanRosterCaption">חברי הקלאן · לפי גביעים</small><b id="clanRosterCapacity">—/30</b><a id="clanRosterShare" class="socialWa hidden" target="_blank" rel="noopener noreferrer">הזמנה בוואטסאפ</a></div><div id="clanRosterBody">טוען…</div><footer><button type="button" class="ghost" id="clanRosterBack">חזרה לצ׳אט</button></footer></section>');
+ const back=$('clanRosterBack');back.onclick=()=>thread?void showClan(thread):void clanList(true);
+ $('clanRosterWell').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();back.click();}};
+ $('clanRosterName').focus({preventScroll:true});
  const info=thread?await directory.profile(thread):null;
  const members=thread?info?.members:await clanPlayer('roster',c.c), body=$('clanRosterBody');
  if(e!==clanEpoch||!body)return;
@@ -4475,16 +4541,22 @@ async function openClanRoster(){
  const name=info?.label||c?.n,code=thread?info?.code:c?.c;
  $('clanRosterName').textContent=name||'חברי הקלאן';
  $('clanRosterCapacity').textContent=String(info?.count??members.length)+'/30';
+ if(info?.id&&directory?.rosterTools)$('clanRosterCrestFallback')?.remove();
  directory?.rosterTools?.(info);
  const share=$('clanRosterShare');
  if(code&&name){share.href=thread?directory.share(code,name):whatsappLink('הצטרפו לקלאן '+name+' בצפריר: '+socialShareURL('clan',code));share.classList.remove('hidden');}
- function list(){body.innerHTML=members.map(m=>'<button type="button" class="ghost clanRosterItem" data-clan-member="'+esc(m.member)+'">'+headName(m.name,m.look,m.me)+'<span>'+(m.trophies==null?'גביעים מוסתרים':fmt(m.trophies)+' 🏆')+'</span></button>').join('')||'<p>עוד אין חברים להצגה.</p>';paintHeads(body);
+ const order=[...members].sort((a,b)=>(b.trophies??-1)-(a.trophies??-1));
+ function list(selected=null,scroll=0){let rank=0;
+  body.innerHTML=order.map((m,i)=>{if(!i||order[i-1].trophies!==m.trophies)rank=i+1;return '<button type="button" class="ghost clanRosterItem" data-clan-member="'+esc(m.member)+'"'+(m.me?' aria-current="true"':'')+'><span class="clanRosterPos">'+(m.trophies==null?'·':rank)+'</span>'+headName(m.name+(m.me?' (אני)':''),m.look,m.me)+'<span class="clanRosterTrophies'+(m.trophies==null?' isPrivate':'')+'">'+(m.trophies==null?'לא מוצג':fmt(m.trophies)+' 🏆')+'</span><span class="clanRosterNext" aria-hidden="true">‹</span></button>';}).join('')||'<p>עוד אין חברים להצגה.</p>';
+  paintHeads(body);body.scrollTop=scroll;
+  if(selected)Array.from(body.querySelectorAll('[data-clan-member]')).find(b=>b.dataset.clanMember===selected)?.focus({preventScroll:true});
  for(const b of body.querySelectorAll('[data-clan-member]'))b.onclick=()=>{
   const m=members.find(x=>x.member===b.dataset.clanMember);if(!m)return;
+  const scroll=body.scrollTop;
   const appearance=m.me?getProfile().look:m.look;
-  body.innerHTML='<div class="card clanMemberCard"><h4>'+headName(m.name,m.look,m.me)+'</h4>'+(typeof appearance==='string'&&Object.hasOwn(LOOKS,appearance)?duelLook(appearance,m.me).replace('class="liveLook"','class="liveLook clanMemberSkin"'):'')+'<span>'+(m.trophies==null?'גביעים מוסתרים':fmt(m.trophies)+' גביעים')+'</span><span>'+fmt(m.days)+' ימי גיבוש</span></div>'+
+  body.innerHTML='<div class="card clanMemberCard"><h4 class="clanRosterMemberHeading" tabindex="-1">'+headName(m.name,m.look,m.me)+'</h4>'+(typeof appearance==='string'&&Object.hasOwn(LOOKS,appearance)?duelLook(appearance,m.me).replace('class="liveLook"','class="liveLook clanMemberSkin"') :'')+'<div class="clanMemberBadges"><span>'+(m.trophies==null?'גביעים מוסתרים':fmt(m.trophies)+' גביעים')+'</span><span>'+fmt(m.days)+' ימי גיבוש</span></div></div>'+
    (!m.me?'<button type="button" data-roster-friend>להוסיף לחברים</button><p data-roster-status role="status"></p>':'')+'<button type="button" class="ghost" data-roster-back>לכל החברים</button>';
-  paintDuelLooks(body);body.querySelector('[data-roster-back]').onclick=list;
+  paintDuelLooks(body);body.scrollTop=0;body.querySelector('.clanRosterMemberHeading').focus({preventScroll:true});body.querySelector('[data-roster-back]').onclick=()=>list(m.member,scroll);
   bindOpponentFriend(body.querySelector('[data-roster-friend]'),body.querySelector('[data-roster-status]'),()=>thread?directory.friend(thread,m.member):clanPlayer('friend',c.c,m.member));
  };}
  list();
@@ -4534,11 +4606,18 @@ async function showClan(id){
   if(e!==clanEpoch||!$('clanChatList'))return;
   if(data.error){clanSayStatus(clanError(data.error));return;}
   $('clanMemberCount').textContent=data.members+' בצ׳אט';
+  recordClanRead(id,data.feed);
   const log=$('clanChatLog'),signature=JSON.stringify(data.feed);
   if(log.dataset.signature===signature)return;log.dataset.signature=signature;
   const stick=log.scrollTop+log.clientHeight>=log.scrollHeight-45||!log.children.length;
   const top=log.scrollTop;
-  log.innerHTML=data.feed.map(f=>'<p class="'+(f.mine?'mine':'')+'"><b>'+esc(f.nickname)+'</b> '+(CLAN_STICKERS.some(([symbol])=>symbol===f.body)?'<span class="clanStickerMessage">'+esc(f.body)+'</span>':esc(f.body))+(f.active_invite?' <span>'+ (f.game_kind==='ranked'?'ראש בראש · גביעים':'משחק חברים · '+fmt(f.game_cap||4)+' שחקנים')+'</span> <button class="ghost" data-clan-offer="'+esc(f.id)+'">להצטרף</button>':f.active_room?' <button class="ghost" data-clan-game="'+esc(f.active_room)+'">להצטרף</button>':f.invitation?' <small>ההזמנה כבר לא פתוחה</small>':'')+'</p>').join('')||'<p>אין הודעות בשבעת הימים האחרונים.</p>';log.scrollTop=stick?log.scrollHeight:top;
+  log.innerHTML=data.feed.map(f=>'<p class="'+(f.mine?'mine':'')+'"><b>'+esc(f.nickname)+'</b> '+(CLAN_STICKERS.some(([symbol])=>symbol===f.body)?'<span class="clanStickerMessage">'+esc(f.body)+'</span>':esc(f.body))+(f.active_invite?' <span>'+ (f.game_kind==='ranked'?'ראש בראש · גביעים':'משחק חברים · '+fmt(f.game_cap||4)+' שחקנים')+'</span>'+offerClockMarkup(f.expires_at)+(f.mine?' <button class="ghost" data-offer-action data-clan-cancel-offer="'+esc(f.id)+'">לבטל הצעה</button>':' <button class="ghost" data-offer-action data-clan-offer="'+esc(f.id)+'">להצטרף</button>'):f.active_room?' <button class="ghost" data-clan-game="'+esc(f.active_room)+'">להצטרף</button>':(f.invitation||f.game_kind)?' <small>ההזמנה כבר לא פתוחה</small>':'')+'</p>').join('')||'<p>אין הודעות בשבעת הימים האחרונים.</p>';log.scrollTop=stick?log.scrollHeight:top;
+  for(const button of log.querySelectorAll('[data-clan-cancel-offer]'))button.onclick=async()=>{
+   button.disabled=true;const r=await clanGames('cancel_game',id,{invite_id:button.dataset.clanCancelOffer});
+   if(!button.isConnected)return;
+   if(r.error){clanSayStatus(clanError(r.error));button.disabled=false;}
+   else{clanSayStatus('ההצעה בוטלה.');refresh(await decorateClanFeed(await crpc('read',id),id));}
+  };
   for(const button of log.querySelectorAll('[data-clan-offer]'))button.onclick=async()=>{
    button.disabled=true;const result=await clanGames('join_game',id,{invite_id:button.dataset.clanOffer});
    if(!button.isConnected)return;if(result.error||!result.room){button.disabled=false;clanSayStatus(clanError(result.error));return;}
@@ -4592,6 +4671,34 @@ async function probeClan(){
 clanLaunch.onclick=()=>void clanList(false);
 document.addEventListener('tz-online-deck-ready',()=>{void probeClan();void clanJoinPreview();});
 setInterval(()=>{if(!document.hidden&&!$('social').classList.contains('hidden'))void probeClan();},8000);
+let clanUnreadSnapshot=[],clanUnreadPending=false,clanBadgeUser=null;
+const clanReadKey=()=>me?'tz-clan-read-v1:'+me:'tz-clan-read-v1:offline';
+function clanMessageID(v){const t=String(v??'');return /^\d{1,20}$/.test(t)?BigInt(t):0n}
+function paintClanUnread(){
+ const tab=$('hubNav')?.querySelector('[data-hub="clan"]');if(!tab)return;
+ const seen=ls.get(clanReadKey())||{};
+ const unread=clanBadgeUser===me&&clanUnreadSnapshot.some(r=>clanMessageID(r.last)>clanMessageID(seen[r.id]));
+ tab.classList.toggle('has-clan-unread',unread);
+ tab.setAttribute('aria-label',unread?'קלאן: הודעות חדשות':'קלאן');
+}
+function recordClanRead(id,feed){
+ if(document.hidden||$('clan')?.classList.contains('hidden')||!$('clanChatLog'))return;
+ const newest=(feed||[]).reduce((n,f)=>{const x=clanMessageID(f.id);return x>n?x:n},0n);
+ const key=clanReadKey(),seen=ls.get(key)||{};
+ if(newest>clanMessageID(seen[id]))ls.set(key,{...seen,[id]:String(newest)});
+ paintClanUnread();
+}
+async function refreshClanUnread(){
+ if(document.hidden||mode!=='supa'||!me||!sb||clanUnreadPending)return;
+ const player=me;clanUnreadPending=true;
+ try{
+  const r=await sb.rpc('tsafrir_clan_unread');
+  if(!r.error&&player===me&&Array.isArray(r.data)){clanBadgeUser=player;clanUnreadSnapshot=r.data;paintClanUnread();}
+ }catch{}finally{clanUnreadPending=false}
+}
+document.addEventListener('tz-online-deck-ready',()=>void refreshClanUnread());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshClanUnread()});
+setInterval(refreshClanUnread,12000);
 const CLAN_INVITE_RE=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const clanDirError=val=>({taken:'כבר יש קלאן בשם הזה. נסו שם אחר.',name:'שם הקלאן צריך להכיל 2–24 תווים.',full:'הקלאן מלא (30/30).',membership:'כבר יש לכם קלאן. צריך לצאת ממנו לפני שמצטרפים לאחר.',image:'לא הצלחנו לשמור את התמונה.',missing:'הקלאן או הקישור כבר לא זמינים.',auth:'מחכים לחיבור למשחק.',owner:'רק מנהל הקלאן יכול לעשות את זה.'}[val]||'לא הצלחנו להתחבר. נסו שוב.');
 async function clanDir(op,data={}){
