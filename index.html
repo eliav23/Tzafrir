@@ -939,6 +939,7 @@ body.private-offer-open>header.top{margin-top:58px}
 body.private-offer-open #sceneWrap.climb-full.caption-high #ovB{top:max(112px,calc(env(safe-area-inset-top,0px) + 100px))}
 body.private-offer-open #sceneWrap.climb-full .climb-league{top:max(68px,calc(env(safe-area-inset-top,0px) + 60px))}
 </style>
+<style>.regularTrophyResult{display:flex;align-items:center;justify-content:center;gap:6px;margin:5px auto;color:#ffdc83;font-size:clamp(17px,5.3vw,24px);font-weight:900}.regularTrophyResult svg{width:27px;height:27px}</style>
 </head>
 <body>
 <div id="bootScreen" role="status" aria-label="צפריר בטעינה">
@@ -1088,7 +1089,7 @@ td.s{font-weight:700;text-align:end}
   </div>
 
 <div id="homeLook"></div>
-<div class="modes practiceButtons playPrimary"><button class="mode" id="bFree" disabled><b>שחק</b><span>סיבוב רגיל: 7 שאלות מנושאים שונים.</span><i aria-hidden="true">←</i></button></div>
+<div class="modes practiceButtons playPrimary"><button class="mode" id="bFree" disabled><b>שחק</b><span>7 שאלות · גביעים לפי הניקוד</span><i aria-hidden="true">←</i></button></div>
 <div class="daily card">
     <div class="t"><span id="dIns"></span><div><h3 id="dTitle">תחנת היום · הגיבוש היומי</h3><p id="dSub">7 שאלות, אותן שאלות לכל החבר'ה. ניסיון אחד ביום.</p></div></div>
     <button id="bDaily" disabled>לצאת למסע</button>
@@ -1150,7 +1151,7 @@ td.s{font-weight:700;text-align:end}
   <div class="hubTitle"><h2>דרך הגביעים</h2><p>חמש ליגות, מפות שונות והפתעות לאורך המסלול.</p></div>
   <div id="experienceCard" class="card rewards"></div>
   <section id="peakRoad" class="card peakRoad" aria-label="דרך הגביעים"></section>
-  <div class="sec card rewards"><b>איך מתקדמים?</b><span>גביעים בתחנת היום: 8 ועוד אחד לכל תשובה נכונה. בראש בראש באינטרנט: 14 על ניצחון, 8 על תיקו, 4 על הפסד. צריך לפחות תשובה נכונה אחת. גביעים והפתעות נשמרים בדפדפן הזה.</span><span>בכל אימון או גיבוש שהשלמת עם תשובה תקינה אחת לפחות: 10 נק׳ ניסיון לסיבוב ועוד 5 לכל תשובה תקינה.</span><span>באימון מעורב ובגיבוש היומי: מטבע אחד על ״קרייזי סיירות״ ושניים על ״אחד בצפריריון״. באימון ממוקד אין מטבעות. הניסיון והמטבעות נשמרים כאן בדפדפן; תוצאות הגיבוש נכנסות לטבלה המשותפת כשיש חיבור.</span></div>
+  <div class="sec card rewards"><b>איך מתקדמים?</b><span>ב״שחק״ הרגיל: מחלקים את הניקוד ב־100, מעגלים כלפי מעלה ומכפילים ב־2. למשל 285 נקודות = 6 גביעים. בגיבוש היומי: 8 גביעים ועוד אחד לכל תשובה נכונה. בראש בראש באינטרנט: 14 על ניצחון, 8 על תיקו, 4 על הפסד. צריך לפחות תשובה נכונה אחת. גביעים והפתעות נשמרים בדפדפן הזה.</span><span>בכל אימון או גיבוש שהשלמת עם תשובה תקינה אחת לפחות: 10 נק׳ ניסיון לסיבוב ועוד 5 לכל תשובה תקינה.</span><span>באימון מעורב ובגיבוש היומי: מטבע אחד על ״קרייזי סיירות״ ושניים על ״אחד בצפריריון״. באימון ממוקד אין מטבעות. הניסיון והמטבעות נשמרים כאן בדפדפן; תוצאות הגיבוש נכנסות לטבלה המשותפת כשיש חיבור.</span></div>
   <div class="sec"><h4>תשובות ועדת הקבלה</h4><div class="tiers" id="tiers"></div></div><div class="sec"><h4>הדרגות בדרך לפסגה</h4><div class="ladder" id="ladder"></div></div><div class="sec card" style="padding:16px 18px"><h4>טבלת המחזור · היום</h4><table><tbody id="tb"></tbody></table><details id="seasonDetails"><summary>טבלת צפריר מצטברת</summary><p>סך נקודות מהגיבושים היומיים, מספר ימי משחק וממוצע לגיבוש.</p><table><thead><tr><th>#</th><th>שחקן</th><th>סך</th><th>ימים</th><th>ממוצע</th></tr></thead><tbody id="seasonStats"></tbody></table></details><p id="bnote" style="color:var(--mute);font-size:13px;margin:8px 0 0">מתחבר לטבלה…</p></div>
 </section>
 
@@ -1197,7 +1198,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 71</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 72</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -2870,10 +2871,10 @@ function initTrophies(saved,existingXp=0){
  if(saved?.version===1){
   const total=safe(saved.total);
   const seen=Array.isArray(saved.seen)?saved.seen.filter(x=>typeof x==='string'):[];
-  return {version:1,total,seed:safe(saved.seed),seen:[...new Set(seen)],badges:unlocks(total)};
+  return {version:1,total,regular:Math.min(total,safe(saved.regular)),seed:safe(saved.seed),seen:[...new Set(seen)],badges:unlocks(total)};
  }
  const seed=lastWhere(STAGES,s=>s.xp<=safe(existingXp))?.at??0;
- return {version:1,total:seed,seed,seen:[],badges:unlocks(seed)};
+ return {version:1,total:seed,regular:0,seed,seen:[],badges:unlocks(seed)};
 }
 function roadStanding(input){
  const state=initTrophies(input);
@@ -2882,6 +2883,7 @@ function roadStanding(input){
 }
 function trophyAwardKey(event,cutoff){
  if(event?.official!==true||event?.complete!==true||!cutoff)return null;
+ if(event.mode==='free'&&typeof event.runId==='string'&&/^[a-z0-9.-]{12,80}$/i.test(event.runId))return 'free:'+event.runId;
  if(event.mode==='daily'&&validDay(event.day)&&validDay(cutoff.dailyStart)&&event.day>=cutoff.dailyStart)return 'daily:'+event.day;
  if(event.mode==='online-duel'&&typeof event.code==='string'&&matchCode.test(event.code)
   &&typeof event.playedAt==='string'&&typeof cutoff.duelAfter==='string'
@@ -2889,6 +2891,11 @@ function trophyAwardKey(event,cutoff){
  return null;
 }
 function trophyDelta(event){
+ if(event.mode==='free'){
+  if(!Array.isArray(event.tiers)||event.tiers.length!==7||event.tiers.some(t=>!Number.isInteger(t)||t < -1||t > 5))return 0;
+  const score=event.tiers.reduce((sum,t)=>sum+(TIERS[t]?.p||0),0);
+  return 2*Math.ceil(score/100);
+ }
  if(event.mode==='daily')return Array.isArray(event.tiers)&&event.tiers.length===7
   &&event.tiers.every(t=>Number.isInteger(t)&&t>=-1&&t<=5)&&event.tiers.some(t=>t>=0)
   ?8+event.tiers.filter(t=>t>=0).length:0;
@@ -2907,7 +2914,7 @@ function addTrophies(input,event,cutoff){
  const total=state.total+amount;
  if(!Number.isSafeInteger(total))return {state,amount:0,newBadges:[]};
  const badges=unlocks(total),fresh=MILESTONES.filter(m=>badges.includes(m.id)&&!state.badges.includes(m.id));
- return {state:{...state,total,badges,seen:[...state.seen,key]},amount,newBadges:fresh};
+ return {state:{...state,total,regular:state.regular+(event.mode==='free'?amount:0),badges,seen:[...state.seen,key]},amount,newBadges:fresh};
 }
 // Trophies are personal progression, separate from rare-answer coins and XP.
 const TROPHY_STATE='tz-trophy-road-v1', MAP_SECRETS='tz-map-secrets-v1';
@@ -2960,10 +2967,13 @@ function localTrophyState(xp=getProfile().xp){
  if(!stored)ls.set(TROPHY_STATE,current);
  return current;
 }
-function trophyState(xp=getProfile().xp){
- const saved=localTrophyState(xp);
- return remoteTrophyTotal>saved.total?initTrophies({...saved,total:remoteTrophyTotal},xp):saved;
+function displayedTrophies(saved,xp=0){
+ // The server total doesn't include regular games, which are played and saved in this browser.
+ const combined=Math.max(saved.total-saved.regular,remoteTrophyTotal)+saved.regular;
+ return Number.isSafeInteger(combined)&&combined!==saved.total?initTrophies({...saved,total:combined},xp):saved;
 }
+function trophyState(xp=getProfile().xp){return displayedTrophies(localTrophyState(xp),xp);}
+
 async function refreshTrophyMap(force=false){
  if(mode!=='supa'||!sb||!me||trophyFriendBusy||(!force&&Date.now()-trophyFriendStamp<40000))return;
  const account=me;
@@ -2995,14 +3005,19 @@ function renderTrophyFriends(items){
  return '<div class="trailFriends" data-friend-trophies="'+items[0].trophies+'">'+rendered+'</div>';
 }
 function trophyBatch(events){
- let state=localTrophyState(),notices=[],amount=0;
+ let state=localTrophyState(),amount=0;
+ const before=displayedTrophies(state).total;
  for(const event of events){
-  const next=addTrophies(state,event,TROPHY_CUTOFF);state=next.state;amount+=next.amount;notices.push(...next.newBadges);
+  const next=addTrophies(state,event,TROPHY_CUTOFF);state=next.state;amount+=next.amount;
  }
- if(!amount)return;
+ if(!amount)return 0;
  ls.set(TROPHY_STATE,state);
+ if(ls.get(TROPHY_STATE)?.total!==state.total)return 0;
+ const after=displayedTrophies(state).total;
+ const notices=MILESTONES.filter(m=>m.at>before&&m.at<=after);
  if(notices.length){ls.set('tz-trophy-last-gift',notices.at(-1).name);cue('unlock')}
  renderWardrobe();
+ return amount;
 }
 function trophyDaily(entries){
  const row=entries.find(r=>r.id===me);
@@ -3488,7 +3503,8 @@ function finishDive(){show('end');if($('sceneWrap').closest('#end'))document.bod
   h+=`<div class="big card"><div class="rn px">${w?esc(w.n)+' הגיע גבוה יותר':'תיקו על ההר'}</div>${G.pl.map(p=>`<div style="display:flex;align-items:center;gap:10px">${ins(RANKS[rankAt(p.s)][2])}<span class="sc">${esc(p.n)} · ${RANKS[rankAt(p.s)][0]} · ${p.s}</span></div><div class="gr">${grid(p)}</div>`).join('')}</div>`;
   h=mountainSolo(h);h+=reviewHtml();G.share=`צפריר · ראש בראש\n${G.pl.map(p=>`${p.n}: ${grid(p)} ${p.s} (${RANKS[rankAt(p.s)][0]})`).join('\n')}`}
  else{const p=G.pl[0],ri=rankAt(p.s);S.fol=0;
-  h+=`<div class="big card">${ins(RANKS[ri][2])}<div class="rn px">${RANKS[ri][0]}</div><div class="sc">${p.s} נקודות · ${fmt(alt(p.s))} מ'</div><div class="gr">${grid(p)}</div><div style="color:var(--mute)">${ri===12?'הגעת לפסגה, 7,000 מ\'. אחד בצפריריון בכל שאלה.':'עוד '+(RANKS[ri+1][1]-p.s)+' נקודות לדרגת '+RANKS[ri+1][0]}</div></div>`;
+  const regularCups=m==='free'&&!G.review&&G.i===6&&p.res.length===7?trophyBatch([{mode:'free',official:true,complete:true,runId:G.runId,tiers:p.res}]):0;
+  h+=`<div class="big card">${ins(RANKS[ri][2])}<div class="rn px">${RANKS[ri][0]}</div><div class="sc">${p.s} נקודות · ${fmt(alt(p.s))} מ'</div>${regularCups?'<p class="regularTrophyResult" role="status">'+CUP+'<b>+'+fmt(regularCups)+' גביעים</b></p>':''}<div class="gr">${grid(p)}</div><div style="color:var(--mute)">${ri===12?'הגעת לפסגה, 7,000 מ\'. אחד בצפריריון בכל שאלה.':'עוד '+(RANKS[ri+1][1]-p.s)+' נקודות לדרגת '+RANKS[ri+1][0]}</div></div>`;
   h=mountainSolo(h);
   if(m==='duel')h+=`<div class="card" style="padding:16px 18px"><h4>אתגר <span dir="ltr">${esc(G.code)}</span></h4><div id="duelResults"></div><p id="duelSaveMsg" role="status"></p></div>`;
   G.share=`צפריר · ${m==='daily'?'גיבוש יומי '+today.split('-').reverse().slice(0,2).join('.'):m==='duel'?'אתגר '+G.code:m==='focused'?'אימון ממוקד':'אימון מעורב'}\n${grid(p)}\n${RANKS[ri][0]} · ${p.s} נק' · ${fmt(alt(p.s))} מ'${m==='duel'?`\nקישור לאתגר: ${duelLink(G.code)}`:''}`;
