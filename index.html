@@ -952,7 +952,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 60</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 61</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -2223,6 +2223,15 @@ async function openTrailChest(button){
 
 // Earned, browser-local trophy chests. No purchases, rerolls or transferable balances.
 const CHEST_ACCESSORIES=Object.freeze({
+ 'shoes-hover':{slot:'shoes',name:'נעלי ריחוף',color:'#b177fd',shopPrice:85},
+ 'shoes-rain':{slot:'shoes',name:'מגפי שלוליות',color:'#ffc349',shopPrice:35},
+ 'shoes-neon':{slot:'shoes',name:'נעלי ניאון',color:'#6ff0b8',shopPrice:50},
+ 'hat-bubble':{slot:'hat',name:'קסדת בועה',color:'#eaffff',shopPrice:70},
+ 'hat-antenna':{slot:'hat',name:'אנטנת חלל',color:'#ffe16a',shopPrice:32},
+ 'hat-jelly':{slot:'hat',name:'כובע מדוזה',color:'#f0a2ef',shopPrice:62},
+ 'wings-kite':{slot:'wings',name:'כנפי עפיפון',color:'#ffd06b',shopPrice:68},
+ 'wings-paper':{slot:'wings',name:'כנפי אוריגמי',color:'#f8ece0',shopPrice:48},
+ 'wings-firefly':{slot:'wings',name:'כנפי גחלילית',color:'#bbf57e',shopPrice:90},
  'hat-crown':{slot:'hat',name:'כתר זהב',color:'#f5ca65'},
  'hat-beanie':{slot:'hat',name:'כובע צמר ורוד',color:'#fa88c7'},
  'hat-sun':{slot:'hat',name:'כובע שמש',color:'#f9aa70'},
@@ -2258,7 +2267,7 @@ function applyChestReward(profile,id,earned,eligibleIds,legacyOpened,draw=chestC
  function roll(n){
   const v=draw(n);if(!Number.isInteger(v)||v<0||v>=n)throw Error('bad_rng');return v;
  }
- const rollType=roll(100),slot=chestSlot(id),remaining=Object.keys(CHEST_ACCESSORIES).filter(item=>!fields.accessories.includes(item)&&(!slot||CHEST_ACCESSORIES[item].slot===slot));
+ const rollType=roll(100),slot=chestSlot(id),remaining=Object.keys(CHEST_ACCESSORIES).filter(item=>!shopPrice(item)&&!fields.accessories.includes(item)&&(!slot||CHEST_ACCESSORIES[item].slot===slot));
  let coins=0,accessory=null;
  if(slot&&remaining.length){accessory=remaining[roll(remaining.length)];if(rollType>=85)coins=[1,2,2,3][roll(4)]}
  else if(slot)coins=[2,3,3,4,5,7][roll(6)];
@@ -2274,6 +2283,26 @@ function applyChestReward(profile,id,earned,eligibleIds,legacyOpened,draw=chestC
  return {status:'opened',reward,profile:{...profile,...fields,coins:oldBalance+coins,
   accessories:accessory?[...fields.accessories,accessory]:fields.accessories,
   chestClaims:{...fields.chestClaims,[id]:reward}}};
+}
+function shopPrice(id){
+ const item=Object.hasOwn(CHEST_ACCESSORIES,id)?CHEST_ACCESSORIES[id]:null,price=item?.shopPrice;
+ return Number.isSafeInteger(price)&&price>0?price:0;
+}
+function buyCosmetic(profile,id){
+ const price=shopPrice(id),balance=profile.coins,fields=normalizeChestFields(profile);
+ if(!price)return {status:'unavailable'};
+ if(fields.accessories.includes(id))return {status:'owned'};
+ if(!Number.isSafeInteger(balance)||balance<price)return {status:'funds'};
+ return {status:'bought',profile:{...profile,...fields,coins:balance-price,accessories:[...fields.accessories,id]}};
+}
+async function purchaseCosmetic(id){
+ const work=()=>{
+  const result=buyCosmetic(getProfile(),id);
+  if(result.status==='bought')localStorage.setItem('tz-rewards-v7',JSON.stringify(result.profile));
+  return result;
+ };
+ try{return navigator.locks?.request?await navigator.locks.request('tz-chest-wallet-v1',work):work()}
+ catch{return {status:'unavailable'}}
 }
 function equipChestAccessory(profile,slot,id){
  const fields=normalizeChestFields(profile);
@@ -2329,6 +2358,15 @@ function setChestAccessory(slot,id){
 // Original 16 × 21 pixel overlays. Dot = transparent. Origin top left.
 const overlay = (slot,x,y,palette,rows) => Object.freeze({slot,x,y,palette:Object.freeze(palette),rows:Object.freeze(rows)});
 const COSMETIC_OVERLAYS = Object.freeze({
+  'shoes-hover':overlay('shoes',1,17,{"b": "#253358", "p": "#b177fd", "c": "#83edf0", "w": "#fbffff"},["..bp......pb..", ".bpwb....bwpb.", "bcccb....bcccb", ".c.w......w.c."]),
+  'shoes-rain':overlay('shoes',2,17,{"b": "#534435", "y": "#ffc349", "w": "#ffe794", "c": "#6cc8da"},["..yy....yy..", "..yw....wy..", ".byy...yyb..", "bwwbb.bwwbb."]),
+  'shoes-neon':overlay('shoes',1,18,{"b": "#251c52", "t": "#6ff0b8", "p": "#ff61a7", "w": "#e5fff4"},["...tb....bt...", "..btwp..pwtb..", ".tttbb..bbttt."]),
+  'hat-bubble':overlay('hat',2,0,{"t": "#79dff1", "w": "#eaffff", "b": "#39608d", "p": "#d0b6ff"},["...ttttt....", "..tww...t...", ".tw......t..", "tw.......tt.", "tb.......pt.", "..bppppbb..."]),
+  'hat-antenna':overlay('hat',2,0,{"o": "#303653", "y": "#ffe16a", "c": "#91ffb0", "p": "#f095c8"},["...c....p...", "....o..o....", ".....oo.....", "..oooyyooo..", "..ooyyyyoo.."]),
+  'hat-jelly':overlay('hat',1,0,{"b": "#614786", "p": "#f0a2ef", "w": "#ffeaff", "c": "#ad83f1"},["....bbbbbb....", "...bppwpppb...", "..bpwppccccb..", ".bppppccccccb.", "bbccccccccccbb", "..c..p..c..p..", "..p........c.."]),
+  'wings-kite':overlay('wings',0,7,{"r": "#7c32a0", "y": "#ffd06b", "c": "#ff809e", "w": "#ffeac3"},[".y............y.", "yyy..........yyy", "rywc........cwyr", "ryycc......ccyyr", ".rcycc....ccycr.", "..rcyc....cycr..", "...ry......yr...", "....r......r....", "..y.r......r.y..", "...cr......rc..."]),
+  'wings-paper':overlay('wings',0,8,{"b": "#587392", "w": "#f8ece0", "s": "#d6b2a2", "h": "#fffaf2"},["h..............h", "wh............hw", "wsh..........hsw", "bssh........hssb", ".bwsh......hswb.", "..bwsh....hswb..", "...bwh....hwb...", "....b......b...."]),
+  'wings-firefly':overlay('wings',0,7,{"g": "#497a6b", "l": "#bbf57e", "y": "#ffed91", "t": "#a6e9dd"},["l..............l", "gy............yg", ".glt........tlg.", ".gtl........ltg.", "..gtl......ltg..", "..gtyl....lytg..", "...glt....tlg...", "...gtg....gtg...", "..y.g......g.y.."]),
   'hat-beanie':overlay('hat',2,0,{o:'#271632',p:'#c83e97',P:'#fa88c7',w:'#fff0b1'},[
     '....w.......',
     '..oPPPPo....',
@@ -2423,12 +2461,12 @@ function renderAccessoryDrawer(profile){
  const selected=Object.values(pinned).map(id=>CHEST_ACCESSORIES[id]?.name).filter(Boolean);
  root.innerHTML='<summary><span>מגירת האביזרים</span><span>'+profile.accessories.length+' / '+Object.keys(CHEST_ACCESSORIES).length+'</span></summary>'+
  '<div class="accessoryFit"><canvas id="accessoryFitCanvas" width="16" height="21" aria-hidden="true"></canvas><div><b>על הדמות שלי</b><p role="status">'+esc(selected.join(' · ')||'עדיין לא לבשת אביזרים')+'</p></div></div>'+
- '<p>אביזרים נפתחים מתיבות בדרך הגביעים. אפשר ללבוש פריט אחד מכל סוג עם כל סקין.</p>'+
+ '<p>אביזרים נפתחים מתיבות או נקנים במטבעות המשחק, בלי כסף אמיתי. אפשר ללבוש פריט אחד מכל סוג.</p><p class="shopWallet">יתרה: <b>'+fmt(profile.coins)+' מטבעות</b></p><div id="shopActions"></div><p id="shopFeedback" role="status"></p>'+
  Object.entries(slots).map(([slot,label])=>
   '<section class="accessoryGroup"><h4>'+label+'</h4><div class="accessoryCards">'+
   Object.entries(CHEST_ACCESSORIES).filter(([,opt])=>opt.slot===slot).map(([id,opt])=>{
-   const owned=profile.accessories.includes(id),on=pinned[slot]===id;
-   return '<button type="button" class="ghost accessoryItem" data-accessory="'+id+'" data-slot="'+slot+'" data-owned="'+owned+'" '+(owned?'aria-pressed="'+on+'"':'aria-label="'+esc(opt.name)+' · נעול, תצוגה בלבד"')+'><canvas width="16" height="21" aria-hidden="true"></canvas><b>'+esc(opt.name)+'</b><small>'+(on?'לבוש · להסיר':owned?'ללבוש':'נעול · תצוגה')+'</small></button>';
+   const owned=profile.accessories.includes(id),on=pinned[slot]===id,price=shopPrice(id);
+   return '<button type="button" class="ghost accessoryItem" data-accessory="'+id+'" data-slot="'+slot+'" data-owned="'+owned+'" '+(owned?'aria-pressed="'+on+'"':'aria-label="'+esc(opt.name)+(price?' · '+fmt(price)+' מטבעות, לתצוגה':' · נעול, לתצוגה')+'"')+'><canvas width="16" height="21" aria-hidden="true"></canvas><b>'+esc(opt.name)+'</b><small>'+(on?'לבוש · להסיר':owned?'ללבוש':price?fmt(price)+' מטבעות · תצוגה':'מתיבה · תצוגה')+'</small></button>';
   }).join('')+'</div></section>'
  ).join('')+'<button type="button" class="ghost" id="accessoriesToRoad">לתיבות בדרך הגביעים</button>';
  root.open=expanded;
@@ -2440,7 +2478,28 @@ function renderAccessoryDrawer(profile){
   btn.onclick=()=>{
    if(btn.dataset.owned!=='true'){
     dressCanvas(fit,profile.look,{...pinned,[slot]:id});
-    root.querySelector('[role=status]').textContent='תצוגה: '+CHEST_ACCESSORIES[id].name+' · נפתח מתיבה בדרך הגביעים';
+    const price=shopPrice(id),opt=CHEST_ACCESSORIES[id],actions=$('shopActions');
+    $('shopFeedback').textContent='תצוגה: '+opt.name+(price?'':' · נפתח מתיבה בדרך הגביעים');
+    actions.replaceChildren();
+    if(price){
+     const buy=document.createElement('button');buy.type='button';
+     buy.textContent='לקנות את '+opt.name+' · '+fmt(price)+' מטבעות';
+     if(profile.coins<price){buy.disabled=true;$('shopFeedback').textContent+=' · חסרים '+fmt(price-profile.coins)+' מטבעות';}
+     actions.append(buy);
+     buy.scrollIntoView?.({block:"nearest"});if(!buy.disabled)buy.focus({preventScroll:true});
+     buy.onclick=async()=>{
+      buy.disabled=true;const result=await purchaseCosmetic(id);
+      if(result.status==='bought'||result.status==='owned'){
+       renderWardrobe();
+       const current=$('accessoryDrawer');
+       current.querySelector('#shopFeedback').textContent=(result.status==='bought'?'נקנה: ':'כבר בבעלותך: ')+opt.name+' · אפשר ללבוש עכשיו';
+       current.querySelector('[data-accessory="'+id+'"]')?.focus({preventScroll:true});
+      }else{
+       $('shopFeedback').textContent=result.status==='funds'?'אין מספיק מטבעות.':'לא הצלחנו לשמור את הקנייה. נסו שוב.';
+       buy.disabled=false;
+      }
+     };
+    }
     return;
    }
    if(setChestAccessory(slot,getProfile().activeAccessories[slot]===id?null:id)){
@@ -2702,7 +2761,7 @@ function foundMapSecrets(){const v=ls.get(MAP_SECRETS);return Array.isArray(v)?v
 function chestSlot(id){return ({'first-light':'hat','compass':'shoes','night-path':'wings','ascent':'hat','gold-lantern':'shoes','observer':'wings','star-map':'hat','secret-seal':'shoes','summit':'wings'})[id]||null}
 function chestType(id,profile){
  const slot=chestSlot(id);
- return slot?(Object.keys(CHEST_ACCESSORIES).some(item=>CHEST_ACCESSORIES[item].slot===slot&&!profile.accessories.includes(item))?slot:'coins'):'surprise';
+ return slot?(Object.keys(CHEST_ACCESSORIES).some(item=>!shopPrice(item)&&CHEST_ACCESSORIES[item].slot===slot&&!profile.accessories.includes(item))?slot:'coins'):'surprise';
 }
 function prizeIcon(kind){
  const paths={
