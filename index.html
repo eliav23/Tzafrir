@@ -808,6 +808,10 @@ html[data-reduce-motion=true] #clanDiscover .clanCloudArt::before,
 html[data-reduce-motion=true] #clanDiscover .clanCloudArt::after{animation:none}
 
 #clanDiscover[hidden],#clanRosterOpen[hidden],#clanLegacyPending[hidden]{display:none!important}
+/* Discovery and member controls are mutually exclusive, even when old requests finish later. */
+#clanDiscover:not([hidden]) ~ :is(#clanChatPane,#clanChatLaunch,.clanManage){display:none!important}
+#clan:has(#clanDiscover:not([hidden])) :is(#clanRosterOpen,#clanShareJoin){display:none!important}
+
 .clanDirectoryControls{position:relative;z-index:1;display:grid;gap:10px;padding:12px;max-width:460px;margin-inline:auto;text-align:start}
 .clanDirectoryControls form>div{display:flex;gap:5px}.clanDirectoryControls form .tin{flex:1;min-width:0}
 .clanDirectoryControls form label{display:block;font-size:.88em;margin-block-end:4px}
@@ -1065,7 +1069,7 @@ td.s{font-weight:700;text-align:end}
  <form id="focusForm" class="settingsGrid"><div id="focusChoices" class="settingsGrid"></div><button id="focusStart" type="submit" disabled>להתחיל אימון ממוקד</button><button id="focusBack" type="button" class="ghost">לתפריט</button></form>
 </section>
 <section id="settings" class="hidden">
-  <small id="tzAppVersion" style="color:var(--mute)">גרסה 62</small>
+  <small id="tzAppVersion" style="color:var(--mute)">גרסה 63</small>
   <div class="card hidden" id="inst"><b>להוסיף את צפריר למסך הבית</b><p id="instTxt"></p><button id="instBtn" class="hidden">להוסיף עכשיו</button></div>
 
  <div class="hubTitle"><h2>הגדרות</h2><p>השינויים נשמרים בדפדפן הזה.</p></div>
@@ -4488,6 +4492,7 @@ async function openClanRoster(){
 $('clanRosterOpen').onclick=()=>void openClanRoster();
 window.tzClanTab=function(){void clanList(true);void clanJoinPreview();};
 async function clanList(auto=false){
+ if(auto&&$('clanDiscover')&&!$('clanDiscover').hidden)return;
  stop();stopDuelView();leaveClanView();
  clanFrame('<h3>צ׳אט לקלאן</h3><p>צ׳אט פרטי לחברים שמוזמנים ומאשרים. קוד הקלאן הקיים לא פותח את הצ׳אט.</p><div id="clanThreads">טוען…</div><form id="clanThreadCreate"><input id="clanThreadName" class="tin" maxlength="24" aria-label="שם הצ׳אט" placeholder="שם הצ׳אט"><button type="submit">לפתוח צ׳אט פרטי</button></form>');
  const e=clanEpoch,listNode=$('clanThreads');
