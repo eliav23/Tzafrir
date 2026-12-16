@@ -935,6 +935,9 @@ html[data-reduce-motion=true] #pvpIntro>.pvp-landscape{transform:translateY(-69.
 #privateGameOffer{position:fixed;z-index:220;top:max(6px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(calc(100% - 16px),520px);
  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:7px 9px;background:#172b47;color:#fff1ca;border:1px solid #e1b775;border-radius:12px;box-shadow:0 3px 12px #071125a0;box-sizing:border-box}
 #privateGameOffer.hidden{display:none!important}
+dialog #privateGameOffer{position:sticky;top:0;left:auto;transform:none;width:100%;margin:0 0 10px;z-index:2}
+[data-friend-online]{font-size:.78rem;color:var(--mute)}
+[data-friend-online].is-online{color:#84deb0}
 #privateGameOffer strong,#privateGameOffer small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #privateGameOffer strong{font-size:13px}
 #privateGameOffer small{font-size:11px;color:#d4dfef}
@@ -2730,7 +2733,7 @@ async function openTrailChest(button){
   '</div><button type="button" class="hidden" id="chestClose">מעולה</button></div>';
  document.body.append(dialog);
  const close=()=>{dialog.remove();const f=gift?($('homeGiftRail')?.querySelector('button')||$('homeToLooks')):overlay?$('mapViewerExit'):$('exploreTrophyMap');f?.focus({preventScroll:true});};
- dialog.addEventListener('close',close,{once:true});
+ dialog.addEventListener('close',()=>{close();displayPrivateGame();},{once:true});
  const show=$('chestShow'),finish=$('chestClose');
  show.onclick=()=>{
   dialog.classList.add('chestRevealed');show.classList.add('hidden');$('chestItems').classList.remove('hidden');finish.classList.remove('hidden');
@@ -2739,7 +2742,7 @@ async function openTrailChest(button){
  finish.onclick=()=>dialog.close();
  const note=$('trailOpenNote');
  if(note)note.textContent='בתיבה חיכו: '+items.join(' ו־')+'.';
- if(typeof dialog.showModal==='function'){dialog.showModal();show.focus();}else close();
+ if(typeof dialog.showModal==='function'){dialog.showModal();show.focus();displayPrivateGame();}else close();
 }
 
 // Earned, browser-local trophy chests. No purchases, rerolls or transferable balances.
@@ -3487,19 +3490,29 @@ $('hubNav').querySelectorAll('[data-hub]').forEach(b=>b.onclick=event=>{if(b.dat
 $('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
 $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
 const privateGameFeeds={duel:[],group:[]}, removedPrivateOffers=new Map();
+const privateGameBanner=$('privateGameOffer');
+let onlineFriendIDs=new Set(),onlineFriendStamp=0,onlineFriendScope=null;
+function friendIsOnline(id){return onlineFriendScope===me&&Date.now()-onlineFriendStamp<22000&&onlineFriendIDs.has(id);}
+function paintFriendPresence(){
+ for(const label of document.querySelectorAll('[data-friend-online]')){const online=friendIsOnline(label.dataset.friendOnline);label.textContent=online?'● מחובר/ת':'לא מחובר/ת';label.classList.toggle('is-online',online);}
+ for(const b of document.querySelectorAll('[data-friend-duel],[data-invite]')){const online=friendIsOnline(b.dataset.friendDuel||b.dataset.invite);b.disabled=!online||b.dataset.sending==='1';}
+}
 let privateGameBusy=false,privateGameCurrent=null,privateGameScope=null,privateGameNote='';
 function pendingPrivateGame(){
  if(mode!=='supa'||!me||privateGameScope!==me)return null;
  const now=Date.now();
  for(const [k,t] of removedPrivateOffers)if(t<now)removedPrivateOffers.delete(k);
- return [...privateGameFeeds.duel,...privateGameFeeds.group].find(o=>!removedPrivateOffers.has(o.kind+':'+o.code))||null;
+ return [...privateGameFeeds.group,...privateGameFeeds.duel].filter(o=>!removedPrivateOffers.has(o.kind+':'+o.code)).sort((a,b)=>(b.madeAt||0)-(a.madeAt||0))[0]||null;
 }
 function matchUnderway(){
  return ['game','hand','summitIntro','party'].some(id=>!$(id).classList.contains('hidden'))||
  !!document.querySelector('#setup:not(.hidden) :is(.duelScreen.play,.duelScreen.reveal,.group-match-active)');
 }
 function displayPrivateGame(){
- const box=$('privateGameOffer'), current=pendingPrivateGame();
+ const box=privateGameBanner, current=pendingPrivateGame();
+ const modal=[...document.querySelectorAll('dialog[open]')].filter(d=>d.matches(':modal')).at(-1);
+ const parent=current&&modal?modal:document.body;
+ if(box.parentElement!==parent)parent.prepend(box);
  const oldKey=privateGameCurrent&&privateGameCurrent.kind+':'+privateGameCurrent.code, key=current&&current.kind+':'+current.code;
  if(oldKey!==key)privateGameNote='';
  privateGameCurrent=current;
@@ -3511,6 +3524,7 @@ function displayPrivateGame(){
  if($('privateGameKind').textContent!==label)$('privateGameKind').textContent=label;
  $('privateGameAccept').disabled=privateGameBusy||active;$('privateGameDecline').disabled=privateGameBusy;
  $('privateGameNote').textContent=privateGameNote||(active?'אפשר לקבל אחרי סיום המשחק הנוכחי.':'');
+ if(current.kind==='group'&&!document.hidden)requestAnimationFrame(()=>{if(box.isConnected&&!box.hidden&&box.getClientRects().length&&pendingPrivateGame()?.code===current.code)window.tzAcknowledgeInvite?.(current.code)});
 }
 function replacePrivateFeed(kind,rows){
  if(privateGameScope!==me){privateGameScope=me;privateGameFeeds.duel=[];privateGameFeeds.group=[];removedPrivateOffers.clear();}
@@ -3519,7 +3533,7 @@ function replacePrivateFeed(kind,rows){
 function canStartPrivateGame(){
  if(!pendingPrivateGame()&&!privateGameBusy)return true;
  privateGameNote='כדי להתחיל משחק אחר, צריך לקבל או לדחות את ההזמנה.';
- displayPrivateGame();$('privateGameOffer').focus({preventScroll:true});return false;
+ displayPrivateGame();privateGameBanner.focus({preventScroll:true});return false;
 }
 async function actOnPrivateGame(accept){
  const offer=pendingPrivateGame();if(!offer||privateGameBusy||accept&&matchUnderway())return;
@@ -3535,6 +3549,7 @@ async function actOnPrivateGame(accept){
   }
   removedPrivateOffers.set(offer.kind+':'+offer.code,Date.now()+5*60*1000);
   if(accept&&!unavailable&&result.code){
+   privateGameBanner.closest('dialog')?.close();
    if(offer.kind==='duel')watchDuelRoom(result);else window.tzWatchPrivateGroup(result);
   }
  }catch{privateGameNote='לא הצלחנו לעדכן את ההזמנה. אפשר לנסות שוב.';}
@@ -4432,7 +4447,7 @@ async function refreshDuelList(){
  const seq=++duelListSerial;
  const data=await duelRPC('list');const box=$('duelNotices');
  if(seq!==duelListSerial||!Array.isArray(data))return;
- replacePrivateFeed('duel',data.filter(d=>d.invite&&d.code).map(d=>({kind:'duel',code:d.code,name:d.host_name||'חבר'})));
+ replacePrivateFeed('duel',data.filter(d=>d.invite&&d.code).map(d=>({kind:'duel',code:d.code,name:d.host_name||'חבר',madeAt:Date.parse(d.made_at)||0})));
  if(!box||$('social').classList.contains('hidden'))return;
  const list=data.filter(d=>!d.invite);
  box.classList.toggle('hidden',!list.length);
@@ -4721,13 +4736,13 @@ function openFriendCard(box,friend,source){
   (look?duelLook(look).replace('class="liveLook"','class="liveLook clanMemberSkin friendCardSkin"'):'<div class="friendNoSkin" aria-hidden="true">👤</div>')+
   '<div class="friendCardStats">'+(days!==null?'<div><b>'+fmt(days)+'</b><small>ימי גיבוש</small></div>':'')+
   (Number.isSafeInteger(daily)&&daily>=0?'<div><b>'+fmt(daily)+'</b><small>נקודות בגיבוש היום</small></div>':'')+'</div>'+
-  '<button type="button" data-friend-duel="'+esc(friend.friend_id)+'">להזמין למשחק</button><button type="button" class="ghost" data-friend-card-close>חזרה לחברים</button></div>';
+  '<button type="button" data-friend-duel="'+esc(friend.friend_id)+'" disabled>להזמין למשחק</button><small data-friend-online="'+esc(friend.friend_id)+'"></small><button type="button" class="ghost" data-friend-card-close>חזרה לחברים</button></div>';
  paintDuelLooks(dialog);
  dialog.querySelector('[data-friend-card-close]').onclick=()=>dialog.close();
  dialog.querySelector('[data-friend-duel]').onclick=e=>{dialog.close();inviteFriendFrom(e.currentTarget,box);};
  dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
- dialog.onclose=()=>{if(source.isConnected)source.focus({preventScroll:true});};
- dialog.showModal();
+ dialog.onclose=()=>{if(source.isConnected)source.focus({preventScroll:true});displayPrivateGame();};
+ dialog.showModal();paintFriendPresence();displayPrivateGame();
 }
 function mountFriends(box){
  box.innerHTML=`<h3>חברים</h3>
@@ -4794,9 +4809,9 @@ async function refreshFriends(){
   if(card?.open&&!accepted.some(f=>f.friend_id===card.querySelector('[data-friend-duel]')?.dataset.friendDuel))card.close();
   list.innerHTML=`${incoming.length?`<div class="friendSectionHead"><strong>בקשות חדשות</strong><b>${incoming.length}</b></div>${incoming.map(x=>`<div class="friendRequestRow">${headName(x.nickname,x.look)}<button type="button" data-friend-accept="${esc(x.friend_id)}">אשר</button><button type="button" class="ghost" data-friend-decline="${esc(x.friend_id)}">דחה</button></div>`).join('')}`:''}
   <div class="friendSectionHead"><strong>החברים שלי</strong><b>${accepted.length}</b></div>
-  <div class="friendRosterList">${accepted.length?[...accepted].sort((a,b)=>(a.nickname||'').localeCompare(b.nickname||'','he')).map(x=>`<button type="button" class="ghost friendRosterRow" data-friend-profile="${esc(x.friend_id)}">${headName(x.nickname,x.look)}<span class="friendRosterOpen">לכרטיס <span aria-hidden="true">‹</span></span></button>`).join(''):'<p class="friendRosterEmpty">עוד אין חברים. אפשר להתחיל עם קוד חבר או לשלוח הזמנה.</p>'}</div>
+  <div class="friendRosterList">${accepted.length?[...accepted].sort((a,b)=>(a.nickname||'').localeCompare(b.nickname||'','he')).map(x=>`<button type="button" class="ghost friendRosterRow" data-friend-profile="${esc(x.friend_id)}"> ${headName(x.nickname,x.look)}<span class="friendRosterOpen"><span data-friend-online="${esc(x.friend_id)}"></span> · לכרטיס <span aria-hidden="true">‹</span></span></button>`).join(''):'<p class="friendRosterEmpty">עוד אין חברים. אפשר להתחיל עם קוד חבר או לשלוח הזמנה.</p>'}</div>
   ${outgoing?`<p class="friendRequestPending">${outgoing} בקשות ששלחת ממתינות לאישור</p>`:''}`;
-  paintHeads(list);
+  paintHeads(list);paintFriendPresence();
   for(const b of list.querySelectorAll('[data-friend-profile]'))b.onclick=()=>{const f=accepted.find(x=>x.friend_id===b.dataset.friendProfile);if(f)openFriendCard(box,f,b);};
   for(const action of ['accept','decline'])list.querySelectorAll('[data-friend-'+action+']').forEach(b=>{
    b.onclick=()=>friendMutate(box,b,action,null,b.getAttribute('data-friend-'+action));
@@ -4857,7 +4872,7 @@ load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent='';$('
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let room=null, poll=null, epoch=0, screen='', working=false,tick=null, due=0, request=0, applied=0;
 const local=$('setup');
-const err=e=>({already_joined:'החבר כבר נמצא בחדר.',left:'כבר יצאת מהמשחק.',expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
+const err=e=>({offline_friend:'החבר לא מחובר כרגע. בקשו ממנו לפתוח את צפריר.',already_joined:'החבר כבר נמצא בחדר.',left:'כבר יצאת מהמשחק.',expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
 async function rpc(op,code=null,data={}){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
  try{const res=await sb.rpc('tsafrir_group_room',{op,room:code,payload:{name:myName||'מכניסט',look:getProfile().look,...data}});return res.error?{error:'network'}:res.data||{error:'network'};}catch{return {error:'network'};}
@@ -4895,8 +4910,13 @@ async function inviteFriends(){
  const field=$('groupInvites'), code=room?.code, e=epoch;if(!field||!code)return;
  const list=await friendsRPC('list_v2');if(e!==epoch||room?.code!==code)return;
  const accepted=(list.links||[]).filter(f=>f.state==='accepted');
- field.innerHTML=accepted.length?accepted.map(f=>'<button class="ghost" type="button" data-invite="'+esc(f.friend_id)+'">להזמין את '+esc(f.nickname||'החבר')+'</button>').join(''):'<p>אין חברים מאושרים. אפשר לשתף קישור.</p>';
- for(const b of field.querySelectorAll('[data-invite]'))b.onclick=async()=>{b.disabled=true;const r=await action('invite',{target:b.dataset.invite});if(!b.isConnected)return;if(r?.error)b.disabled=false;else b.textContent='נשלחה הזמנה';};
+ field.innerHTML=accepted.length?accepted.map(f=>'<p><button class="ghost" type="button" data-invite="'+esc(f.friend_id)+'" disabled>להזמין את '+esc(f.nickname||'החבר')+'</button> <small data-friend-online="'+esc(f.friend_id)+'"></small></p>').join(''):'<p>אין חברים מאושרים. אפשר לשתף קישור.</p>';
+ paintFriendPresence();
+ for(const b of field.querySelectorAll('[data-invite]'))b.onclick=async()=>{
+  if(b.disabled)return;b.disabled=true;b.dataset.sending='1';
+  try{const result=await action('invite',{target:b.dataset.invite});if(result&&!result.error&&b.isConnected){b.textContent='נשלחה הזמנה';say('מחכים שההזמנה תופיע אצל החבר…');}}
+  finally{delete b.dataset.sending;paintFriendPresence();}
+ };
 }
 function frame(html){
  setup('<div class="groupScreen">'+html+'<p id="groupMsg" role="status"></p><button class="ghost" id="groupBack">לחברתי</button></div>');
@@ -4908,7 +4928,7 @@ function frame(html){
  };
  if(room&&['play','reveal'].includes(room.phase))$('groupBack').textContent='לפרוש מהמשחק';
 }
-let groupLastReveal="",groupLastHandled="";
+let groupLastReveal="",groupLastHandled="",lastDeliveredRoom="";
 function render(r){
  const k=r.code+':'+r.phase+':'+r.round+':'+(r.clan_offer_end||''), newScreen=k!==screen;
  room=r;due=performance.now()+Number(r.remaining||0);
@@ -4986,6 +5006,7 @@ function render(r){
   }
  }
  if(r.phase==='lobby'){
+  if(r.host&&r.invite_delivered&&lastDeliveredRoom!==r.code){lastDeliveredRoom=r.code;say('ההזמנה הופיעה אצל החבר. מחכים לאישור.');}
   const seats=$('groupSeats');seats.textContent=r.players.length+' מתוך '+r.cap+' שחקנים'+(r.clan_offer_end?' · יתחיל אוטומטית כשהחדר יתמלא':' · החדר פתוח ל־3 דקות');
   if($('groupStart'))$('groupStart').disabled=r.players.length<2||working;
   const log=$('groupChatLog'), sig=JSON.stringify(r.chat);
@@ -5044,15 +5065,32 @@ async function pollGroup(e){
 function watch(r){stop();if(r.error){frame('<h3>חדר חברים</h3>');say(err(r.error));return;}render(r);const e=epoch;
  if(!['done','closed'].includes(r.phase))poll=setInterval(()=>void pollGroup(e),1350);
 }
-let groupInboxSerial=0;
+let groupInboxFlight=null;
+const visibleOffers=new Map();
+window.tzAcknowledgeInvite=async code=>{
+ const key=me+':'+code, now=Date.now();
+ for(const [old,at] of visibleOffers)if(at<now-240000)visibleOffers.delete(old);
+ if(visibleOffers.has(key)||!uuid.test(code))return;
+ visibleOffers.set(key,now);
+ const result=await rpc('invite_visible',code);
+ if(!result?.ok)visibleOffers.delete(key);
+};
 async function inbox(){
  if(mode!=='supa'||document.hidden)return;
- const seq=++groupInboxSerial,data=await rpc('inbox');if(seq!==groupInboxSerial||!Array.isArray(data))return;
- replacePrivateFeed('group',data.filter(r=>r.invited&&r.phase==='lobby'&&r.code).map(r=>({kind:'group',code:r.code,name:r.host||'חבר',cap:r.cap})));
+ if(groupInboxFlight)return groupInboxFlight;
+ const scope=me;
+ const work=(async()=>{
+ const packet=await rpc('presence_inbox');
+ if(me!==scope||!Array.isArray(packet.rooms)||!Array.isArray(packet.online)){paintFriendPresence();return;}
+ onlineFriendIDs=new Set(packet.online);onlineFriendStamp=Date.now();onlineFriendScope=scope;paintFriendPresence();
+ const data=packet.rooms;
+ replacePrivateFeed('group',data.filter(r=>r.invited&&r.phase==='lobby'&&r.code).map(r=>({kind:'group',code:r.code,name:r.host||'חבר',cap:r.cap,madeAt:Date.parse(r.made_at)||0})));
  const node=$('groupInbox');if(!node||$('social').classList.contains('hidden'))return;
  const html=data.filter(r=>!r.invited||r.phase!=='lobby').map(r=>'<div class="row"><span>'+esc(r.host)+' · חדר עד '+r.cap+'</span><button type="button" class="ghost" data-group-join="'+esc(r.code)+'">לחזור לחדר</button></div>').join('');
  if(node.dataset.signature===html)return;node.dataset.signature=html;node.classList.toggle('hidden',!html);node.innerHTML=html?'<h4>חדרים</h4>'+html:'';
  for(const b of node.querySelectorAll('[data-group-join]'))b.onclick=async()=>{if(!canStartPrivateGame())return;b.disabled=true;const r=await rpc('join',b.dataset.groupJoin);if(b.isConnected)watch(r);};
+ })();groupInboxFlight=work;
+ try{await work}finally{if(groupInboxFlight===work)groupInboxFlight=null;}
 }
 window.tzPrivateGroupRPC=rpc;
 window.tzWatchPrivateGroup=watch;
@@ -5104,6 +5142,7 @@ document.addEventListener('tz-online-deck-ready',receiveFriend);
 let sendingFriendInvite=false;
 window.tzInviteFriendGame=async(target,box)=>{
  if(sendingFriendInvite||!canStartPrivateGame()||!uuid.test(target))return;
+ if(!friendIsOnline(target)){friendStatus(box,err('offline_friend'));return;}
  sendingFriendInvite=true;friendStatus(box,'שולח הזמנה…');
  try{
   await onlineReady;
@@ -5111,7 +5150,7 @@ window.tzInviteFriendGame=async(target,box)=>{
   if(result.error){friendStatus(box,err(result.error));return;}
   if(!document.hidden&&!$('social').classList.contains('hidden')&&!matchUnderway()){
    stopDuelView();watch(result);
-   if(result.phase==='lobby')say(result.host?'ההזמנה נשלחה. היא תופיע לחבר בתוך המשחק.':'הצטרפת לחדר של החבר.');
+   if(result.phase==='lobby')say(result.host?(result.invite_delivered?'ההזמנה הופיעה אצל החבר. מחכים לאישור.':'ההזמנה נשלחה. מחכים שתופיע אצל החבר…'):'הצטרפת לחדר של החבר.');
   }else{friendStatus(box,'ההזמנה נשלחה. אפשר לחזור לחדר דרך חברתי.');}
   void inbox();
  }finally{sendingFriendInvite=false;}
@@ -5121,7 +5160,7 @@ $('groupLaunch').onclick=()=>picker();
 async function enableGroup(){const data=await rpc('inbox');if(!Array.isArray(data))return;window.tzStartGroup=picker;$('groupLaunch').classList.remove('hidden');}
 document.addEventListener('tz-online-deck-ready',()=>{void enableGroup();void inbox();void refreshDuelList();});
 void enableGroup();
-setInterval(inbox,5000);$('hubNav').querySelector('[data-hub="social"]').addEventListener('click',()=>void inbox());
+setInterval(inbox,5000);window.addEventListener('pageshow',()=>void inbox());window.addEventListener('online',()=>void inbox());$('hubNav').querySelector('[data-hub="social"]').addEventListener('click',()=>void inbox());
 let inviteTried=false;
 async function receiveLink(){
  if(inviteTried||!uuid.test(initial)||!myName||!DUEL_V5.length)return;
