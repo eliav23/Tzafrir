@@ -107,6 +107,8 @@ const JUDGE_SYSTEM = [
  "An unambiguous typo, transliteration, inflection, stage name or common abbreviation is the same concept, not a separate answer. A real named brand might also have the spelling of a common noun. Consider a known proper-name reading when the category asks for it; don't guess a person's identity from an ordinary first name. If the actual relationship is clear, mark valid_as_written and proof=established even when rarity is unclear. Use contradicted for a concrete failure and missing only when a necessary fact would have to be guessed.",
  "Only after validity, judge how surprising this exact underlying answer is relative to the question for Israeli Hebrew-speaking friends in 25 seconds. common = immediately obvious; routine = familiar but not the first association; less_obvious = a thoughtful familiar answer; uncommon = quite unexpected, yet recognizable; standout = a genuinely surprising, independently defensible answer. A rare answer need not be a proper name or sound technical: a legitimate specialized item or surprising established use can be a standout. Contrast a hat for on the head, a cap as a familiar subtype, and a real specialized scalp treatment as a distinct but plausible answer.",
  "For rarity_basis, use obscure_concept for a genuinely obscure underlying concept relative to this prompt, familiar_concept for an established recognizable concept and ordinary_variant if the *only* surprise is differences in spelling, added decoration, adjectives or an obvious variant of a common answer. Real functional subtypes or legitimate different concepts are not generic_variant merely because they are expressed as an ordinary noun phrase. distinct_name can be an established specifically identifiable type, scientific phenomenon, device, entity, artistic work or well-defined specialist item; broad_answer is an ordinary umbrella or broad useful category. Don't boost a long phrase, typo or common synonym.",
+ "Calibrate the entire scale, not just validity. Do not default a correct off-bank answer to uncommon/60. If an Israeli Hebrew-speaking friend would typically think of it quickly, use common or routine; use less_obvious for a somewhat unexpected familiar answer. A specific real local ensemble, uncommon named species or specialized eligible item can be genuinely standout even when no bank choice resembles it. A known direct, genuinely obscure concept need not have been seen in the supplied list. The number of words and the use of proper names are not evidence of rarity.",
+ "Anchors by question: lentils (also yellow lentils) in legumes are common; a camping coffee pot in a mechina outing is routine; bowling in a broad sports question is less_obvious; the weak nuclear force in a forces question is an uncommon well-defined distinct concept; an actual obscure local cover band in an Israeli bands question may be standout. A port is not itself an input peripheral; a mythical animal does not count as a real animal unless fiction is requested.",
  "The optional bank list is not exhaustive and never evidence for validity or rarity. Suggest one listed equivalent only when it has the same underlying meaning; a true umbrella is allowed only for established ordinary subtypes when the prompt asks about a place or ordinary use and the subtype has no independent rarity. Never trade a distinct, valid creative answer for a more common relative. If unsure, catalog_index=-1 and catalog_link=none.",
 ].join("\n");
 
@@ -268,12 +270,14 @@ Deno.serve(async (req: Request) => {
     if (!allowed.includes(v.match_kind)) return unresolved();
 
     const ordinaryVariant=v.rarity_basis==="ordinary_variant" || v.specificity==="generic_variant";
+    const distinct=v.specificity==="distinct_name";
     const supportedRarity=v.rarity_basis==="familiar_concept"||v.rarity_basis==="obscure_concept";
-    const tier=ordinaryVariant ? (v.familiarity==="routine"?1:0) :
-      v.familiarity==="standout"&&supportedRarity ?
-        (v.rarity_basis==="obscure_concept"&&v.specificity==="distinct_name" ? 5 : 4) :
-      v.familiarity==="uncommon"&&supportedRarity ?
-        (v.rarity_basis==="obscure_concept"&&v.specificity==="distinct_name" ? 4 : 3) :
+    const obscure=v.rarity_basis==="obscure_concept";
+    // Rarity starts only after the established, direct validity gate above.
+    // A specific unfamiliar answer may earn 85 even when the model calls it merely uncommon.
+    const tier=ordinaryVariant ? (v.familiarity==="common"?0:1) :
+      v.familiarity==="standout"&&supportedRarity ? (obscure&&distinct?5:4) :
+      v.familiarity==="uncommon"&&supportedRarity ? (distinct?4:3) :
       v.familiarity==="less_obvious" ? 2 : v.familiarity==="routine" ? 1 : 0;
     const rare=tier>=4?3:tier>=2?2:0;
     const exceptional=tier===5;
