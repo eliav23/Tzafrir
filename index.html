@@ -69,7 +69,7 @@ html[data-reduce-motion=true] .duelRise .liveAvatar,html[data-reduce-motion=true
 .duelFinish,.duelFocus{padding:11px 12px}
 .duelStrip{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,2fr) 2em;align-items:center;gap:5px;margin:5px 0}
 .duelStrip strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.duelTiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.duelTiles{direction:rtl;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .duelTiles span{text-align:center;background:var(--tier);color:#071725;font-size:10px;font-weight:900;border-radius:4px;padding:3px 0}
 .duelStripScore{text-align:end}
 .duelFocus h4,.duelFinishRound h4{margin:6px 0}
@@ -555,7 +555,7 @@ body.has-events-panel #events:not(.hidden){padding-top:14px}
 .duelLivePrompt .liveQuestion{margin:0;color:#f6faff;font-size:clamp(21px,6vw,28px);line-height:1.14;font-weight:850}
 .duelLiveMeta{display:flex;align-items:center;justify-content:space-between;gap:7px}
 .duelLiveMeta small,#liveClock{color:#dbe9f8;font-size:12px;margin:0}
-.duelInRun{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:min(39%,135px)}
+.duelInRun{direction:rtl;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:min(39%,135px)}
 .duelInRun span{height:7px;border-radius:2px;background:var(--round-color)}
 .duelInRun span.current{outline:1px solid #ffe399;box-shadow:0 0 7px #ffcd7570}
 #livePlayers .duelAltitudeAvatar .liveLook{width:57px;height:57px}
@@ -1315,7 +1315,7 @@ td.s{font-weight:700;text-align:end}
 .big svg{width:84px;height:84px}
 .big .rn{font-size:clamp(36px,10vw,58px);line-height:1;color:var(--sand)}
 .big .sc{font-size:19px;font-weight:700}
-.big .gr{font-size:24px;letter-spacing:3px;direction:ltr}
+.big .gr{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;font-size:24px;direction:rtl}
 .full{padding:12px 16px;display:grid;gap:0}
 .full div{display:flex;align-items:center;gap:10px;padding:3px 0;color:#4f5b70;font-size:15px}
 .full div.got{color:var(--ink)}
@@ -3764,17 +3764,18 @@ function reveal(){const q=G.qs[G.i];show('game');mount(slot('game'),150);$('qp')
  $('next').onclick=()=>{if(G.i>=G.qs.length-1)finishDive();else{G.i++;G.p=0;G.pl.length>1?handoff():ask()}}}
 function ladderHtml(s){const ri=rankAt(s);return `<div class="full card">${RANKS.map((r,k)=>`<div class="${k<ri?'got':k===ri?'cur':''}">${ins(r[2],k<=ri?undefined:'#2a3550')}<span>${r[0]}</span><small>${fmt(alt(r[1]))} מ'</small></div>`).reverse().join('')}</div>`}
 const grid=pl=>pl.res.map(x=>x<0?'⬛':TIERS[x].e).join('');
+const resultColors=pl=>pl.res.map((x,i)=>'<span aria-label="שאלה '+(i+1)+': '+esc(TIERS[x]?.n||'בלי תשובה')+'">'+(x<0?'⬛':TIERS[x].e)+'</span>').join('');
 function reviewHtml(){if(!G.qs)return '';return `<div class="card rv"><h4>סיכום השאלות</h4><p class="rvh">לחצו על שאלה כדי לראות את התשובה שלכם ודוגמאות עם ניקוד.</p>${G.qs.map((q,i)=>{const [com,rare]=examples(q);
  return `<details><summary><span class="rq">${i+1}. ${esc(questionDisplay(q))}</span><span class="ra">${G.pl.map(pl=>{const a=pl.a?.[i],t=pl.res[i];return `<em style="color:${t>=0?TIERS[t].c:'#7c879e'}">${G.pl.length>1?esc(pl.n)+': ':''}${t>=0?esc(a?.c||'')+' · '+TIERS[t].n:'בלי תשובה'}</em>`}).join('')}</span></summary>
  <div class="rvb"><p>דוגמאות לתשובות רגילות</p><div class="chips">${com.map(x=>exampleChip(x)).join('')}</div><p>${rare.length?'דוגמאות לתשובות נדירות':'אין דוגמאות לנדירות גבוהה במאגר של השאלה'}</p><div class="chips">${rare.map(x=>exampleChip(x,true)).join('')}</div></div></details>`}).join('')}</div>`}
 function finishDive(){show('end');if($('sceneWrap').closest('#end'))document.body.append($('sceneWrap'));$('sceneWrap').classList.add('hidden');S.cl.forEach((c,k)=>{c.s=G.pl[k].s;c.d=c.s});const m=G.mode;let h='';
  const mountainSolo=html=>finishMountain(G.pl.map((f,i)=>({name:f.n,points:f.s,look:S.cl[i]?.look,me:i===0})),html);
  if(G.pl.length>1){const [a,b]=G.pl;const w=a.s===b.s?null:a.s>b.s?a:b;S.fol=w?G.pl.indexOf(w):0;
-  h+=`<div class="big card"><div class="rn px">${w?esc(w.n)+' הגיע גבוה יותר':'תיקו על ההר'}</div>${G.pl.map(p=>`<div style="display:flex;align-items:center;gap:10px">${ins(RANKS[rankAt(p.s)][2])}<span class="sc">${esc(p.n)} · ${RANKS[rankAt(p.s)][0]} · ${p.s}</span></div><div class="gr">${grid(p)}</div>`).join('')}</div>`;
+  h+=`<div class="big card"><div class="rn px">${w?esc(w.n)+' הגיע גבוה יותר':'תיקו על ההר'}</div>${G.pl.map(p=>`<div style="display:flex;align-items:center;gap:10px">${ins(RANKS[rankAt(p.s)][2])}<span class="sc">${esc(p.n)} · ${RANKS[rankAt(p.s)][0]} · ${p.s}</span></div><div class="gr" dir="rtl">${resultColors(p)}</div>`).join('')}</div>`;
   h=mountainSolo(h);h+=reviewHtml();G.share=`צפריר · ראש בראש\n${G.pl.map(p=>`${p.n}: ${grid(p)} ${p.s} (${RANKS[rankAt(p.s)][0]})`).join('\n')}`}
  else{const p=G.pl[0],ri=rankAt(p.s);S.fol=0;
   const regularCups=m==='free'&&!G.review&&G.i===6&&p.res.length===7?trophyBatch([{mode:'free',official:true,complete:true,runId:G.runId,tiers:p.res}]):0;
-  h+=`<div class="big card">${ins(RANKS[ri][2])}<div class="rn px">${RANKS[ri][0]}</div><div class="sc">${p.s} נקודות · ${fmt(alt(p.s))} מ'</div>${regularCups?'<p class="regularTrophyResult" role="status">'+CUP+'<b>+'+fmt(regularCups)+' גביעים</b></p>':''}<div class="gr">${grid(p)}</div><div style="color:var(--mute)">${ri===12?'הגעת לפסגה, 7,000 מ\'. אחד בצפריריון בכל שאלה.':'עוד '+(RANKS[ri+1][1]-p.s)+' נקודות לדרגת '+RANKS[ri+1][0]}</div></div>`;
+  h+=`<div class="big card">${ins(RANKS[ri][2])}<div class="rn px">${RANKS[ri][0]}</div><div class="sc">${p.s} נקודות · ${fmt(alt(p.s))} מ'</div>${regularCups?'<p class="regularTrophyResult" role="status">'+CUP+'<b>+'+fmt(regularCups)+' גביעים</b></p>':''}<div class="gr" dir="rtl">${resultColors(p)}</div><div style="color:var(--mute)">${ri===12?'הגעת לפסגה, 7,000 מ\'. אחד בצפריריון בכל שאלה.':'עוד '+(RANKS[ri+1][1]-p.s)+' נקודות לדרגת '+RANKS[ri+1][0]}</div></div>`;
   h=mountainSolo(h);
   if(m==='duel')h+=`<div class="card" style="padding:16px 18px"><h4>אתגר <span dir="ltr">${esc(G.code)}</span></h4><div id="duelResults"></div><p id="duelSaveMsg" role="status"></p></div>`;
   G.share=`צפריר · ${m==='daily'?'גיבוש יומי '+today.split('-').reverse().slice(0,2).join('.'):m==='duel'?'אתגר '+G.code:m==='focused'?'אימון ממוקד':'אימון מעורב'}\n${grid(p)}\n${RANKS[ri][0]} · ${p.s} נק' · ${fmt(alt(p.s))} מ'${m==='duel'?`\nקישור לאתגר: ${duelLink(G.code)}`:''}`;
