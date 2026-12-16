@@ -1838,7 +1838,18 @@ function buildRubric(data){
   }
  }
 }
-function rubricReject(q,key){return !!RUBRIC.get(rubricTopic(q))?.rejected.has(key)}
+const MICROSCOPY_PROMPTS=new Set([
+ 'משהו שאפשר לראות במיקרוסקופ','משהו שאפשר לראות במיקרוסקופ אור',
+ 'משהו שאפשר לראות במיקרוסקופ (גם מיקרוסקופ אלקטרונים נחשב)','מה אפשר לראות במיקרוסקופ?',
+].map(rubricTopic));
+const MICROSCOPY_NEAR_MISSES=new Set([
+ 'לווין','לוויין','לוין','לווינים','לוויינים','לוויין מלאכותי','לווין מלאכותי','לוויין תקשורת','לווין תקשורת',
+ 'לוויין טבעי','לווין טבעי','satellite','satellites','artificial satellite','ירח','הירח','תחנת חלל','תחנת החלל הבינלאומית','חללית','כוכב לכת','טלסקופ'
+].map(norm));
+function rubricReject(q,key){
+ const topic=rubricTopic(q);
+ return (MICROSCOPY_PROMPTS.has(topic)&&MICROSCOPY_NEAR_MISSES.has(key))||!!RUBRIC.get(topic)?.rejected.has(key);
+}
 
 async function load(){
  const [c,w,recipes,grades,newPack,duelPack,growth]=await Promise.all([fetch('cats.json').then(r=>r.json()),fetch('words.txt').then(r=>r.text()),fetch('question-recipes.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('supabase/functions/judge/answer-rubric.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('questions-extra-v15.json').then(r=>r.ok?r.json():[]).catch(()=>[]),fetch('duel-deck-v5.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('questions-growing-v1.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
@@ -2363,10 +2374,9 @@ function questionAnswerIndex(q){
 }
 function judge(q,raw){
  const k=norm(raw);
- if(!k||!q||(q.L&&k[0]!==q.L))return null;
+ if(!k||!q||(q.L&&k[0]!==q.L)||rubricReject(q,k))return null;
  if(q.cat){
   const rubric=RUBRIC.get(rubricTopic(q));
-  if(rubric?.rejected.has(k))return null;
   const known=rubric?.approved.get(k);
   if(known)return {c:known.c,z:known.z,t:known.t,reviewed:1};
   const {exact,aliases}=questionAnswerIndex(q),found=exact.get(k)||aliases.get(k);
@@ -3519,7 +3529,7 @@ function displayPrivateGame(){
  box.classList.toggle('hidden',!current);document.body.classList.toggle('private-offer-open',!!current);
  if(!current)return;
  const active=matchUnderway(), count=[...privateGameFeeds.duel,...privateGameFeeds.group].filter(o=>!removedPrivateOffers.has(o.kind+':'+o.code)).length;
- const sender=current.name+' מזמין אותך למשחק', label=(current.kind==='duel'?'ראש בראש · על גביעים':'משחק חברים · עד '+current.cap+' שחקנים')+(count>1?' · '+count+' הזמנות':'');
+ const sender=current.name+(current.rematch?' מזמין אותך לרימאץ׳':' מזמין אותך למשחק'), label=(current.kind==='duel'?'ראש בראש · על גביעים':'משחק חברים · עד '+current.cap+' שחקנים')+(count>1?' · '+count+' הזמנות':'');
  if($('privateGameSender').textContent!==sender)$('privateGameSender').textContent=sender;
  if($('privateGameKind').textContent!==label)$('privateGameKind').textContent=label;
  $('privateGameAccept').disabled=privateGameBusy||active;$('privateGameDecline').disabled=privateGameBusy;
@@ -4872,7 +4882,7 @@ load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent='';$('
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let room=null, poll=null, epoch=0, screen='', working=false,tick=null, due=0, request=0, applied=0;
 const local=$('setup');
-const err=e=>({offline_friend:'החבר לא מחובר כרגע. בקשו ממנו לפתוח את צפריר.',already_joined:'החבר כבר נמצא בחדר.',left:'כבר יצאת מהמשחק.',expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
+const err=e=>({no_rematch_peer:'אף אחד מהמשחק הקודם לא מחובר כרגע.',offline_friend:'החבר לא מחובר כרגע. בקשו ממנו לפתוח את צפריר.',already_joined:'החבר כבר נמצא בחדר.',left:'כבר יצאת מהמשחק.',expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
 async function rpc(op,code=null,data={}){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
  try{const res=await sb.rpc('tsafrir_group_room',{op,room:code,payload:{name:myName||'מכניסט',look:getProfile().look,...data}});return res.error?{error:'network'}:res.data||{error:'network'};}catch{return {error:'network'};}
@@ -4928,7 +4938,21 @@ function frame(html){
  };
  if(room&&['play','reveal'].includes(room.phase))$('groupBack').textContent='לפרוש מהמשחק';
 }
-let groupLastReveal="",groupLastHandled="",lastDeliveredRoom="";
+function attachGroupRematch(previous){
+ const backButton=$('groupBack'), button=document.createElement('button');
+ button.type='button';button.id='groupRematch';button.textContent='רימאץ׳';
+ backButton.before(button);
+ button.onclick=async()=>{
+  if(button.disabled||!canStartPrivateGame())return;
+  const e=epoch;button.disabled=true;say('פותחים רימאץ׳…');
+  const result=await rpc('rematch',previous.code);
+  if(e!==epoch||!button.isConnected)return;
+  if(result.error){button.disabled=false;say(err(result.error));return;}
+  watch(result);
+  if(result.phase==='lobby')say('הזמנת רימאץ׳ נשלחה לשחקנים המחוברים מהמשחק הקודם.');
+ };
+}
+let groupLastReveal="", groupLastHandled="",lastDeliveredRoom="";
 function render(r){
  const k=r.code+':'+r.phase+':'+r.round+':'+(r.clan_offer_end||''), newScreen=k!==screen;
  room=r;due=performance.now()+Number(r.remaining||0);
@@ -4949,20 +4973,20 @@ function render(r){
   screen=k;clearInterval(tick);tick=null;
   if(r.phase==='lobby'){
    frame('<h3 id="groupRoomTitle">'+groupRoomTitle(r.cap)+'</h3><p id="groupSeats"></p><div id="groupScores"></div>'+
-   (r.clan_offer_end?'<p>הצעת משחק בקלאן'+offerClockMarkup(r.clan_offer_end)+'</p>':r.host?'<button id="groupStart">להתחיל</button><a id="groupWA" class="socialWa" target="_blank" rel="noopener noreferrer">להזמין בוואטסאפ</a><button class="ghost" id="groupShare">להעתיק קוד</button><details><summary>להזמין חברים במשחק</summary><div id="groupInvites"></div></details><label>קוד החדר <input id="groupURL" class="tin" readonly dir="ltr" value="'+esc(r.short_code||'')+'"></label>':'')+
+   (r.clan_offer_end?'<p>הצעת משחק בקלאן'+offerClockMarkup(r.clan_offer_end)+'</p>':r.rematch?'<p>רימאץ׳ · מחכים לאישור של השחקנים</p>':r.host?'<button id="groupStart">להתחיל</button><a id="groupWA" class="socialWa" target="_blank" rel="noopener noreferrer">להזמין בוואטסאפ</a><button class="ghost" id="groupShare">להעתיק קוד</button><details><summary>להזמין חברים במשחק</summary><div id="groupInvites"></div></details><label>קוד החדר <input id="groupURL" class="tin" readonly dir="ltr" value="'+esc(r.short_code||'')+'"></label>':'')+
    '<div class="groupChat"><h4>צ׳אט בחדר</h4><div id="groupChatLog" role="log" aria-label="הודעות בחדר"></div><form id="groupChatForm"><input id="groupChatInput" class="tin" aria-label="הודעה" maxlength="180" placeholder="כתבו הודעה קצרה"><button type="submit">שליחה</button></form></div><button id="groupClose" class="ghost">'+(r.host?(r.clan_offer_end?'לבטל הצעה':'לסגור חדר'):'לצאת מהחדר')+'</button>');
-   if(r.host&&!r.clan_offer_end){$('groupStart').onclick=()=>{if(canStartPrivateGame())void action('start')};$('groupShare').onclick=share;$('groupWA').href=whatsappLink('קוד חדר חברים בצפריר: '+(r.short_code||''));void inviteFriends();}
+   if(r.host&&!r.clan_offer_end&&!r.rematch){$('groupStart').onclick=()=>{if(canStartPrivateGame())void action('start')};$('groupShare').onclick=share;$('groupWA').href=whatsappLink('קוד חדר חברים בצפריר: '+(r.short_code||''));void inviteFriends();}
    $('groupClose').onclick=async()=>{const result=await action(r.host?'close':'leave');if(result?.ok)back();};
    $('groupChatForm').onsubmit=async e=>{e.preventDefault();const f=$('groupChatInput'),b=f.value.trim();if(!b)return;const data=await action('chat',{body:b});if(data&&!data.error&&f.isConnected&&f.value.trim()===b)f.value='';};
   }else if(r.phase==='closed'){
    frame('<h3>המשחק הופסק</h3><p>לא נשאר שחקן מחובר. אין ניצחון טכני.</p>');
   }else if(r.phase==='done'&&r.technical_reason){
    frame(finishMountain(r.players,'<header class="duelFinishHead"><small>משחק חברים · תוצאה טכנית</small><h3>'+(r.won?'ניצחת ניצחון טכני':'הפסדת טכנית')+'</h3><p>'+(r.technical_reason==='left'?'המשחק הסתיים בעקבות פרישה.':'המשחק הסתיים בעקבות ניתוק.')+' לא חולקו גביעים.</p></header>'));
-   paintDuelLooks($('setup').querySelector('.finishMountain'));
+   paintDuelLooks($('setup').querySelector('.finishMountain'));attachGroupRematch(r);
   }else if(r.phase==='done'){
    const finishers=r.players.filter(f=>!f.departed),top=Math.max(...finishers.map(f=>f.points)), leaders=finishers.filter(f=>f.points===top);
    frame(finishMountain(r.players,'<header class="duelFinishHead"><small>חדר חברים · תוצאות</small><h3>'+(r.players.find(f=>f.me)?.departed?'פרשת מהמשחק':leaders.length>1?'תיקו':leaders[0].me?'ניצחת!':esc(leaders[0].name)+' ניצח/ה')+'</h3></header>'+finishPodium(finishers))+'<small>משחק חברים · ללא גביעים</small><section class="card groupFriendResults" aria-label="הוספת חברים">'+r.players.filter(f=>!f.me&&Number.isInteger(f.seat)&&f.seat>=1&&f.seat<=4).map(f=>'<div><button type="button" class="ghost" data-opponent-seat="'+f.seat+'">להוסיף את '+esc(f.name)+'</button><p id="groupFriendStatus'+f.seat+'" role="status"></p></div>').join('')+'</section>');
-   paintDuelLooks($('setup').querySelector('.finishMountain'));
+   paintDuelLooks($('setup').querySelector('.finishMountain'));attachGroupRematch(r);
    $('setup').querySelectorAll('[data-opponent-seat]').forEach(b=>{
     const seat=Number(b.dataset.opponentSeat);
     bindOpponentFriend(b,$('groupFriendStatus'+seat),async()=>{
@@ -5007,7 +5031,7 @@ function render(r){
  }
  if(r.phase==='lobby'){
   if(r.host&&r.invite_delivered&&lastDeliveredRoom!==r.code){lastDeliveredRoom=r.code;say('ההזמנה הופיעה אצל החבר. מחכים לאישור.');}
-  const seats=$('groupSeats');seats.textContent=r.players.length+' מתוך '+r.cap+' שחקנים'+(r.clan_offer_end?' · יתחיל אוטומטית כשהחדר יתמלא':' · החדר פתוח ל־3 דקות');
+  const seats=$('groupSeats');seats.textContent=r.players.length+' מתוך '+r.cap+' שחקנים'+(r.clan_offer_end||r.rematch?' · יתחיל אוטומטית כשהחדר יתמלא':' · החדר פתוח ל־3 דקות');
   if($('groupStart'))$('groupStart').disabled=r.players.length<2||working;
   const log=$('groupChatLog'), sig=JSON.stringify(r.chat);
   if(log.dataset.signature!==sig){log.dataset.signature=sig;log.innerHTML=r.chat.map(m=>'<p><b>'+esc(m.nickname)+':</b> '+esc(m.body)+'</p>').join('')||'<p>עוד אין הודעות.</p>';log.scrollTop=log.scrollHeight;}
@@ -5084,7 +5108,7 @@ async function inbox(){
  if(me!==scope||!Array.isArray(packet.rooms)||!Array.isArray(packet.online)){paintFriendPresence();return;}
  onlineFriendIDs=new Set(packet.online);onlineFriendStamp=Date.now();onlineFriendScope=scope;paintFriendPresence();
  const data=packet.rooms;
- replacePrivateFeed('group',data.filter(r=>r.invited&&r.phase==='lobby'&&r.code).map(r=>({kind:'group',code:r.code,name:r.host||'חבר',cap:r.cap,madeAt:Date.parse(r.made_at)||0})));
+ replacePrivateFeed('group',data.filter(r=>r.invited&&r.phase==='lobby'&&r.code).map(r=>({kind:'group',code:r.code,name:r.host||'חבר',cap:r.cap,rematch:r.rematch,madeAt:Date.parse(r.made_at)||0})));
  const node=$('groupInbox');if(!node||$('social').classList.contains('hidden'))return;
  const html=data.filter(r=>!r.invited||r.phase!=='lobby').map(r=>'<div class="row"><span>'+esc(r.host)+' · חדר עד '+r.cap+'</span><button type="button" class="ghost" data-group-join="'+esc(r.code)+'">לחזור לחדר</button></div>').join('');
  if(node.dataset.signature===html)return;node.dataset.signature=html;node.classList.toggle('hidden',!html);node.innerHTML=html?'<h4>חדרים</h4>'+html:'';
