@@ -3501,10 +3501,15 @@ $('settingsBtn').onclick=()=>{cue('tab');openHub('settings')};
 $('friendNotice').onclick=()=>{openHub('social');$('friendsBox')?.scrollIntoView({block:'start'})};
 const privateGameFeeds={duel:[],group:[]}, removedPrivateOffers=new Map();
 const privateGameBanner=$('privateGameOffer');
-let onlineFriendIDs=new Set(),onlineFriendStamp=0,onlineFriendScope=null;
-function friendIsOnline(id){return onlineFriendScope===me&&Date.now()-onlineFriendStamp<22000&&onlineFriendIDs.has(id);}
+let onlineFriendExpiry=new Map(),onlineFriendStamp=-Infinity,onlineFriendScope=null;
+function friendPresenceStatus(id){
+ const now=performance.now();
+ if(onlineFriendScope!==me||!navigator.onLine||now-onlineFriendStamp>=14000)return 'unknown';
+ return (onlineFriendExpiry.get(id)||0)>now?'online':'offline';
+}
+function friendIsOnline(id){return friendPresenceStatus(id)==='online';}
 function paintFriendPresence(){
- for(const label of document.querySelectorAll('[data-friend-online]')){const online=friendIsOnline(label.dataset.friendOnline);label.textContent=online?'● מחובר/ת':'לא מחובר/ת';label.classList.toggle('is-online',online);}
+ for(const label of document.querySelectorAll('[data-friend-online]')){const state=friendPresenceStatus(label.dataset.friendOnline);label.textContent=state==='online'?'● מחובר/ת':state==='unknown'?'בודק חיבור…':'לא מחובר/ת';label.classList.toggle('is-online',state==='online');}
  for(const b of document.querySelectorAll('[data-friend-duel],[data-invite]')){const online=friendIsOnline(b.dataset.friendDuel||b.dataset.invite);b.disabled=!online||b.dataset.sending==='1';}
 }
 let privateGameBusy=false,privateGameCurrent=null,privateGameScope=null,privateGameNote='';
@@ -4883,9 +4888,9 @@ const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let room=null, poll=null, epoch=0, screen='', working=false,tick=null, due=0, request=0, applied=0;
 const local=$('setup');
 const err=e=>({no_rematch_peer:'אף אחד מהמשחק הקודם לא מחובר כרגע.',offline_friend:'החבר לא מחובר כרגע. בקשו ממנו לפתוח את צפריר.',already_joined:'החבר כבר נמצא בחדר.',left:'כבר יצאת מהמשחק.',expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
-async function rpc(op,code=null,data={}){
+async function rpc(op,code=null,data={},signal=null){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
- try{const res=await sb.rpc('tsafrir_group_room',{op,room:code,payload:{name:myName||'מכניסט',look:getProfile().look,...data}});return res.error?{error:'network'}:res.data||{error:'network'};}catch{return {error:'network'};}
+ try{let call=sb.rpc('tsafrir_group_room',{op,room:code,payload:{name:myName||'מכניסט',look:getProfile().look,...data}});if(signal)call=call.abortSignal(signal);const res=await call;return res.error?{error:'network'}:res.data||{error:'network'};}catch{return {error:'network'};}
 }
 function clearGroupURL(){const u=new URL(location.href);u.searchParams.delete('room');if(u.href!==location.href)history.replaceState(null,'',u);}
 function stop(){epoch++;clearInterval(poll);clearInterval(tick);poll=null;tick=null;working=false;room=null;screen='';}
@@ -5089,7 +5094,16 @@ async function pollGroup(e){
 function watch(r){stop();if(r.error){frame('<h3>חדר חברים</h3>');say(err(r.error));return;}render(r);const e=epoch;
  if(!['done','closed'].includes(r.phase))poll=setInterval(()=>void pollGroup(e),1350);
 }
-let groupInboxFlight=null;
+let groupInboxFlight=null,presenceController=null,presenceEpoch=0,presenceSeq=0;
+ const presenceTab=crypto.randomUUID?.();
+ function presenceWake(){
+  presenceEpoch++;presenceController?.abort();groupInboxFlight=null;onlineFriendStamp=-Infinity;paintFriendPresence();
+  if(!document.hidden&&navigator.onLine)void inbox();
+ }
+ function presenceHide(){
+  presenceEpoch++;presenceController?.abort();groupInboxFlight=null;onlineFriendStamp=-Infinity;
+  if(presenceTab)void rpc('presence_offline',null,{tab:presenceTab,seq:++presenceSeq});
+ }
 const visibleOffers=new Map();
 window.tzAcknowledgeInvite=async code=>{
  const key=me+':'+code, now=Date.now();
@@ -5100,13 +5114,17 @@ window.tzAcknowledgeInvite=async code=>{
  if(!result?.ok)visibleOffers.delete(key);
 };
 async function inbox(){
- if(mode!=='supa'||document.hidden)return;
+ if(mode!=='supa'||document.hidden||!navigator.onLine)return;
  if(groupInboxFlight)return groupInboxFlight;
- const scope=me;
+ const scope=me,generation=presenceEpoch,started=performance.now(),controller=new AbortController();
+ presenceController=controller;
+ const timeout=setTimeout(()=>controller.abort(),4500);
  const work=(async()=>{
- const packet=await rpc('presence_inbox');
- if(me!==scope||!Array.isArray(packet.rooms)||!Array.isArray(packet.online)){paintFriendPresence();return;}
- onlineFriendIDs=new Set(packet.online);onlineFriendStamp=Date.now();onlineFriendScope=scope;paintFriendPresence();
+ const packet=await rpc('presence_inbox',null,presenceTab?{tab:presenceTab,seq:++presenceSeq}:{},controller.signal);
+ if(me!==scope||generation!==presenceEpoch||document.hidden)return;
+ if(!Array.isArray(packet.rooms)||!Array.isArray(packet.online)){paintFriendPresence();return;}
+ onlineFriendExpiry=new Map(packet.online.map(id=>[id,started+Math.max(0,Number(packet.online_ttl?.[id]??6000))]));
+ onlineFriendStamp=performance.now();onlineFriendScope=scope;paintFriendPresence();
  const data=packet.rooms;
  replacePrivateFeed('group',data.filter(r=>r.invited&&r.phase==='lobby'&&r.code).map(r=>({kind:'group',code:r.code,name:r.host||'חבר',cap:r.cap,rematch:r.rematch,madeAt:Date.parse(r.made_at)||0})));
  const node=$('groupInbox');if(!node||$('social').classList.contains('hidden'))return;
@@ -5114,12 +5132,12 @@ async function inbox(){
  if(node.dataset.signature===html)return;node.dataset.signature=html;node.classList.toggle('hidden',!html);node.innerHTML=html?'<h4>חדרים</h4>'+html:'';
  for(const b of node.querySelectorAll('[data-group-join]'))b.onclick=async()=>{if(!canStartPrivateGame())return;b.disabled=true;const r=await rpc('join',b.dataset.groupJoin);if(b.isConnected)watch(r);};
  })();groupInboxFlight=work;
- try{await work}finally{if(groupInboxFlight===work)groupInboxFlight=null;}
+ try{await work}finally{clearTimeout(timeout);if(presenceController===controller)presenceController=null;if(groupInboxFlight===work)groupInboxFlight=null;}
 }
 window.tzPrivateGroupRPC=rpc;
 window.tzWatchPrivateGroup=watch;
 window.tzRefreshPrivateGroup=inbox;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){void inbox();void pollGroup(epoch);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)presenceHide();else{presenceWake();void pollGroup(epoch);}});
 function groupRoomTitle(cap){
  return ({2:'ראש בראש',3:'ראש בראש בראש',4:'ראש בראש בראש בראש'})[Number(cap)]||'ראש בראש עם חברים';
 }
@@ -5184,7 +5202,11 @@ $('groupLaunch').onclick=()=>picker();
 async function enableGroup(){const data=await rpc('inbox');if(!Array.isArray(data))return;window.tzStartGroup=picker;$('groupLaunch').classList.remove('hidden');}
 document.addEventListener('tz-online-deck-ready',()=>{void enableGroup();void inbox();void refreshDuelList();});
 void enableGroup();
-setInterval(inbox,5000);window.addEventListener('pageshow',()=>void inbox());window.addEventListener('online',()=>void inbox());$('hubNav').querySelector('[data-hub="social"]').addEventListener('click',()=>void inbox());
+void onlineReady.then(()=>inbox());
+ setInterval(inbox,5000);setInterval(()=>{if(!document.hidden&&document.querySelector('[data-friend-online]'))paintFriendPresence();},1000);
+ window.addEventListener('pagehide',presenceHide);window.addEventListener('pageshow',presenceWake);
+ window.addEventListener('online',presenceWake);window.addEventListener('offline',presenceWake);
+ $('hubNav').querySelector('[data-hub="social"]').addEventListener('click',()=>void inbox());
 let inviteTried=false;
 async function receiveLink(){
  if(inviteTried||!uuid.test(initial)||!myName||!DUEL_V5.length)return;
