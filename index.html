@@ -735,6 +735,8 @@ html:has(#sceneWrap.climb-full),body:has(#sceneWrap.climb-full){overflow:hidden;
 .climb-caption{width:min(100%,480px);box-sizing:border-box;padding:12px;border:1px solid #92856c;border-radius:14px;background:#101b31ee;color:#fff2d5;box-shadow:0 4px 24px #081125;text-align:center}
 .climb-caption b,.climb-caption small{display:block;overflow-wrap:anywhere}
 .climb-caption small{font-size:14px;margin-top:4px;color:#ffe9b3}
+.climb-question{margin:0 0 6px;font:600 clamp(13px,3.7vw,16px)/1.25 system-ui,sans-serif;color:#fff4d9;overflow-wrap:anywhere}
+.climb-caption:has(.climb-question) .race-progress{margin-top:2px}
 .climb-caption .climb-next{display:block;width:100%;margin-top:8px;min-height:36px;padding-block:5px}
 .climb-lines{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px}
 #sceneWrap.squad-climb .climb-lines{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 9px}
@@ -1650,11 +1652,15 @@ function updateClimbRace(now,rm){
  }
  return true;
 }
-function fullClimb(entries,{advance=null,remaining=Infinity,local=false,showOpponentAnswers=false,finished=null}={}){
+function fullClimb(entries,{advance=null,remaining=Infinity,local=false,showOpponentAnswers=false,finished=null,question=null}={}){
  stopFullClimb();
  climbOriginalHeight=S.vh;
  const scene=$('sceneWrap');
  const panel=document.createElement('div');panel.className='climb-caption';panel.setAttribute('role','status');
+ if(question){
+  const label=document.createElement('p');label.className='climb-question';
+  label.textContent=questionDisplay(question);panel.append(label);
+ }
  const status=document.createElement('small');status.className='race-progress';status.textContent='מטפסים…';panel.append(status);
  let btn=null;
  if(advance){btn=document.createElement('button');btn.id='climbNext';btn.className='climb-next';btn.type='button';btn.textContent=advance.textContent;btn.disabled=advance.disabled;btn.onclick=()=>{if(!climbRace)advance.click()};btn.hidden=true;panel.append(btn);}
@@ -3753,7 +3759,7 @@ function reveal(){const q=G.qs[G.i];show('game');mount(slot('game'),150);$('qp')
   S.cl[i].s=pl.s;
   return {name:pl.n,me:i===S.fol,answer:a.c,tier,gain:tier?.p||0,total:pl.s};
  });
- fullClimb(entries,{advance:$('next'),local:true});
+ fullClimb(entries,{advance:$('next'),local:true,question:q});
  hudOv();
  $('next').onclick=()=>{if(G.i>=G.qs.length-1)finishDive();else{G.i++;G.p=0;G.pl.length>1?handoff():ask()}}}
 function ladderHtml(s){const ri=rankAt(s);return `<div class="full card">${RANKS.map((r,k)=>`<div class="${k<ri?'got':k===ri?'cur':''}">${ins(r[2],k<=ri?undefined:'#2a3550')}<span>${r[0]}</span><small>${fmt(alt(r[1]))} מ'</small></div>`).reverse().join('')}</div>`}
@@ -4200,13 +4206,13 @@ function liveRoundStrip(r){
  return out.join('');
 }
 let rankedLastReveal='',rankedLastHandled='';
-function finalRace(slot,runners,next){
+function finalRace(slot,runners,question,next){
  S.menu=false;S.fol=Math.max(0,runners.findIndex(f=>f.me));
  climbers(runners.map(f=>({n:f.name,s:f.total-f.gain})));
  runners.forEach((f,i)=>{S.cl[i].look=LOOKS[f.look]?f.look:(f.me?getProfile().look:'starter');S.cl[i].accessories=f.me?getProfile().activeAccessories:{};S.cl[i].hat={};});
  mount(slot,118);$('sceneWrap').classList.remove('hidden');$('ov').replaceChildren();
  runners.forEach((f,i)=>{S.cl[i].s=f.total});
- fullClimb(runners,{showOpponentAnswers:true,finished:()=>setTimeout(()=>{if(slot.isConnected)next()},1750)});
+ fullClimb(runners,{showOpponentAnswers:true,question,finished:()=>setTimeout(()=>{if(slot.isConnected)next()},1750)});
 }
 function finalRunner(name,look,me,total,answer,tier){
  total=Number(total)||0;
@@ -4223,7 +4229,7 @@ function renderLiveDuel(r){
     const runners=[finalRunner(r.host_name,r.host_look,r.host,r.host_result?.s,h?.a,h?.t),finalRunner(r.guest_name,r.guest_look,!r.host,r.guest_result?.s,g?.a,g?.t)];
     setup('<div class="duelScreen reveal"><div id="rankedFinalStage"></div></div>');
     const slot=$('rankedFinalStage');slot.dataset.room=r.code;
-    finalRace(slot,runners,()=>{slot.id='rankedFinalStageDone';if(duelRoom?.code===r.code&&livePhase(duelRoom)==='end')renderLiveDuel(duelRoom)});
+    finalRace(slot,runners,duelQuestions(r)[6],()=>{slot.id='rankedFinalStageDone';if(duelRoom?.code===r.code&&livePhase(duelRoom)==='end')renderLiveDuel(duelRoom)});
     return;
    }
   }
@@ -4269,7 +4275,7 @@ function renderLiveDuel(r){
      });
      soloScene.classList.remove('hidden');
      S.cl[0].s=own+gain;S.cl[1].s=opp+oppGain;
-     fullClimb(entries,{advance:next,remaining:r.ms_left??Infinity,showOpponentAnswers:true});
+     fullClimb(entries,{advance:next,remaining:r.ms_left??Infinity,showOpponentAnswers:true,question:q});
     }
    }
   }
@@ -4907,7 +4913,7 @@ function render(r){
     const runners=r.players.map(f=>finalRunner(f.name,f.look,!!f.me,f.points,f.answer,f.tier));
     frame('<div id="groupFinalStage"></div>');
     const slot=$('groupFinalStage');slot.dataset.room=r.code;
-    finalRace(slot,runners,()=>{slot.id='groupFinalStageDone';if(room?.code===r.code&&room.phase==='done')render(room)});
+    finalRace(slot,runners,question(r.question),()=>{slot.id='groupFinalStageDone';if(room?.code===r.code&&room.phase==='done')render(room)});
     return;
    }
   }
@@ -4952,7 +4958,7 @@ function render(r){
      runners.forEach(({f},i)=>{S.cl[i].s=f.points});
      fullClimb(runners.map(({f,gain})=>({
       name:f.name,me:!!f.me,answer:f.answer,tier:TIERS[f.tier],gain,total:f.points
-     })),{remaining:r.remaining,showOpponentAnswers:true});
+     })),{remaining:r.remaining,showOpponentAnswers:true,question:q});
     }
    }
    else {
