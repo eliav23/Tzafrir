@@ -5299,7 +5299,7 @@ async function probeClan(){
  clanLaunch.textContent=count?'צ׳אט לקלאן · '+count+' הזמנות':'צ׳אט לקלאן';
 }
 clanLaunch.onclick=()=>void clanList(false);
-document.addEventListener('tz-online-deck-ready',()=>{void probeClan();void clanJoinPreview();});
+document.addEventListener('tz-online-deck-ready',()=>{void probeClan();const code=new URL(location.href).searchParams.get('clan');if(/^[2-9A-HJ-NP-Z]{5,6}$/i.test(code||'')&&$('clan').classList.contains('hidden'))openHub('clan');});
 setInterval(()=>{if(!document.hidden&&!$('social').classList.contains('hidden'))void probeClan();},8000);
 let clanUnreadSnapshot=[],clanUnreadPending=false,clanBadgeUser=null;
 const clanReadKey=()=>me?'tz-clan-read-v1:'+me:'tz-clan-read-v1:offline';
@@ -5434,15 +5434,35 @@ async function previewTeam(code){
  };
 }
 let clanWakeRequest=0;
+function clanMembershipLoading(message,retry=false){
+ leaveClanView();
+ $('clanDiscover').hidden=true;$('clanLegacyPending').hidden=true;
+ $('clanRosterOpen').hidden=true;$('clanRosterOpen').disabled=true;
+ $('clanShareJoin')?.classList.add('hidden');
+ clanFrame('<p role="status">'+esc(message)+'</p>'+(retry?'<button type="button" id="clanRetryMembership" class="ghost">לבדוק שוב</button>':''));
+ const refresh=$('clanRetryMembership');if(refresh)refresh.onclick=()=>void window.tzClanTab();
+}
 window.tzClanTab=async function(){
- const ticket=++clanWakeRequest;const team=new URL(location.href).searchParams.get('team');
- if(mode!=='supa'||!me){if(!$('clan').classList.contains('hidden'))await showClanDirectory();return;}
- const list=await crpc('list');if(ticket!==clanWakeRequest||$('clan').classList.contains('hidden'))return;
- if(!Array.isArray(list)){await showClanDirectory();$('clanDirectoryStatus').textContent=clanDirError(list.error);return;}
+ const ticket=++clanWakeRequest;
+ const visible=()=>ticket===clanWakeRequest&&!$('clan').classList.contains('hidden');
+ if(!visible())return;
+ clanMembershipLoading('בודקים לאיזה קלאן אתם שייכים…');
+ await onlineReady;
+ if(!visible())return;
+ if(mode!=='supa'||!me){
+  clanMembershipLoading('לא הצלחנו להתחבר למשחק. החברות בקלאן לא השתנתה.',true);return;
+ }
+ const list=await crpc('list');if(!visible())return;
+ if(!Array.isArray(list)){
+  clanMembershipLoading('לא הצלחנו לבדוק את החברות בקלאן. נסו שוב.',true);return;
+ }
  const active=list.find(x=>x.accepted&&x.id===cloudClan.activeThread)||list.find(x=>x.accepted);
  if(active)await enterClan(active.id);
  else {await showClanDirectory();
- const pending=$('clanLegacyPending');pending.hidden=!list.some(x=>!x.accepted);}
+  if(!visible())return;
+  $('clanLegacyPending').hidden=!list.some(x=>!x.accepted);}
+ if(!visible())return;
+ const team=new URL(location.href).searchParams.get('team');
  if(CLAN_INVITE_RE.test(team||''))await previewTeam(team);else void clanJoinPreview();
 };
 async function openTeamLink(){
