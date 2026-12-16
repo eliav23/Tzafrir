@@ -4409,10 +4409,10 @@ async function refreshDuelHistory(more=false){
   status.textContent=data.length?'מוצגים משחקים מקוונים שנשמרו.':append?'אין עוד משחקים.':'עדיין אין משחקים מקוונים שהסתיימו ונשמרו.';
   const page=data.slice(0,20);
   const markup=page.map(m=>{
-   const players=Array.isArray(m.players)?m.players:[],you=players.find(x=>x.mine),top=Math.max(...players.map(x=>Number(x.score)||0));
-   const tied=players.filter(x=>x.score===top).length>1;
+   const players=Array.isArray(m.players)?m.players:[],you=players.find(x=>x.mine),finishers=players.filter(x=>!x.departed),top=Math.max(...finishers.map(x=>Number(x.score)||0));
+   const tied=finishers.filter(x=>x.score===top).length>1;
    const technical=['left','disconnected'].includes(m.technical_reason);
-   const result=technical?(m.won?'ניצחון טכני':'הפסד טכני'):!you?'':you.score===top?(tied?'תיקו במקום הראשון':'ניצחת'):'הפסדת';
+   const result=technical?(m.won?'ניצחון טכני':'הפסד טכני'):!you?'':you.departed?'פרשת מהמשחק':you.score===top?(tied?'תיקו במקום הראשון':'ניצחת'):'הפסדת';
    const stamp=new Date(m.played_at),kind=m.kind==='ranked'?'ראש בראש · גביעים':m.kind==='group'?'משחק חברים':'ראש בראש';
    return `<article class="card" style="padding:9px 12px;margin:7px 0"><strong>${kind}</strong> · ${result}<br><small>${Number.isFinite(+stamp)?date.format(stamp):''}${technical?' · '+(m.technical_reason==='left'?'עזיבת משחק':'ניתוק מהמשחק'):''}</small>
     <ul style="padding-inline-start:18px;margin:7px 0 2px">${players.map(p=>`<li>${esc(p.name||'שחקן')}${p.mine?' (אתם)':''}: <b>${Number.isFinite(p.score)?esc(p.score)+' נק׳':'אין ניקוד שמור'}</b></li>`).join('')}</ul></article>`;
@@ -4708,7 +4708,7 @@ async function friendMutate(box,button,action,code,other){
 }
 function inviteFriendFrom(button,box){
  const id=button.dataset.friendDuel;
- if(id)window.tzStartGroup?window.tzStartGroup(id):createDuel(id,button,box.querySelector('[data-friend-status]'));
+ if(id)void window.tzInviteFriendGame?.(id,box);
 }
 function openFriendCard(box,friend,source){
  const dialog=box.querySelector('[data-friend-card]');
@@ -4857,7 +4857,7 @@ load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent='';$('
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let room=null, poll=null, epoch=0, screen='', working=false,tick=null, due=0, request=0, applied=0;
 const local=$('setup');
-const err=e=>({expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
+const err=e=>({already_joined:'החבר כבר נמצא בחדר.',left:'כבר יצאת מהמשחק.',expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
 async function rpc(op,code=null,data={}){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
  try{const res=await sb.rpc('tsafrir_group_room',{op,room:code,payload:{name:myName||'מכניסט',look:getProfile().look,...data}});return res.error?{error:'network'}:res.data||{error:'network'};}catch{return {error:'network'};}
@@ -4900,18 +4900,24 @@ async function inviteFriends(){
 }
 function frame(html){
  setup('<div class="groupScreen">'+html+'<p id="groupMsg" role="status"></p><button class="ghost" id="groupBack">לחברתי</button></div>');
- $('groupBack').onclick=back;
+ $('groupBack').onclick=async()=>{
+  const active=room&&['play','reveal'].includes(room.phase)&&!room.players.find(p=>p.me)?.departed;
+  if(!active){back();return;}
+  if(working||!confirm('לפרוש מהמשחק? אם יישאר שחקן אחד, הוא ינצח טכנית.'))return;
+  const left=await action('leave_play');if(left&&!left.error&&room?.phase!=='done')back();
+ };
+ if(room&&['play','reveal'].includes(room.phase))$('groupBack').textContent='לפרוש מהמשחק';
 }
 let groupLastReveal="",groupLastHandled="";
 function render(r){
  const k=r.code+':'+r.phase+':'+r.round+':'+(r.clan_offer_end||''), newScreen=k!==screen;
  room=r;due=performance.now()+Number(r.remaining||0);
- if(r.phase==='done'&&r.round===6){
+ if(r.phase==='done'&&r.round===6&&!r.technical_reason){
   if($('groupFinalStage')?.dataset.room===r.code)return;
   if(groupLastHandled!==r.code&&groupLastReveal!==r.code){
    groupLastHandled=r.code;
    if(r.players.some(f=>Number.isInteger(f.tier))){
-    const runners=r.players.map(f=>finalRunner(f.name,f.look,!!f.me,f.points,f.answer,f.tier));
+    const runners=r.players.filter(f=>!f.departed).map(f=>finalRunner(f.name,f.look,!!f.me,f.points,f.answer,f.tier));
     frame('<div id="groupFinalStage"></div>');
     const slot=$('groupFinalStage');slot.dataset.room=r.code;
     finalRace(slot,runners,question(r.question),()=>{slot.id='groupFinalStageDone';if(room?.code===r.code&&room.phase==='done')render(room)});
@@ -4928,9 +4934,14 @@ function render(r){
    if(r.host&&!r.clan_offer_end){$('groupStart').onclick=()=>{if(canStartPrivateGame())void action('start')};$('groupShare').onclick=share;$('groupWA').href=whatsappLink('קוד חדר חברים בצפריר: '+(r.short_code||''));void inviteFriends();}
    $('groupClose').onclick=async()=>{const result=await action(r.host?'close':'leave');if(result?.ok)back();};
    $('groupChatForm').onsubmit=async e=>{e.preventDefault();const f=$('groupChatInput'),b=f.value.trim();if(!b)return;const data=await action('chat',{body:b});if(data&&!data.error&&f.isConnected&&f.value.trim()===b)f.value='';};
+  }else if(r.phase==='closed'){
+   frame('<h3>המשחק הופסק</h3><p>לא נשאר שחקן מחובר. אין ניצחון טכני.</p>');
+  }else if(r.phase==='done'&&r.technical_reason){
+   frame(finishMountain(r.players,'<header class="duelFinishHead"><small>משחק חברים · תוצאה טכנית</small><h3>'+(r.won?'ניצחת ניצחון טכני':'הפסדת טכנית')+'</h3><p>'+(r.technical_reason==='left'?'המשחק הסתיים בעקבות פרישה.':'המשחק הסתיים בעקבות ניתוק.')+' לא חולקו גביעים.</p></header>'));
+   paintDuelLooks($('setup').querySelector('.finishMountain'));
   }else if(r.phase==='done'){
-   const top=Math.max(...r.players.map(f=>f.points)), leaders=r.players.filter(f=>f.points===top);
-   frame(finishMountain(r.players,'<header class="duelFinishHead"><small>חדר חברים · תוצאות</small><h3>'+(leaders.length>1?'תיקו':leaders[0].me?'ניצחת!':esc(leaders[0].name)+' ניצח/ה')+'</h3></header>'+finishPodium(r.players))+'<small>משחק חברים · ללא גביעים</small><section class="card groupFriendResults" aria-label="הוספת חברים">'+r.players.filter(f=>!f.me&&Number.isInteger(f.seat)&&f.seat>=1&&f.seat<=4).map(f=>'<div><button type="button" class="ghost" data-opponent-seat="'+f.seat+'">להוסיף את '+esc(f.name)+'</button><p id="groupFriendStatus'+f.seat+'" role="status"></p></div>').join('')+'</section>');
+   const finishers=r.players.filter(f=>!f.departed),top=Math.max(...finishers.map(f=>f.points)), leaders=finishers.filter(f=>f.points===top);
+   frame(finishMountain(r.players,'<header class="duelFinishHead"><small>חדר חברים · תוצאות</small><h3>'+(r.players.find(f=>f.me)?.departed?'פרשת מהמשחק':leaders.length>1?'תיקו':leaders[0].me?'ניצחת!':esc(leaders[0].name)+' ניצח/ה')+'</h3></header>'+finishPodium(finishers))+'<small>משחק חברים · ללא גביעים</small><section class="card groupFriendResults" aria-label="הוספת חברים">'+r.players.filter(f=>!f.me&&Number.isInteger(f.seat)&&f.seat>=1&&f.seat<=4).map(f=>'<div><button type="button" class="ghost" data-opponent-seat="'+f.seat+'">להוסיף את '+esc(f.name)+'</button><p id="groupFriendStatus'+f.seat+'" role="status"></p></div>').join('')+'</section>');
    paintDuelLooks($('setup').querySelector('.finishMountain'));
    $('setup').querySelectorAll('[data-opponent-seat]').forEach(b=>{
     const seat=Number(b.dataset.opponentSeat);
@@ -4981,7 +4992,7 @@ function render(r){
   if(log.dataset.signature!==sig){log.dataset.signature=sig;log.innerHTML=r.chat.map(m=>'<p><b>'+esc(m.nickname)+':</b> '+esc(m.body)+'</p>').join('')||'<p>עוד אין הודעות.</p>';log.scrollTop=log.scrollHeight;}
  }
  scores();squadTrack();clockHere();
- if(r.phase==='done'){clearInterval(poll);clearInterval(tick);}
+ if(['done','closed'].includes(r.phase)){clearInterval(poll);clearInterval(tick);}
 }
 function clockHere(){
  const clock=$('groupTimer');if(!clock||!room)return;
@@ -4992,14 +5003,14 @@ function clockHere(){
  if(clock.textContent!==label)clock.textContent=label;
  if(room.phase==='play'){
  const arc=$('groupArc');if(arc){arc.style.setProperty('stroke-dashoffset',201.06*(1-Math.min(1,n/30)));clock.parentElement.classList.toggle('low',n<=5)}
- const sent=room.players.find(p=>p.me)?.sent;
+ const own=room.players.find(p=>p.me),sent=own?.sent||own?.departed;
  if(!intro&&!sent&&!working&&remains>0&&remains<=8000){
   const input=$('groupAnswer'),q=question(room.question);
   timedDraftWindow(input,q,remains);
   if(remains<=AUTO_TURN_WINDOW){const draft=prepareTimedTurn(input,q);if(draft){void submit(q,draft.value,draft.hit);return}}
  }
  for(const id of ['groupAnswer','groupSend','groupSkip'])if($(id))$(id).disabled=intro||!!sent||!n||working;
- if(sent){$('groupForm')?.classList.add('hidden');$('groupSkip')?.classList.add('hidden');say('התשובה נשמרה. מחכים לתוצאות…');}}
+ if(sent){$('groupForm')?.classList.add('hidden');$('groupSkip')?.classList.add('hidden');say(own?.departed?'יצאת מהמשחק.':'התשובה נשמרה. מחכים לתוצאות…');}}
 }
 async function submit(q,original,knownHit=null){
  if(!room||working||room.phase!=='play'||$('pvpIntro'))return;
@@ -5022,9 +5033,16 @@ async function action(op,data={},ownBusy=false){
  const id=room.code,e=epoch,seq=++request;if(!ownBusy)working=true;
  try{const r=await rpc(op,id,data);if(e!==epoch||room?.code!==id)return;apply(r,seq);return r;}finally{if(e===epoch&&!ownBusy){working=false;clockHere();if($('groupStart')&&room)$('groupStart').disabled=room.players.length<2;}}
 }
-function apply(r,seq){if(seq<applied)return;applied=seq;if(r.error){if(r.error==='expired_offer'){clearInterval(poll);clearInterval(tick);frame('<h3>ההצעה נסגרה</h3>');}say(err(r.error));return;}if(r.code)render(r);}
+function apply(r,seq){if(r.code?room?.code===r.code&&r.rev<room.rev:seq<applied)return;applied=Math.max(seq,applied);if(r.error){if(r.error==='expired_offer'){clearInterval(poll);clearInterval(tick);frame('<h3>ההצעה נסגרה</h3>');}say(err(r.error));return;}if(r.code)render(r);}
+let groupPolling=false;
+async function pollGroup(e){
+ if(!room||e!==epoch||document.hidden||local.classList.contains('hidden')||!$('groupBack')||groupPolling)return;
+ const code=room.code,s=++request;groupPolling=true;
+ try{const updated=await rpc('state',code);if(e===epoch&&room?.code===code)apply(updated,s);}
+ finally{groupPolling=false;}
+}
 function watch(r){stop();if(r.error){frame('<h3>חדר חברים</h3>');say(err(r.error));return;}render(r);const e=epoch;
- poll=setInterval(async()=>{if(!room||e!==epoch||document.hidden||local.classList.contains('hidden')||!$('groupBack')){if(!room||!$('groupBack'))stop();return;}if(working)return;const s=++request;const updated=await rpc('state',room.code);if(e===epoch)apply(updated,s);},1350);
+ if(!['done','closed'].includes(r.phase))poll=setInterval(()=>void pollGroup(e),1350);
 }
 let groupInboxSerial=0;
 async function inbox(){
@@ -5039,7 +5057,7 @@ async function inbox(){
 window.tzPrivateGroupRPC=rpc;
 window.tzWatchPrivateGroup=watch;
 window.tzRefreshPrivateGroup=inbox;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void inbox();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){void inbox();void pollGroup(epoch);}});
 function groupRoomTitle(cap){
  return ({2:'ראש בראש',3:'ראש בראש בראש',4:'ראש בראש בראש בראש'})[Number(cap)]||'ראש בראש עם חברים';
 }
@@ -5083,6 +5101,21 @@ async function receiveFriend(){
 }
 document.addEventListener('tz-profile-ready',receiveFriend);
 document.addEventListener('tz-online-deck-ready',receiveFriend);
+let sendingFriendInvite=false;
+window.tzInviteFriendGame=async(target,box)=>{
+ if(sendingFriendInvite||!canStartPrivateGame()||!uuid.test(target))return;
+ sendingFriendInvite=true;friendStatus(box,'שולח הזמנה…');
+ try{
+  await onlineReady;
+  const result=await rpc('create',null,{cap:2,target});
+  if(result.error){friendStatus(box,err(result.error));return;}
+  if(!document.hidden&&!$('social').classList.contains('hidden')&&!matchUnderway()){
+   stopDuelView();watch(result);
+   if(result.phase==='lobby')say(result.host?'ההזמנה נשלחה. היא תופיע לחבר בתוך המשחק.':'הצטרפת לחדר של החבר.');
+  }else{friendStatus(box,'ההזמנה נשלחה. אפשר לחזור לחדר דרך חברתי.');}
+  void inbox();
+ }finally{sendingFriendInvite=false;}
+};
 window.tzStartGroup=null;
 $('groupLaunch').onclick=()=>picker();
 async function enableGroup(){const data=await rpc('inbox');if(!Array.isArray(data))return;window.tzStartGroup=picker;$('groupLaunch').classList.remove('hidden');}
