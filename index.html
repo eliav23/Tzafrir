@@ -4886,14 +4886,15 @@ load().then(()=>{renderWardrobe();renderSeason();$('loadmsg').textContent='';$('
 (()=>{ 'use strict';
 const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 let room=null, poll=null, epoch=0, screen='', working=false,tick=null, due=0, request=0, applied=0;
-const local=$('setup');
+let groupSubmission=null;
+ const local=$('setup');
 const err=e=>({no_rematch_peer:'אף אחד מהמשחק הקודם לא מחובר כרגע.',offline_friend:'החבר לא מחובר כרגע. בקשו ממנו לפתוח את צפריר.',already_joined:'החבר כבר נמצא בחדר.',left:'כבר יצאת מהמשחק.',expired_offer:'הצעת המשחק של הקלאן פגה אחרי 90 שניות.',auth:'צריך להתחבר למשחק.',network:'החיבור לחדר נקטע. נסו שוב.',missing:'החדר לא נמצא. בקשו קישור חדש.',late:'הזמן נגמר.',not_ready:'צריך לפחות שני שחקנים כדי להתחיל.',expired:'החדר נסגר.',started:'המשחק כבר התחיל.',full:'החדר מלא.',already_room:'כבר יש לך חדר פעיל. אפשר לחזור אליו דרך חברתי.',friends:'אפשר להזמין חברים מאושרים.',limit:'יותר מדי פעולות ברצף. חכו רגע.'}[e]||'הפעולה לא הצליחה.');
 async function rpc(op,code=null,data={},signal=null){
  if(mode!=='supa'||!sb||!me)return {error:'auth'};
  try{let call=sb.rpc('tsafrir_group_room',{op,room:code,payload:{name:myName||'מכניסט',look:getProfile().look,...data}});if(signal)call=call.abortSignal(signal);const res=await call;return res.error?{error:'network'}:res.data||{error:'network'};}catch{return {error:'network'};}
 }
 function clearGroupURL(){const u=new URL(location.href);u.searchParams.delete('room');if(u.href!==location.href)history.replaceState(null,'',u);}
-function stop(){epoch++;clearInterval(poll);clearInterval(tick);poll=null;tick=null;working=false;room=null;screen='';}
+function stop(){epoch++;groupSubmission=null;groupPollRequest?.abort();clearInterval(poll);clearInterval(tick);poll=null;tick=null;working=false;room=null;screen='';}
 function back(){stop();clearGroupURL();returnSocial();void inbox();}
 function say(text){const b=$('groupMsg');if(b)b.textContent=text;}
 function groupLink(code){const u=new URL('./',location.href);u.searchParams.set('room',code);return u.href;}
@@ -4960,7 +4961,8 @@ function attachGroupRematch(previous){
 let groupLastReveal="", groupLastHandled="",lastDeliveredRoom="";
 function render(r){
  const k=r.code+':'+r.phase+':'+r.round+':'+(r.clan_offer_end||''), newScreen=k!==screen;
- room=r;due=performance.now()+Number(r.remaining||0);
+  if(groupSubmission&&(r.code!==groupSubmission.code||r.round!==groupSubmission.round||r.phase!=='play')){groupSubmission=null;working=false;}
+  room=r;due=performance.now()+Number(r.remaining||0);
  if(r.phase==='done'&&r.round===6&&!r.technical_reason){
   if($('groupFinalStage')?.dataset.room===r.code)return;
   if(groupLastHandled!==r.code&&groupLastReveal!==r.code){
@@ -5060,38 +5062,65 @@ function clockHere(){
   if(remains<=AUTO_TURN_WINDOW){const draft=prepareTimedTurn(input,q);if(draft){void submit(q,draft.value,draft.hit);return}}
  }
  for(const id of ['groupAnswer','groupSend','groupSkip'])if($(id))$(id).disabled=intro||!!sent||!n||working;
- if(sent){$('groupForm')?.classList.add('hidden');$('groupSkip')?.classList.add('hidden');say(own?.departed?'יצאת מהמשחק.':'התשובה נשמרה. מחכים לתוצאות…');}}
+  if(sent){$('groupForm')?.classList.add('hidden');$('groupSkip')?.classList.add('hidden');say(own?.departed?'יצאת מהמשחק.':'התשובה נשמרה. מחכים לתוצאות…');}
+  else if(n===0&&rJudging()){say(groupSubmission?.reserved?'התשובה הגיעה בזמן. צפריר עדיין בודק…':'צפריר מסיים לבדוק. מחכים לתוצאות…');}}
 }
+function rJudging(){return room.judging===true||groupSubmission?.reserved===true;}
 async function submit(q,original,knownHit=null){
- if(!room||working||room.phase!=='play'||$('pvpIntro'))return;
- const e=epoch,n=room.round;working=true;clockHere();
+ if(!room||working||room.phase!=='play'||$('pvpIntro')||performance.now()>=due)return;
+ const e=epoch,n=room.round, code=room.code, entry={code,round:n,reserved:false};
+ const still=()=>e===epoch&&room?.code===code&&room.round===n&&room.phase==='play'&&groupSubmission===entry;
+ const answer=original||'', data={round:n,answer};
+ groupSubmission=entry;working=true;clockHere();
+ let accepted=false,reserve=null,judgeTimeout=null;
  try{
-  let tier=-1;
-  if(original!==null){const hit=knownHit||await resolve(q,original,b=>{if(e===epoch&&room?.round===n)say(b?'צפריר בודק…':'');});
-   if(e!==epoch||room?.round!==n||room.phase!=='play')return;
-   if(hit?.correction){answerFields.get($('groupAnswer'))?.offer(q,original,hit.correction,false);return;}
+   if(original===null){await action('turn',{...data,tier:-1},true);return;}
+   say('שולח את התשובה…');
+   const controller=new AbortController(), limit=setTimeout(()=>controller.abort(),4500);
+   reserve=rpc('reserve_turn',code,data,controller.signal).finally(()=>clearTimeout(limit));
+   const scoring=knownHit?Promise.resolve(knownHit):Promise.race([resolve(q,answer,b=>{if(still()&&b)say(entry.reserved?'התשובה הגיעה. צפריר בודק…':'צפריר בודק…');}).catch(()=>JUDGE_UNAVAILABLE),new Promise(ok=>{judgeTimeout=setTimeout(()=>ok(JUDGE_UNAVAILABLE),22400);})]);
+   const saved=await reserve;
+   if(!still())return;
+   entry.reserved=!!saved?.ok;
+   if(saved?.error&&saved.error!=='network'&&saved.error!=='invalid'){
+    say(saved.error==='checking'?'כבר נבדקת תשובה לשאלה הזאת.':saved.error==='already_sent'?'כבר שלחת תשובה לשאלה הזאת.':err(saved.error));return;
+   }
+   if(entry.reserved&&!knownHit)say('התשובה הגיעה. צפריר בודק…');
+   const hit=await scoring;
+   if(!still())return;
+   if(hit?.correction){
+    if(performance.now()<due){say('');answerFields.get($('groupAnswer'))?.offer(q,original,hit.correction,false);return;}
+    say('הזמן נגמר לפני שאפשר היה לאשר את התיקון.');return;
+   }
    if(judgeFailure(hit)){say(judgeIssue(hit));return;}
    if(!hit){say(WRONG[0]);return;}
-   tier=tierAnswer(q,hit);
-  }
-  if(e!==epoch||room?.round!==n||room?.phase!=='play'||performance.now()>=due)return;
-  await action('turn',{round:n,tier,answer:original||''},true);
- }finally{if(e===epoch){working=false;clockHere();}}
-}
-async function action(op,data={},ownBusy=false){
+   const result=await action('turn',{...data,tier:tierAnswer(q,hit)},true);accepted=!!result?.code;
+ }finally{
+   clearTimeout(judgeTimeout);
+   if(reserve&&entry.reserved&&!accepted){const c=new AbortController(), t=setTimeout(()=>c.abort(),3000);void rpc('release_turn',code,data,c.signal).finally(()=>clearTimeout(t));}
+   if(groupSubmission===entry){groupSubmission=null;working=false;clockHere();if(room?.code===code)void pollGroup(e);}
+ }
+ }
+ async function action(op,data={},ownBusy=false){
  if(!room||working&&!ownBusy)return;
  const id=room.code,e=epoch,seq=++request;if(!ownBusy)working=true;
- try{const r=await rpc(op,id,data);if(e!==epoch||room?.code!==id)return;apply(r,seq);return r;}finally{if(e===epoch&&!ownBusy){working=false;clockHere();if($('groupStart')&&room)$('groupStart').disabled=room.players.length<2;}}
+  const controller=new AbortController(),limit=setTimeout(()=>controller.abort(),5000);
+  try{const r=await rpc(op,id,data,controller.signal);if(e!==epoch||room?.code!==id)return;apply(r,seq);return r;}finally{clearTimeout(limit);if(e===epoch&&!ownBusy){working=false;clockHere();if($('groupStart')&&room)$('groupStart').disabled=room.players.length<2;}}
 }
 function apply(r,seq){if(r.code?room?.code===r.code&&r.rev<room.rev:seq<applied)return;applied=Math.max(seq,applied);if(r.error){if(r.error==='expired_offer'){clearInterval(poll);clearInterval(tick);frame('<h3>ההצעה נסגרה</h3>');}say(err(r.error));return;}if(r.code)render(r);}
-let groupPolling=false;
-async function pollGroup(e){
- if(!room||e!==epoch||document.hidden||local.classList.contains('hidden')||!$('groupBack')||groupPolling)return;
- const code=room.code,s=++request;groupPolling=true;
- try{const updated=await rpc('state',code);if(e===epoch&&room?.code===code)apply(updated,s);}
- finally{groupPolling=false;}
-}
-function watch(r){stop();if(r.error){frame('<h3>חדר חברים</h3>');say(err(r.error));return;}render(r);const e=epoch;
+let groupPollRequest=null;
+ async function pollGroup(e,replace=false){
+  if(!room||e!==epoch||document.hidden||local.classList.contains('hidden')||!$('groupBack')||!navigator.onLine)return;
+  if(groupPollRequest&&!replace)return;
+  groupPollRequest?.abort();
+  const code=room.code,s=++request, pending=new AbortController();
+  groupPollRequest=pending;
+  const timeout=setTimeout(()=>pending.abort(),4000);
+  try{const updated=await rpc('state',code,{},pending.signal);
+   if(groupPollRequest===pending&&e===epoch&&room?.code===code)apply(updated,s);
+  } finally{clearTimeout(timeout);if(groupPollRequest===pending)groupPollRequest=null;}
+ }
+ function watch(r){stop();if(r.error){frame('<h3>חדר חברים</h3>');say(err(r.error));return;}render(r);const e=epoch;
  if(!['done','closed'].includes(r.phase))poll=setInterval(()=>void pollGroup(e),1350);
 }
 let groupInboxFlight=null,presenceController=null,presenceEpoch=0,presenceSeq=0;
@@ -5137,7 +5166,9 @@ async function inbox(){
 window.tzPrivateGroupRPC=rpc;
 window.tzWatchPrivateGroup=watch;
 window.tzRefreshPrivateGroup=inbox;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)presenceHide();else{presenceWake();void pollGroup(epoch);}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)presenceHide();else{presenceWake();void pollGroup(epoch,true);}});
+ window.addEventListener('online',()=>void pollGroup(epoch,true));
+ window.addEventListener('pageshow',e=>{if(e.persisted)void pollGroup(epoch,true);});
 function groupRoomTitle(cap){
  return ({2:'ראש בראש',3:'ראש בראש בראש',4:'ראש בראש בראש בראש'})[Number(cap)]||'ראש בראש עם חברים';
 }
