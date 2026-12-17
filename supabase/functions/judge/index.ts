@@ -105,6 +105,7 @@ const JUDGE_SYSTEM = [
  "First decide whether the answer fits. Read the wording literally, including any required location, built-in feature, color, nationality or starting letter. A real, established example is enough. For 'what can you find/use/apply' prompts, one real, recognizable use or setting satisfies the prompt, even if unusual or found only in some places. A device whose ordinary use is deliberately applying a product to the scalp fits 'something people put on their head'. A cheese used as a pasta topping need not be suitable for grating, unless the prompt specifically asks for grating. Be receptive to this kind of creative but exact fit.",
  "A genuine, less common established use qualifies as documented_context; ordinary_fit is a standard use. factual_member, direct_property, intrinsic_color, explicit_color cover known membership, direct properties and color. Do not require a citation or internet lookup: well-established known facts suffice. Reject arbitrary hypotheticals (such as putting a fridge on your head), vague related objects, invented properties/uses, a category restatement with no example, or multiple unrelated guesses. For an intrinsic feature, the object as written must have it; optional or imagined editions are not enough. For a color, accept known inherent color or a stated real colored form. Couscous by itself is not green; a red pencil can be red but cannot be food.",
  "An unambiguous typo, transliteration, inflection, stage name or common abbreviation is the same concept, not a separate answer. A real named brand might also have the spelling of a common noun. Consider a known proper-name reading when the category asks for it; don't guess a person's identity from an ordinary first name. If the actual relationship is clear, mark valid_as_written and proof=established even when rarity is unclear. Use contradicted for a concrete failure and missing only when a necessary fact would have to be guessed.",
+ "Before accepting, apply this sanity test: without adding facts or changing the answer, explain in one short literal sentence what makes it meet the exact prompt. If the only explanation relies on an imagined situation, a different inferred entity, a joke, or an unrecognized term, do not accept. Example: satellite fails for an object seen through a microscope; its connection to optics is not a fit. A named, real microscopic organism is valid even if obscure.",
  "Only after validity, judge how surprising this exact underlying answer is relative to the question for Israeli Hebrew-speaking friends in 25 seconds. common = immediately obvious; routine = familiar but not the first association; less_obvious = a thoughtful familiar answer; uncommon = quite unexpected, yet recognizable; standout = a genuinely surprising, independently defensible answer. A rare answer need not be a proper name or sound technical: a legitimate specialized item or surprising established use can be a standout. Contrast a hat for on the head, a cap as a familiar subtype, and a real specialized scalp treatment as a distinct but plausible answer.",
  "For rarity_basis, use obscure_concept for a genuinely obscure underlying concept relative to this prompt, familiar_concept for an established recognizable concept and ordinary_variant if the *only* surprise is differences in spelling, added decoration, adjectives or an obvious variant of a common answer. Real functional subtypes or legitimate different concepts are not generic_variant merely because they are expressed as an ordinary noun phrase. distinct_name can be an established specifically identifiable type, scientific phenomenon, device, entity, artistic work or well-defined specialist item; broad_answer is an ordinary umbrella or broad useful category. Don't boost a long phrase, typo or common synonym.",
  "Calibrate the entire scale, not just validity. Do not default a correct off-bank answer to uncommon/60. If an Israeli Hebrew-speaking friend would typically think of it quickly, use common or routine; use less_obvious for a somewhat unexpected familiar answer. A specific real local ensemble, uncommon named species or specialized eligible item can be genuinely standout even when no bank choice resembles it. A known direct, genuinely obscure concept need not have been seen in the supplied list. The number of words and the use of proper names are not evidence of rarity.",
@@ -263,7 +264,7 @@ Deno.serve(async (req: Request) => {
     const unresolved=()=>reply({error:"judge_uncertain"},422);
     // Validity gates points. Familiarity/rarity cannot veto a valid match.
     if (v?.proof === "contradicted" || v?.match_kind === "hypothetical" || v?.match_kind === "merely_related") return invalid();
-    if (v?.verdict === "invalid" && v?.proof !== "established") return invalid();
+    if (v?.verdict === "invalid") return invalid();
     if (v?.verdict === "uncertain" || v?.proof !== "established" || v?.verdict !== "valid_as_written") return unresolved();
     const allowed = kind==="color" ? ["intrinsic_color","explicit_color"] :
       ["ordinary_fit","documented_context","factual_member","direct_property","intrinsic_color","explicit_color"];
@@ -273,11 +274,11 @@ Deno.serve(async (req: Request) => {
     const distinct=v.specificity==="distinct_name";
     const supportedRarity=v.rarity_basis==="familiar_concept"||v.rarity_basis==="obscure_concept";
     const obscure=v.rarity_basis==="obscure_concept";
-    // Rarity starts only after the established, direct validity gate above.
-    // A specific unfamiliar answer may earn 85 even when the model calls it merely uncommon.
+    // Specificity alone cannot put a familiar answer into a top tier.
+    // A real, direct, surprising use may be top-tier without being a proper name.
     const tier=ordinaryVariant ? (v.familiarity==="common"?0:1) :
-      v.familiarity==="standout"&&supportedRarity ? (obscure&&distinct?5:4) :
-      v.familiarity==="uncommon"&&supportedRarity ? (distinct?4:3) :
+      v.familiarity==="standout"&&supportedRarity ? (obscure?(distinct?5:4):3) :
+      v.familiarity==="uncommon"&&supportedRarity ? (obscure&&distinct?4:3) :
       v.familiarity==="less_obvious" ? 2 : v.familiarity==="routine" ? 1 : 0;
     const rare=tier>=4?3:tier>=2?2:0;
     const exceptional=tier===5;
@@ -285,7 +286,7 @@ Deno.serve(async (req: Request) => {
     // An umbrella is for where something is found/used, not for species, people, science or brand identity.
     const umbrellaPrompt=/^(?:מה (?:אפשר|יכולימ) (?:למצוא|לראות)|(?:משהו|דבר) ש(?:מוצאימ|משתמשימ בו|יש)|(?:תנ )?שמ של (?:משהו|דבר) ש(?:מוצאימ|משתמשימ בו))/u.test(topic);
     const link = candidate && normalizedAnswer(candidate)!==normalized &&
-      (v.catalog_link==="same_concept" || (v.catalog_link==="umbrella" && umbrellaPrompt && v.match_kind==="ordinary_fit" && tier <= 2 && v.rarity_basis!=="obscure_concept"))
+      ((v.catalog_link==="same_concept" && (tier <= 2 || v.rarity_basis==="ordinary_variant")) || (v.catalog_link==="umbrella" && umbrellaPrompt && v.match_kind==="ordinary_fit" && tier <= 2 && v.rarity_basis!=="obscure_concept"))
       ? v.catalog_index : null;
     return reply({ok:true,name:answer,rare,tier,exceptional,source:"judge",relation:v.match_kind,...(link===null ? {} : {catalog_index:link,correction_kind:v.catalog_link})});
   } catch {
