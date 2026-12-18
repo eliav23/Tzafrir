@@ -2243,6 +2243,9 @@ function expandedPool(){
  return distinctCatalog([...(PLAY_CATS.length?PLAY_CATS:CATS),...freshConceptQuestions(),...NEW_CATS].filter(c=>!c.mixed&&!retiredMainPrompts.has(norm(c.p))));
 }
 const QUESTION_EXPOSURE='tz-question-exposure-v1';
+// Group near-equivalent wording without altering question IDs or grading.
+const questionConceptMap=new Map([["משהו שאפשר לנפח", "מה אפשר למלא באוויר?"], ["מה אפשר למצוא בספרייה ציבורית?", "דבר שיש בספרייה", "מה אפשר למצוא בספרייה?"], ["תוספת לפיצה", "תוספת שאפשר לשים על פיצה", "תוספת לפיצה"], ["משהו בחדר חזרות של להקה", "מה לוקחים לחזרה מוזיקלית?"], ["עיר עם נמל ים", "עיר שיש בה נמל ימי"], ["חיה עם זנב ארוך", "חיה שיש לה זנב ארוך"], ["ציוד שמשתמשים בו בבריכת שחייה", "מה לוקחים לבריכה?"], ["סגנון ריקוד שמתחרים בו", "סגנון ריקוד"]].flatMap((group,i)=>group.map(p=>[norm(p),'concept:'+i])));
+const questionConcept=p=>{const n=norm(p);return questionConceptMap.get(n)||n};
 const legacyQuestionCycles=['tz-practice-cycle-v15','tz-focused-cycle-v15','tz-party-cycle-v15'];
 function exposureLedger(){
  const saved=ls.get(QUESTION_EXPOSURE);
@@ -2261,17 +2264,19 @@ function recordQuestionShown(q,view){
  order.push(id);ls.set(QUESTION_EXPOSURE,{order:order.slice(-5400)});
 }
 function drawCycle(pool,n){
- const identity=c=>norm(c.p), recent=new Map(exposureLedger().map((id,i)=>[id,i]));
- const picked=[],usedFamilies=new Set();
+ const identity=c=>questionConcept(c.p),recent=new Map(exposureLedger().map((id,i)=>[questionConcept(id),i]));
+ const picked=[],usedFamilies=new Set(),usedConcepts=new Set();
  const options=shuffle(distinctCatalog(pool),Math.random);
- // Unseen prompts always win, across game modes; then reuse the oldest exposure.
+ // Prefer distinct concepts, even when two stored prompts use different wording.
  while(picked.length<n&&options.length){
-  const unseen=options.filter(c=>!recent.has(identity(c)));
-  const eligible=unseen.length?unseen:options;
+  const distinct=options.filter(c=>!usedConcepts.has(identity(c)));
+  const remaining=distinct.length?distinct:options;
+  const unseen=remaining.filter(c=>!recent.has(identity(c)));
+  const eligible=unseen.length?unseen:remaining;
   let choice;
   if(unseen.length)choice=eligible.find(c=>!usedFamilies.has(familyOf(c)))||eligible[0];
   else choice=eligible.reduce((old,c)=>recent.get(identity(c))<recent.get(identity(old))?c:old);
-  picked.push(questionOf(choice));usedFamilies.add(familyOf(choice));
+  picked.push(questionOf(choice));usedFamilies.add(familyOf(choice));usedConcepts.add(identity(choice));
   options.splice(options.indexOf(choice),1);
  }
  return picked;
