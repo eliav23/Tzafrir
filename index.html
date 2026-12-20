@@ -3756,7 +3756,7 @@ async function aiJudgeOnce(q,raw){if(!canAI())return null;const choices=q.cat?ba
   if(AIC.size>=512)AIC.delete(AIC.keys().next().value);
   AIC.set(key,res);return res
  }catch(e){if(judgeFailure(e))return e;if(e&&e.code==='not_granted')SAMPLE=null;return null}}
-function aiHit(q,r,raw){const k=norm(raw);if(q.L&&k[0]!==q.L)return null;
+function aiHit(q,r,raw){const k=norm(raw);if(r?.ai!==1||r.rejected===true||(q.L&&k[0]!==q.L))return null;
  // Rarity is relative to the question, never the global frequent-word file.
  const t=r.tier??(OBVIOUS.has(k)?0:r.exceptional&&r.rare===3?5:r.rare===3?4:r.rare===2?2:1);
  return{c:raw,z:20,t,ai:1,feedback:r.feedback}}
@@ -4111,7 +4111,7 @@ function timedDraftWindow(input,q,remain){
  if(!k||raw.length>60||!/[\p{L}\p{N}]/u.test(k)||(q.L&&k[0]!==q.L)||rubricReject(q,k)||judge(q,raw)||answerSuggestion(q,raw)||!canAI())return;
  s.used=true;const seq=s.seq,key=timedQuestionKey(q);
  void aiJudge(q,raw).then(result=>{
-  if(!input.isConnected||s.seq!==seq||input.value.trim()!==raw||answerFields.get(input)?.isComposing?.()||!result||judgeFailure(result))return;
+  if(!input.isConnected||s.seq!==seq||input.value.trim()!==raw||answerFields.get(input)?.isComposing?.()||!result||result.rejected===true||judgeFailure(result))return;
   const value=result.correction||raw,hit=result.correction?timedVerified(q,value):aiHit(q,result,raw);
   if(hit)s.hit={raw,key,seq,value,hit};
  }).catch(()=>{});
