@@ -1,7 +1,7 @@
 import rubric from "./answer-rubric.json" with { type: "json" };
 // Paid provider key and database service-role key remain in the Edge runtime only.
 const key = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
-const model = Deno.env.get("JUDGE_MODEL") ?? "claude-haiku-5-5";
+const model = "claude-sonnet-5-5";
 const project = Deno.env.get("SUPABASE_URL") ?? "";
 const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
