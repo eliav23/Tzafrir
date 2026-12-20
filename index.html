@@ -1262,6 +1262,10 @@ td.s{font-weight:700;text-align:end}
 .field .go svg{width:24px;height:24px}
 .toast{position:absolute;bottom:calc(100% + 10px);right:50%;transform:translateX(50%);background:#3a1414;color:#ffb3a0;border:1px solid #6a2a22;font-size:14px;font-weight:700;border-radius:12px;padding:5px 12px;white-space:nowrap;opacity:0;transition:opacity .2s}
 .toast.on{opacity:1}
+.toast{box-sizing:border-box;inline-size:max-content;max-inline-size:min(calc(100% - 8px),calc(100vw - 24px),340px);white-space:normal;overflow-wrap:anywhere;line-height:1.3;text-align:center}
+#liveMsg,#groupMsg,.race-judge-feedback{box-sizing:border-box;min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+#sceneWrap.climb-full #ovB .climb-caption{max-inline-size:100%;min-inline-size:0}
+.climb-caption .race-judge-feedback{font-size:clamp(12px,3.4vw,14px);line-height:1.3}
 .qfoot{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
 .qfoot button{background:none;box-shadow:none;color:var(--mute);min-height:44px;padding:0 4px;font-weight:500;font-size:14px;text-decoration:underline}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
@@ -1278,7 +1282,7 @@ td.s{font-weight:700;text-align:end}
       <div class="ring" id="ring"><svg viewBox="0 0 76 76"><circle class="bgc" cx="38" cy="38" r="32"/><circle class="fg" id="arc" cx="38" cy="38" r="32" stroke-dasharray="201.06" stroke-dashoffset="0"/></svg><b class="px" id="sec">25</b></div>
     </div>
     <form id="f" autocomplete="off">
-      <div class="field" id="field"><span class="toast" id="toast"></span><input id="ans" placeholder="הקלד תשובה…" enterkeyhint="send" spellcheck="false" autocapitalize="off" autocomplete="off"><button class="go" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>
+      <div class="field" id="field"><span class="toast" id="toast" role="status"></span><input id="ans" placeholder="הקלד תשובה…" enterkeyhint="send" spellcheck="false" autocapitalize="off" autocomplete="off"><button class="go" aria-label="שלח"><svg viewBox="0 0 24 24" fill="none" stroke="#17110a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>
     </form>
     <div class="qfoot"><span id="qn"></span><button type="button" id="skip">לוותר על השאלה</button></div>
   </div>
@@ -3699,7 +3703,14 @@ let SAMPLE=null;const AIC=new Map();
 const JUDGE_URL=(window.TZ_CONFIG&&window.TZ_CONFIG.judgeUrl)||'';
 const canAI=()=>!!SAMPLE||!!(JUDGE_URL&&sb);
 const JUDGE_UNAVAILABLE=Symbol('judge unavailable'),JUDGE_LIMIT=Symbol('judge limit'),JUDGE_UNCERTAIN=Symbol('judge uncertain'),JUDGE_REPHRASE=Symbol('use category suggestion');
-const feedbackText=v=>typeof v==='string'?v.trim().slice(0,180):'';
+const feedbackText=v=>{
+ if(typeof v!=='string')return '';
+ const msg=v.replace(/\s+/g,' ').trim();
+ if(msg.length<=112)return msg;
+ const short=msg.slice(0,109);
+ const boundary=short.lastIndexOf(' ');
+ return (boundary>=75?short.slice(0,boundary):short).trimEnd()+'…';
+};
 const matchFeedback=h=>feedbackText(h?.feedback)||'זו תשובה מוכרת שמתאימה לקטגוריה.';
 const recentAnswerFeedback=new Map();
 function rememberAnswerFeedback(key,h){
