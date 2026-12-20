@@ -1783,6 +1783,7 @@ const ANSWER_VARIANTS=new Map(Object.entries({
 function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));m=Math.min(m,c[j])}if(m>max)return 9;p=c}return p[b.length]}
 let CATS=[],DUEL_CATS=[],PLAY_CATS=[],NEW_CATS=[],Wd=[],WZ=[],WSET=new Map(),PAIR=[],LENS=[];
 const RUBRIC=new Map();
+const curatedRejectFeedback=new Map();
 let DUEL_V5=[],GROWING_CATS=[],growingSnapshot=null,growingChecked=0,growingInFlight=null;
 function rubricTopic(q){return norm(String(q?.key||q?.t||q||'').replace(/,?\s*שמתחיל(?:ה|ים|ות)? באות\s+[א-ת]\s*[?.!]?\s*$/u,''))}
 const QUESTION_WORDING=new Map([
@@ -1829,7 +1830,7 @@ function questionDisplay(q){
  return short?(q.L?short.replace(/[?!.]$/u,'')+' · באות '+(q.t.match(/([א-ת])[?.!]?$/u)?.[1]||q.L):short):questionJudgeText(q);
 }
 function buildRubric(data){
- RUBRIC.clear();
+ RUBRIC.clear();curatedRejectFeedback.clear();
  for(const group of Array.isArray(data)?data:[]){
   const approved=new Map(),rows=[];
   for(const [name,t,...a] of group.answers){
@@ -1839,6 +1840,11 @@ function buildRubric(data){
   const rejected=new Set(group.reject.map(norm));
   for(const topic of group.topics){
    const key=rubricTopic(topic),old=RUBRIC.get(key);
+   if(typeof group.reject_feedback==='string'){
+    const reasons=curatedRejectFeedback.get(key)||new Map();
+    rejected.forEach(word=>reasons.set(word,group.reject_feedback));
+    curatedRejectFeedback.set(key,reasons);
+   }
    if(!old)RUBRIC.set(key,{approved,rejected,rows});
    else RUBRIC.set(key,{approved:new Map([...old.approved,...approved]),rejected:new Set([...old.rejected,...rejected]),rows:[...old.rows,...rows]});
   }
@@ -2432,6 +2438,7 @@ function typoSuggestion(q,raw){
 }
 /* Exact prompt scopes. These are equivalences or explicitly chosen category groupings. */
 const CONCEPT_GROUPS=[
+ [['תן משהו שקונים בחנות כלי כתיבה','מה קונים בחנות כלי כתיבה?'],[['טושים','טוים']]],
  [['משהו שאפשר לראות במיקרוסקופ'],[['נגיפים','קורונה|נגיף הקורונה|נגיף קורונה|SARS-CoV-2|וירוס קורונה|וירוס הקורונה']]],
 
  [['מה אפשר למצוא בבריכה ציבורית?'],[
@@ -3765,7 +3772,8 @@ function logAnswer(q,raw,r){try{if(typeof mode!=='undefined'&&mode==='supa'&&sb)
 async function resolve(q,raw,busy,rejected=()=>{}){raw=String(raw).trim();const k=norm(raw);
  if(q.L&&k[0]!==q.L){rejected('התשובה צריכה להתחיל באות '+q.L+'.');return null}
  if(banjoPercussion(q,k)){rejected('בנג׳ו הוא כלי מיתר, לא כלי הקשה.');return null}
- if(!k||raw.length>60||rubricReject(q,k))return null;
+ if(!k||raw.length>60)return null;
+ if(rubricReject(q,k)){rejected(curatedRejectFeedback.get(rubricTopic(q))?.get(k)||'התשובה לא מתאימה לקטגוריה.');return null}
  let h=judge(q,raw);if(h)return h;
  // Repeated variants of the same familiar concept do not consume a paid check or gain a rarity bonus.
  if(conceptSuggestion(q,raw))return JUDGE_REPHRASE;
