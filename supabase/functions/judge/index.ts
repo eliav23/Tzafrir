@@ -176,7 +176,20 @@ async function cacheHash(value:unknown):Promise<string>{
  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value)));
  return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
 }
+// Short per-worker cache bridges the asynchronous DB write; bounded and expires promptly.
+const recentVerdicts=new Map<string,{v:Record<string,unknown>,until:number}>();
+function rememberVerdict(k:string,v:Record<string,unknown>){
+ if(recentVerdicts.size>=128)recentVerdicts.delete(recentVerdicts.keys().next().value!);
+ recentVerdicts.set(k,{v,until:Date.now()+60_000});
+}
+async function background(promise:Promise<unknown>):Promise<void>{
+ const runtime=(globalThis as typeof globalThis & {EdgeRuntime?:{waitUntil:(p:Promise<unknown>)=>void}}).EdgeRuntime;
+ if(runtime?.waitUntil){runtime.waitUntil(promise.catch(()=>{}));return;}
+ await promise.catch(()=>{});
+}
 async function readCache(cacheKey:string):Promise<Record<string,unknown>|null>{
+ const recent=recentVerdicts.get(cacheKey);if(recent&&recent.until>Date.now())return recent.v;
+ if(recent)recentVerdicts.delete(cacheKey);
  try{
   const r=await fetch(project+"/rest/v1/tsafrir_judge_cache_v1?cache_key=eq."+cacheKey+"&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&select=response", {headers:dbHeaders(),signal:AbortSignal.timeout(1300)});
   if(!r.ok)return null;const data=await r.json();const v=data?.[0]?.response;
@@ -278,7 +291,7 @@ Deno.serve(async (req: Request) => {
     const cacheKey=await cacheHash([cachePolicy,q.trim(),keyForCatalog,answer,suppliedBank]);
     const cached=await readCache(cacheKey);
     if(cached)return reply({...cached,cache_hit:true});
-    const definitive=async (v:Record<string,unknown>)=>{await saveCache(cacheKey,v);return reply(v)};
+    const definitive=async (v:Record<string,unknown>)=>{rememberVerdict(cacheKey,v);await background(saveCache(cacheKey,v));return reply(v)};
     const slot = await fetch(project + "/rest/v1/rpc/tsafrir_take_judge_slot", {
       method: "POST",
       headers: { apikey: service, authorization: "Bearer " + service, "content-type": "application/json" },
@@ -319,11 +332,11 @@ Deno.serve(async (req: Request) => {
         "not_found_error", "rate_limit_error", "overloaded_error", "api_error", "billing_error"]);
       console.warn(JSON.stringify({ event: "judge_provider_http", status: upstream.status,
         type: known.has(errorType) ? errorType : "unknown" }));
-      await recordUsage(model,null,"http_"+upstream.status);
+      await background(recordUsage(model,null,"http_"+upstream.status));
       return reply({ error: "judge_unavailable" }, 502);
     }
     const result = await upstream.json();
-    await recordUsage(model,result,"response");
+    await background(recordUsage(model,result,"response"));
     const output = result?.content?.find((part: { type?: string }) => part?.type === "text")?.text;
     if (typeof output !== "string") { console.warn("judge_provider_missing_text"); return reply({ error: "judge_unavailable" }, 502); }
     const body = output.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1");
