@@ -42,6 +42,7 @@ const matchColorTopic=(topic:string) => {
 };
 const rubricIndex=new Map<string,{items:Map<string,number>;blocked:Set<string>}>();
 const officialDisplayMap=new Map<string,string>();
+const curatedAnswerFeedback=new Map<string,Map<string,string>>();
 const curatedRejectFeedback=new Map<string,Map<string,string>>();
 for(const row of rubric){
  const items=new Map<string,number>();
@@ -52,6 +53,12 @@ for(const row of rubric){
  const blocked=new Set(row.reject.map(normalizedAnswer));
  for(const topic of row.topics){
   const key=baseTopic(topic),prior=rubricIndex.get(key);
+  if("answer_feedback" in row&&row.answer_feedback && typeof row.answer_feedback==="object"){
+   const reasons=curatedAnswerFeedback.get(key)||new Map<string,string>();
+   const f=row.answer_feedback as Record<string,unknown>;
+   for(const [raw,...rest] of row.answers)if(typeof raw==="string"&&typeof f[raw]==="string")for(const alias of [raw,...rest.slice(1)])if(typeof alias==="string")reasons.set(normalizedAnswer(alias),f[raw] as string);
+   curatedAnswerFeedback.set(key,reasons);
+  }
   if("reject_feedback" in row&&typeof row.reject_feedback==="string"){
    const reasons=curatedRejectFeedback.get(key)||new Map<string,string>();
    blocked.forEach(word=>reasons.set(word,row.reject_feedback as string));
@@ -112,13 +119,13 @@ function cleanFeedback(value: unknown): string {
   return s.length>=5&&s.length<=180&&/[א-ת]/u.test(s)&&!/[<>]|https?:|www\./i.test(s)?s:"";
 }
 function gradeJudge(familiarity: string,specificity: string,basis: string): number {
-  const variant=basis==="ordinary_variant"||specificity==="generic_variant";
+  const variant=basis==="ordinary_variant";
   const obscure=basis==="obscure_concept",distinct=specificity==="distinct_name";
   if(familiarity==="common")return 0;
   if(variant)return 1;
   if(familiarity==="less_obvious")return 2;
-  if(familiarity==="uncommon")return obscure?(distinct?4:3):2;
-  if(familiarity==="standout")return obscure?(distinct?5:4):3;
+  if(familiarity==="uncommon")return obscure?(distinct?4:3):3;
+  if(familiarity==="standout")return obscure?(distinct?5:4):4;
   return 1;
 }
 const JUDGE_SYSTEM = [
@@ -134,6 +141,7 @@ const JUDGE_SYSTEM = [
  "For rarity_basis, use obscure_concept for a genuinely obscure underlying concept relative to this prompt, familiar_concept for an established recognizable concept and ordinary_variant if the *only* surprise is differences in spelling, added decoration, adjectives or an obvious variant of a common answer. Real functional subtypes or legitimate different concepts are not generic_variant merely because they are expressed as an ordinary noun phrase. distinct_name can be an established specifically identifiable type, scientific phenomenon, device, entity, artistic work or well-defined specialist item; broad_answer is an ordinary umbrella or broad useful category. Don't boost a long phrase, typo or common synonym.",
  "Calibrate the entire scale, not just validity. Do not default a correct off-bank answer to uncommon/60. If an Israeli Hebrew-speaking friend would typically think of it quickly, use common or routine; use less_obvious for a somewhat unexpected familiar answer. A specific real local ensemble, uncommon named species or specialized eligible item can be genuinely standout even when no bank choice resembles it. A known direct, genuinely obscure concept need not have been seen in the supplied list. The number of words and the use of proper names are not evidence of rarity.",
  "Anchors by question: lentils (also yellow lentils) in legumes are common; a camping coffee pot in a mechina outing is routine; bowling in a broad sports question is less_obvious; the weak nuclear force in a forces question is an uncommon well-defined distinct concept; an actual obscure local cover band in an Israeli bands question may be standout. A port is not itself an input peripheral; a mythical animal does not count as a real animal unless fiction is requested.",
+ "Distinguish names of people from their fictional roles, products from their packaging shape, chemicals from plants, and instruments from materials. For rare valid answers, a concise factual reason plus standout familiarity should earn the top grades. Do not penalize an unusual but documented real-world fit or treat an actual specialist term as merely a spelling variant. For ambiguous names, do not choose a person/species arbitrarily. For example opium is a substance derived from poppies, not a plant; Brad Pitt appeared in Deadpool 2 as Vanisher; a periodic table is a lab reference tool; the weak nuclear force is rare. A generic term is not automatically rare just because a modifier sounds technical.",
  "The optional bank list is not exhaustive and never evidence for validity or rarity. Suggest one listed equivalent only when it has the same underlying meaning; a true umbrella is allowed only for established ordinary subtypes when the prompt asks about a place or ordinary use and the subtype has no independent rarity. Never trade a distinct, valid creative answer for a more common relative. If unsure, catalog_index=-1 and catalog_link=none.",
 ].join("\n");
 
@@ -157,6 +165,33 @@ async function boundedJson(req: Request): Promise<unknown> {
   } finally {
     body.releaseLock();
   }
+}
+
+
+// Cache only definitive, validated decisions; question, answer and ordered catalog are hashed.
+// No user id is included, and only the service role can read/write these tables.
+const cachePolicy="judge-v41-sonnet";
+const dbHeaders=()=>({apikey:service,authorization:"Bearer "+service,"content-type":"application/json"});
+async function cacheHash(value:unknown):Promise<string>{
+ const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value)));
+ return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function readCache(cacheKey:string):Promise<Record<string,unknown>|null>{
+ try{
+  const r=await fetch(project+"/rest/v1/tsafrir_judge_cache_v1?cache_key=eq."+cacheKey+"&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&select=response", {headers:dbHeaders(),signal:AbortSignal.timeout(1300)});
+  if(!r.ok)return null;const data=await r.json();const v=data?.[0]?.response;
+  return v&&typeof v.ok==="boolean"&&v.uncertain!==true ? v:null;
+ }catch{return null}
+}
+async function saveCache(cacheKey:string,v:Record<string,unknown>){
+ try{await fetch(project+"/rest/v1/tsafrir_judge_cache_v1?on_conflict=cache_key",{method:"POST",headers:{...dbHeaders(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({cache_key:cacheKey,response:v,expires_at:new Date(Date.now()+(v.ok?7:1)*86400000).toISOString()}),signal:AbortSignal.timeout(1200)});}catch{}
+}
+async function recordUsage(activeModel:string,result: any,outcome:string){
+ const u=result?.usage||{};
+ const numberOrNull=(n:unknown)=>typeof n==="number"&&Number.isSafeInteger(n)&&n>=0?n:null;
+ const row={model:activeModel,input_tokens:numberOrNull(u.input_tokens),output_tokens:numberOrNull(u.output_tokens),cache_read_input_tokens:numberOrNull(u.cache_read_input_tokens),cache_creation_input_tokens:numberOrNull(u.cache_creation_input_tokens),outcome};
+ console.log(JSON.stringify({event:"judge_usage",...row}));
+ try{await fetch(project+"/rest/v1/tsafrir_judge_usage_v1",{method:"POST",headers:{...dbHeaders(),Prefer:"return=minimal"},body:JSON.stringify(row),signal:AbortSignal.timeout(1200)});}catch{}
 }
 
 Deno.serve(async (req: Request) => {
@@ -229,7 +264,7 @@ Deno.serve(async (req: Request) => {
     const calibrated=rubricIndex.get(keyForCatalog);
     if(calibrated?.blocked.has(normalized))return reply({ok:false,name:"",rare:0,source:"catalog",feedback:curatedRejectFeedback.get(keyForCatalog)?.get(normalized)||"התשובה לא מתאימה לקטגוריה."});
     const exact=calibrated?.items.get(normalized);
-    if(exact!==undefined)return reply({ok:true,name:answer,rare:exact>=4?3:exact>=3?1:0,tier:exact,source:"catalog"});
+    if(exact!==undefined)return reply({ok:true,name:answer,rare:exact>=4?3:exact>=3?1:0,tier:exact,source:"catalog",feedback:curatedAnswerFeedback.get(keyForCatalog)?.get(normalized)||"זו דוגמה מוכרת שמתאימה לדרישות השאלה."});
     const known = localDecision(keyForCatalog, normalized);
     if (known !== null) return reply({ok:known,name:known?answer:"",rare:0,...(known?{source:"judge",tier:1,feedback:"זו דוגמה מוכרת שמתאימה לדרישות השאלה."}:{feedback:"התשובה לא מזהה דוגמה שעומדת בדרישות השאלה."})});
 
@@ -240,6 +275,10 @@ Deno.serve(async (req: Request) => {
       /^[\p{L}\p{N}\p{M} .׳'״"’־-]+$/u.test(v) ? v : null) : [];
     const suppliedBank = Object.fromEntries(bank.flatMap((v, i) => v ? [[i, v]] : []));
     const catalogEnabled=Object.keys(suppliedBank).length > 0;
+    const cacheKey=await cacheHash([cachePolicy,q.trim(),keyForCatalog,answer,suppliedBank]);
+    const cached=await readCache(cacheKey);
+    if(cached)return reply({...cached,cache_hit:true});
+    const definitive=async (v:Record<string,unknown>)=>{await saveCache(cacheKey,v);return reply(v)};
     const slot = await fetch(project + "/rest/v1/rpc/tsafrir_take_judge_slot", {
       method: "POST",
       headers: { apikey: service, authorization: "Bearer " + service, "content-type": "application/json" },
@@ -280,16 +319,18 @@ Deno.serve(async (req: Request) => {
         "not_found_error", "rate_limit_error", "overloaded_error", "api_error", "billing_error"]);
       console.warn(JSON.stringify({ event: "judge_provider_http", status: upstream.status,
         type: known.has(errorType) ? errorType : "unknown" }));
+      await recordUsage(model,null,"http_"+upstream.status);
       return reply({ error: "judge_unavailable" }, 502);
     }
     const result = await upstream.json();
+    await recordUsage(model,result,"response");
     const output = result?.content?.find((part: { type?: string }) => part?.type === "text")?.text;
     if (typeof output !== "string") { console.warn("judge_provider_missing_text"); return reply({ error: "judge_unavailable" }, 502); }
     const body = output.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1");
     let v;
     try { v = JSON.parse(body); } catch { console.warn("judge_provider_invalid_json"); return reply({ error: "judge_unavailable" }, 502); }
     const feedback=cleanFeedback(v?.feedback);
-    const invalid=()=>reply({ok:false,name:"",rare:0,feedback:feedback||"התשובה לא מתאימה לדרישות השאלה."});
+    const invalid=()=>definitive({ok:false,name:"",rare:0,feedback:feedback||"התשובה לא מתאימה לדרישות השאלה.",source:"judge",model});
     const unresolved=()=>reply({ok:false,name:"",rare:0,uncertain:true,feedback:"לא הצלחתי לזהות תשובה שמתאימה לשאלה."});
     // Validity gates points. Familiarity/rarity cannot veto a valid match.
     if (v?.proof === "contradicted" || v?.match_kind === "hypothetical" || v?.match_kind === "merely_related") return invalid();
@@ -309,7 +350,7 @@ Deno.serve(async (req: Request) => {
     const link = candidate && normalizedAnswer(candidate)!==normalized &&
       ((v.catalog_link==="same_concept" && (tier <= 2 || v.rarity_basis==="ordinary_variant")) || (v.catalog_link==="umbrella" && umbrellaPrompt && v.match_kind==="ordinary_fit" && tier <= 2 && v.rarity_basis!=="obscure_concept"))
       ? v.catalog_index : null;
-    return reply({ok:true,name:answer,rare,tier,exceptional,source:"judge",feedback,relation:v.match_kind,...(link===null ? {} : {catalog_index:link,correction_kind:v.catalog_link})});
+    return definitive({ok:true,name:answer,rare,tier,exceptional,source:"judge",model,feedback,relation:v.match_kind,...(link===null ? {} : {catalog_index:link,correction_kind:v.catalog_link})});
   } catch {
     return reply({ error: "judge_unavailable" }, 503);
   }
