@@ -140,8 +140,8 @@ function gradeJudge(familiarity: string,specificity: string,basis: string): numb
 }
 // A country/attribute alone does not name a member of a named-style category.
 const broadLabelByQuestion = [
- [/^(?:(?:תנ )?שמ של )?(?:סגנונ ריקוד|סוג ריקוד|ריקוד)(?: שמתחרימ בו)?$/u, new Set(["ריקוד","סגנונ ריקוד","סוג ריקוד"])],
- [/^(?:(?:תנ )?שמ של )?(?:ענפ ספורט|סוג ספורט|ספורט)$/u, new Set(["ספורט","ענפ ספורט","משחק ספורט"])],
+ [/^(?:(?:תנ )?שמ של )?(?:סגנונ(?: של)? ריקוד|סוג(?: של)? ריקוד|ריקוד)(?: שמתחרימ בו)?$/u, new Set(["ריקוד","סגנונ ריקוד","סוג ריקוד"])],
+ [/^(?:(?:תנ )?שמ של )?(?:ענפ(?: של)? ספורט|סוג(?: של)? ספורט|ספורט)$/u, new Set(["ספורט","ענפ ספורט","משחק ספורט"])],
  [/^(?:(?:תנ )?שמ של )?כלי נגינה$/u, new Set(["כלי נגינה","כלי מוזיקלי"])],
 ];
 const genericQualifier=/^(?:סיני(?:ת|ימ|ות)?|יפני(?:ת|ימ|ות)?|ישראלי(?:ת|ימ|ות)?|אמריקאי(?:ת|ימ|ות)?|רוסי(?:ת|ימ|ות)?|צרפתי(?:ת|ימ|ות)?|גרמני(?:ת|ימ|ות)?|הודי(?:ת|ימ|ות)?|בריטי(?:ת|ימ|ות)?|איטלקי(?:ת|ימ|ות)?|קוריאני(?:ת|ימ|ות)?|מקסיקני(?:ת|ימ|ות)?|אפריקאי(?:ת|ימ|ות)?|מסורתי(?:ת|ימ|ות)?|מודרני(?:ת|ימ|ות)?|מיוחד(?:ת|ימ|ות)?|נדיר(?:ה|ימ|ות)?|גדול(?:ה|ימ|ות)?|קטנ(?:ה|ימ|ות)?|סינ|יפנ|ישראל|אמריקה|צרפת|רוסיה|הודו|מסינ|מיפנ|מישראל|מאמריקה|מצרפת)$/u;
@@ -152,12 +152,14 @@ function genericLabel(question:string,answer:string):boolean{
  for(const label of labels){if(answer.startsWith(label+" ")&&answer.slice(label.length+1).split(" ").every(x=>genericQualifier.test(x)))return true;}
  return false;
 }
-const danceTopic=/^(?:(?:תנ )?שמ של )?(?:סגנונ ריקוד|סוג ריקוד|ריקוד)(?: שמתחרימ בו)?$/u;
-const sportsTopic=/^(?:(?:תנ )?שמ של )?(?:ענפ ספורט|סוג ספורט|ספורט)$/u;
+const danceTopic=/^(?:(?:תנ )?שמ של )?(?:סגנונ(?: של)? ריקוד|סוג(?: של)? ריקוד|ריקוד)(?: שמתחרימ בו)?$/u;
+const sportsTopic=/^(?:(?:תנ )?שמ של )?(?:ענפ(?: של)? ספורט|סוג(?: של)? ספורט|ספורט)$/u;
 const familiarDance = new Map([["בלט",0],["היפ הופ",0],["סלסה",1],["טנגו",1],["ואלס",2],["ברייקדאנס",2],["פלמנקו",2]]);
+const instrumentTopic=/^(?:(?:תנ )?שמ של )?כלי נגינה$/u;
+const familiarInstrument=new Map([["גיטרה",0],["פסנתר",0],["טרומבונ",1],["קסילופונ",2],["סקסופונ",1],["קלרינט",1]]);
 const familiarSport = new Map([["כדורגל",0],["כדורסל",0],["טניס",0],["שחייה",0],["ריצה",0],["כדורעפ",1],["גודו",1],["באולינג",2]]);
 function decorativeSportBase(topic:string,answer:string):{base:string,tier:number}|null{
- const map=danceTopic.test(topic)?familiarDance:sportsTopic.test(topic)?familiarSport:null;
+ const map=danceTopic.test(topic)?familiarDance:sportsTopic.test(topic)?familiarSport:instrumentTopic.test(topic)?familiarInstrument:null;
  if(!map)return null;
  for(const [base,tier] of map){if(answer.startsWith(base+" ")&&answer.slice(base.length+1).split(" ").every(x=>genericQualifier.test(x)))return {base,tier};}
  return null;
@@ -251,7 +253,7 @@ async function boundedJson(req: Request): Promise<unknown> {
 
 // Cache only definitive, validated decisions; question, answer and ordered catalog are hashed.
 // No user id is included, and only the service role can read/write these tables.
-const cachePolicy="judge-v47-correction-first";
+const cachePolicy="judge-v48-correction-first";
 const dbHeaders=()=>({apikey:service,authorization:"Bearer "+service,"content-type":"application/json"});
 async function cacheHash(value:unknown):Promise<string>{
  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value)));
