@@ -44,6 +44,8 @@ const rubricIndex=new Map<string,{items:Map<string,number>;blocked:Set<string>}>
 const officialDisplayMap=new Map<string,string>();
 const curatedAnswerFeedback=new Map<string,Map<string,string>>();
 const curatedRejectFeedback=new Map<string,Map<string,string>>();
+const canonicalCorrections=new Map<string,Map<string,string>>();
+const calibrationAnchors=new Map<string,Map<number,string[]>>();
 for(const row of rubric){
  const items=new Map<string,number>();
  for(const [raw,grade,...aliases] of row.answers){
@@ -53,6 +55,12 @@ for(const row of rubric){
  const blocked=new Set(row.reject.map(normalizedAnswer));
  for(const topic of row.topics){
   const key=baseTopic(topic),prior=rubricIndex.get(key);
+  const fixes=canonicalCorrections.get(key)||new Map<string,string>();
+  if("corrections" in row&&row.corrections)for(const [raw,target] of Object.entries(row.corrections))if(typeof target==="string")fixes.set(normalizedAnswer(raw),target);
+  canonicalCorrections.set(key,fixes);
+  const anchors=calibrationAnchors.get(key)||new Map<number,string[]>();
+  for(const [raw,grade] of row.answers)if(typeof raw==="string"&&typeof grade==="number"){const examples=anchors.get(grade)||[];if(examples.length<2&&!examples.includes(raw))examples.push(raw);anchors.set(grade,examples)}
+  calibrationAnchors.set(key,anchors);
   if("answer_feedback" in row&&row.answer_feedback && typeof row.answer_feedback==="object"){
    const reasons=curatedAnswerFeedback.get(key)||new Map<string,string>();
    const f=row.answer_feedback as Record<string,unknown>;
@@ -120,12 +128,12 @@ function cleanFeedback(value: unknown): string {
 }
 function gradeJudge(familiarity: string,specificity: string,basis: string): number {
   const variant=basis==="ordinary_variant";
-  const obscure=basis==="obscure_concept",distinct=specificity==="distinct_name";
   if(familiarity==="common")return 0;
   if(variant)return 1;
   if(familiarity==="less_obvious")return 2;
-  if(familiarity==="uncommon")return obscure?(distinct?4:3):3;
-  if(familiarity==="standout")return obscure?(distinct?5:4):4;
+  if(familiarity==="uncommon")return 3;
+  if(familiarity==="rare")return 4;
+  if(familiarity==="standout")return basis==="obscure_concept"?5:4;
   return 1;
 }
 // A country/attribute alone does not name a member of a named-style category.
@@ -156,6 +164,16 @@ function decorationTier(topic:string,d:{base:string,tier:number},knownBase:(s:st
  const competitive:Record<string,number>={"סלסה":0,"טנגו":0,"ואלס":1,"היפ הופ":1,"ברייקדאנס":0};
  return knownBase(d.base)??(topic.endsWith("שמתחרימ בו")?competitive[d.base]??d.tier:d.tier);
 }
+function plausibleSpelling(a:string,b:string):boolean {
+  if(a===b)return true;
+  const distance=(x:string,y:string)=>{let last=Array.from({length:y.length+1},(_,i)=>i);for(let i=1;i<=x.length;i++){const row=[i];for(let j=1;j<=y.length;j++)row.push(Math.min(row[j-1]+1,last[j]+1,last[j-1]+(x[i-1]===y[j-1]?0:1)));last=row}return last[y.length]};
+  const x=a.replace(/\s/g,""),y=b.replace(/\s/g,"");
+  const n=Math.max(x.length,y.length);
+  const threshold=n<=4?1:n<=8?2:Math.min(4,Math.floor(n*.30));
+  if(distance(x,y)<=threshold)return true;
+  const slim=(s:string)=>s.replace(/[אוהי]/g,"");
+  return n>=5&&slim(x).length>=3&&slim(y).length>=3&&distance(slim(x),slim(y))<=1;
+}
 function recognizedIdentity(v:any):boolean {
  if(!["recognized_entity","real_example"].includes(v?.identity_kind))return false;
  if(v?.recognition!=="known")return false;
@@ -182,6 +200,9 @@ function groundedTier(v:any, topic:string, answer:string, knownBase:(s:string)=>
  return score;
 }
 const JUDGE_SYSTEM = [
+ "CORRECTION FIRST: identify the intended concept BEFORE judging. A clear Hebrew typo, transliteration, standard shortened name, inflection, or unambiguous descriptive reference to ONE real entity should be corrected, even outside the suggested bank. Return canonical_answer as the proper Hebrew spelling or recognized name, correction_type=typo/alias/description and correction_confidence=high only when there is one convincingly intended concept, not merely another answer that might fit. Set identity to exactly canonical_answer when proposing a correction. Judge THAT corrected concept with established proof; the player must still confirm the correction. If input is a real but wrong concept, a random string, a broad ambiguous description, or has multiple plausible meanings, do NOT replace it with a different correct answer. Examples: גאנגל ספיד→ג׳ונגל ספיד, תנין→תפסן תנין in an electrical-circuit prompt (established shorthand); סמרטוט יפני→סמרטוט in home-cleaning (decoration); איולי שום קמהין→איולי שום כמהין (actual ingredient); a made-up chemical or פרנהייט for an element must not become פרנציום; פטרייה for a Mario character is ambiguous, not automatically Toad. If correction not needed, canonical_answer='', correction_type=none, correction_confidence=none. For decoration use the base_answer mechanism. Correct malformed text rather than accepting it unchanged. A genuine rare name remains rare after a typo is repaired. Do not use correction_type=alias to bypass spelling uncertainty or make up a related answer.",
+ "Use EXACTLY this six-point familiarity scale: common=10, routine=15, less_obvious=30, uncommon=60, rare=85, standout=100. Rare (85) = legitimate specialized or very unexpected example that few players would recall within 25 seconds. Standout (100) = exceptional valid highly surprising example, e.g. a niche species, specialist technical concept, or obscure named work. Do not mistake uncommon for rare. Compare against server curated scoring anchors when supplied; do not default to a middle score just because something is absent from a list. Compare a concept against other answers to THIS question, not its popularity overall. A named legitimate specialty item need not be a more verbose common item. Don't invent factual evidence: uncertainty about existence is different from uncertainty about rarity. If a fact is established, do not add questionable biographies, fake affiliations or unnecessary supporting detail. A snake's body is not its tail; don't confuse anatomical features with visual resemblance.",
+
  "An open prompt about what is needed, what helps, or what enables an ordinary task is not restricted to equipment or objects unless it says so. Real human prerequisites, abilities, conditions, time, patience, concentration, motivation, knowledge, or teamwork are eligible if they directly enable that particular action. For example, motivation and patience are reasonable creative answers to what one needs to paint a wall; they are not painting tools and would be invalid if the question asks for a tool. Avoid blanket acceptance of arbitrary abstract words with no direct meaningful role. Grade relevant creative nonphysical answers for their surprising fit, not by how common the word is.",
  "For the six grades, use Israeli players in a 25-second round: common 10 (guitar as musical instrument, apple as fruit, car as wheeled object, sunlight as light source, balloon for inflate), routine 15, less_obvious 30, uncommon 60, genuinely rare 85, exceptional 100. Do not give 60 to ordinary first-association examples. Do not reward an unverified obscure-looking term. Judge standalone obscure examples on a concrete known identity and independently defensible relationship. When a modifier is merely decorative, explicitly return the ordinary base as base_answer and its real familiarity. A corrected base must remain valid without the removed modifier; never remove a feature required by the question.",
  "NON-NEGOTIABLE: recognize the exact real entity or transparent real-world example first. If you do not actually know it, set recognition=unknown, identity_kind=unrecognized, verdict=uncertain. Do not invent a definition, infer a named entity from a plausible string, or accept a term because it sounds foreign, technical or similar to another term. A typo only counts if it unambiguously identifies a known concept. Give identity (actual recognizable concept) and identity_fact (specific independently meaningful fact, not merely 'it is a real X'). Generic labels are not examples of a named type: Chinese dance / Russian dance is not a named dance style; Chinese musical instrument is not an instrument name; a specific style such as Peking opera dance does not qualify merely because it is Chinese. Real named forms such as ballet, salsa, lion dance, yangge, or a genuine obscure style qualify when they satisfy the precise category.",
@@ -195,10 +216,10 @@ const JUDGE_SYSTEM = [
  "An unambiguous typo, transliteration, inflection, stage name or common abbreviation is the same concept, not a separate answer. A real named brand might also have the spelling of a common noun. Consider a known proper-name reading when the category asks for it; don't guess a person's identity from an ordinary first name. If the actual relationship is clear, mark valid_as_written and proof=established even when rarity is unclear. Use contradicted for a concrete failure and missing only when a necessary fact would have to be guessed.",
  "For a question asking for a sport played while sitting, recognized competitive mind sports count unless the wording explicitly requires a physical or Paralympic discipline. Chess and competitive poker are valid examples. Merely watching a sport or playing an unrelated casual game does not count.",
  "Before accepting, apply this sanity test: explain in one short literal sentence what makes the answer meet the exact prompt. You may state real background facts you know about the named item, but may not assume extra properties about it or substitute a different answer. If the only explanation relies on an imagined situation, a different inferred entity, a joke, or an unrecognized term, do not accept. Example: satellite fails for an object seen through a microscope; its connection to optics is not a fit. A named, real microscopic organism is valid even if obscure. For an open location prompt, a recognized product sold by relevant vendors qualifies, such as a regional prepared food at a market or a special edition in a bookstore; it need not be found at every location. Ignore incidental objects that could be anywhere unless they have an established connection to the place. Conversely, wording like usually or typically must describe a conventional use, not just something physically possible.",
- "Only after validity, judge how surprising this exact underlying answer is relative to the question for Israeli Hebrew-speaking friends in 25 seconds. common = immediately obvious; routine = familiar but not the first association; less_obvious = a thoughtful familiar answer; uncommon = quite unexpected, yet recognizable; standout = a genuinely surprising, independently defensible answer. A rare answer need not be a proper name or sound technical: a legitimate specialized item or surprising established use can be a standout. Contrast a hat for on the head, a cap as a familiar subtype, and a real specialized scalp treatment as a distinct but plausible answer.",
+ "Only after validity, judge how surprising this exact underlying answer is relative to the question for Israeli Hebrew-speaking friends in 25 seconds. common = immediately obvious; routine = familiar but not the first association; less_obvious = a thoughtful familiar answer; uncommon = unexpected but still familiar; rare = specialized or very surprising; standout = exceptionally surprising, independently defensible answer. A rare answer need not be a proper name or sound technical: a legitimate specialized item or surprising established use can be a standout. Contrast a hat for on the head, a cap as a familiar subtype, and a real specialized scalp treatment as a distinct but plausible answer.",
  "For rarity_basis, use obscure_concept for a genuinely obscure underlying concept relative to this prompt, familiar_concept for an established recognizable concept and ordinary_variant if the *only* surprise is differences in spelling, added decoration, adjectives or an obvious variant of a common answer. Real functional subtypes or legitimate different concepts are not generic_variant merely because they are expressed as an ordinary noun phrase. distinct_name can be an established specifically identifiable type, scientific phenomenon, device, entity, artistic work or well-defined specialist item; broad_answer is an ordinary umbrella or broad useful category. Don't boost a long phrase, typo or common synonym.",
  "Calibrate the entire scale, not just validity. Do not default a correct off-bank answer to uncommon/60. If an Israeli Hebrew-speaking friend would typically think of it quickly, use common or routine; use less_obvious for a somewhat unexpected familiar answer. A specific real local ensemble, uncommon named species or specialized eligible item can be genuinely standout even when no bank choice resembles it. A known direct, genuinely obscure concept need not have been seen in the supplied list. The number of words and the use of proper names are not evidence of rarity.",
- "Anchors by question: lentils (also yellow lentils) in legumes are common; a camping coffee pot in a mechina outing is routine; bowling in a broad sports question is less_obvious; the weak nuclear force in a forces question is an uncommon well-defined distinct concept; an actual obscure local cover band in an Israeli bands question may be standout. A port is not itself an input peripheral; a mythical animal does not count as a real animal unless fiction is requested.",
+ "Anchors by question: lentils (also yellow lentils) in legumes are common; a camping coffee pot in a mechina outing is routine; bowling in a broad sports question is less_obvious; the weak nuclear force in a forces question is a rare well-defined distinct concept; an actual obscure local cover band in an Israeli bands question may be standout. A port is not itself an input peripheral; a mythical animal does not count as a real animal unless fiction is requested.",
  "Distinguish names of people from their fictional roles, products from their packaging shape, chemicals from plants, and instruments from materials. For rare valid answers, a concise factual reason plus standout familiarity should earn the top grades. Do not penalize an unusual but documented real-world fit or treat an actual specialist term as merely a spelling variant. For ambiguous names, do not choose a person/species arbitrarily. For example opium is a substance derived from poppies, not a plant; Brad Pitt appeared in Deadpool 2 as Vanisher; a periodic table is a lab reference tool; the weak nuclear force is rare. A generic term is not automatically rare just because a modifier sounds technical.",
  "The optional bank list is not exhaustive and never evidence for validity or rarity. Suggest one listed equivalent only when it has the same underlying meaning; a true umbrella is allowed only for established ordinary subtypes when the prompt asks about a place or ordinary use and the subtype has no independent rarity. Never trade a distinct, valid creative answer for a more common relative. If unsure, catalog_index=-1 and catalog_link=none.",
 ].join("\n");
@@ -228,7 +249,7 @@ async function boundedJson(req: Request): Promise<unknown> {
 
 // Cache only definitive, validated decisions; question, answer and ordered catalog are hashed.
 // No user id is included, and only the service role can read/write these tables.
-const cachePolicy="judge-v45-calibrated-core";
+const cachePolicy="judge-v46-correction-first";
 const dbHeaders=()=>({apikey:service,authorization:"Bearer "+service,"content-type":"application/json"});
 async function cacheHash(value:unknown):Promise<string>{
  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value)));
@@ -334,6 +355,7 @@ Deno.serve(async (req: Request) => {
       return reply({ ok: false, name: "", rare: 0 });
     }
 
+    audit={q:q.trim(),a:answer};
     const topic=baseTopic(q),mappedTopic=officialDisplayMap.get(topic);
     const claimed=typeof q_key==="string"&&q_key.length<=200?baseTopic(q_key):null;
     const keyForCatalog=mappedTopic&&(!claimed||claimed===mappedTopic)?mappedTopic:topic;
@@ -343,6 +365,11 @@ Deno.serve(async (req: Request) => {
     const calibrated=rubricIndex.get(keyForCatalog);
     if(genericLabel(keyForCatalog,normalized))return reply({ok:false,name:"",rare:0,source:"judge",feedback:"זה תיאור כללי של הקטגוריה, לא שם של דוגמה מזוהה."});
     if(calibrated?.blocked.has(normalized))return reply({ok:false,name:"",rare:0,source:"catalog",feedback:curatedRejectFeedback.get(keyForCatalog)?.get(normalized)||"התשובה לא מתאימה לקטגוריה."});
+    const curatedCorrection=canonicalCorrections.get(keyForCatalog)?.get(normalized);
+    const correctionTier=curatedCorrection?calibrated?.items.get(normalizedAnswer(curatedCorrection)):undefined;
+    if(curatedCorrection&&correctionTier!==undefined&&(!requiredLetter||normalizedAnswer(curatedCorrection)[0]===normalizedAnswer(requiredLetter))&&!calibrated?.blocked.has(normalizedAnswer(curatedCorrection))){
+      return reply({ok:true,name:answer,rare:correctionTier>=4?3:correctionTier>=2?2:0,tier:correctionTier,source:"judge",feedback:curatedAnswerFeedback.get(keyForCatalog)?.get(normalizedAnswer(curatedCorrection))||"זו תשובה מוכרת שמתאימה לשאלה.",correction_answer:curatedCorrection,correction_kind:"same_concept",approved_correction:true});
+    }
     const exact=calibrated?.items.get(normalized);
     if(exact!==undefined)return reply({ok:true,name:answer,rare:exact>=4?3:exact>=3?1:0,tier:exact,source:"catalog",feedback:curatedAnswerFeedback.get(keyForCatalog)?.get(normalized)||"זו דוגמה מוכרת שמתאימה לדרישות השאלה."});
     const known = localDecision(keyForCatalog, normalized);
@@ -381,22 +408,23 @@ Deno.serve(async (req: Request) => {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
-        model, max_tokens: 540, thinking: { type: model === "claude-sonnet-5-5" ? "between_tools" : "disabled" },
+        model, max_tokens: 780, thinking: { type: model === "claude-sonnet-5-5" ? "between_tools" : "disabled" },
         output_config: { format: { type: "json_schema", schema: {
-          type: "object", additionalProperties: false, required: ["verdict", "proof", "feedback", "familiarity", "match_kind", "specificity", "rarity_basis", "identity_kind", "recognition", "identity", "identity_fact", "variant_kind", "base_answer", "base_familiarity", "distinction", ...(catalogEnabled ? ["catalog_index","catalog_link"] : [])],
+          type: "object", additionalProperties: false, required: ["verdict", "proof", "feedback", "familiarity", "match_kind", "specificity", "rarity_basis", "identity_kind", "recognition", "identity", "identity_fact", "variant_kind", "base_answer", "base_familiarity", "distinction", "canonical_answer", "correction_type", "correction_confidence", ...(catalogEnabled ? ["catalog_index","catalog_link"] : [])],
           properties: {
            feedback: { type: "string" },
+           canonical_answer:{type:"string"}, correction_type:{type:"string",enum:["none","typo","alias","description"]}, correction_confidence:{type:"string",enum:["none","high","low"]},
            identity_kind:{type:"string",enum:["recognized_entity","real_example","generic_label","unrecognized","ambiguous"]},
            recognition:{type:"string",enum:["known","unknown"]},
            identity:{type:"string"},
            identity_fact:{type:"string"},
            variant_kind:{type:"string",enum:["standalone","decoration","distinct_subtype","not_applicable"]},
            base_answer:{type:"string"},
-           base_familiarity:{type:"string",enum:["common","routine","less_obvious","uncommon","standout","not_applicable"]},
+           base_familiarity:{type:"string",enum:["common","routine","less_obvious","uncommon","rare","standout","not_applicable"]},
            distinction:{type:"string"},
            verdict: { type: "string", enum: ["valid_as_written", "invalid", "uncertain"] },
            proof: { type: "string", enum: ["established", "contradicted", "missing"] },
-           familiarity: { type:"string",enum:["common","routine","less_obvious","uncommon","standout","not_applicable"] },
+           familiarity: { type:"string",enum:["common","routine","less_obvious","uncommon","rare","standout","not_applicable"] },
            rarity_basis:{type:"string",enum:["obscure_concept","familiar_concept","ordinary_variant","not_applicable"]},
            specificity:{type:"string",enum:["distinct_name","generic_variant","broad_answer","not_applicable"]},
            match_kind:{type:"string",enum:["factual_member","direct_property","intrinsic_color","explicit_color","ordinary_fit","documented_context","hypothetical","merely_related","unknown"]},
@@ -404,7 +432,7 @@ Deno.serve(async (req: Request) => {
           },
         } } },
         system: JUDGE_SYSTEM,
-        messages: [{ role: "user", content: JSON.stringify({ question: q.trim(), question_kind:kind, answer, ...(catalogEnabled ? {bank_answers:suppliedBank} : {}) }) }],
+        messages: [{ role: "user", content: JSON.stringify({ question: q.trim(), question_kind:kind, answer, scoring_anchors:Object.fromEntries([...(calibrationAnchors.get(keyForCatalog)||new Map<number,string[]>())].map(([grade,examples])=>[grade,examples.filter(x=>calibrated?.items.get(normalizedAnswer(x))===grade)])), ...(catalogEnabled ? {bank_answers:suppliedBank} : {}) }) }],
       }),
       signal: AbortSignal.timeout(12000),
     });
@@ -436,7 +464,16 @@ Deno.serve(async (req: Request) => {
     if (!allowed.includes(v.match_kind)) return unresolved();
 
     if(!feedback||!recognizedIdentity(v))return unresolved();
-    const tier=groundedTier(v,keyForCatalog,normalized,s=>calibrated?.items.get(s));
+    const proposed=typeof v.canonical_answer==="string"?v.canonical_answer.trim():"";
+    const canonical=normalizedAnswer(proposed);
+    const explicitCorrection=proposed.length>=2&&proposed.length<=60&&canonical!==normalized&&v.correction_confidence==="high"&&["typo","alias","description"].includes(v.correction_type)&&
+       (v.correction_type!=="typo"||plausibleSpelling(normalized,canonical))&&
+       !genericLabel(keyForCatalog,canonical)&&!calibrated?.blocked.has(canonical)&&(!requiredLetter||canonical[0]===normalizedAnswer(requiredLetter))&&
+       /^[\p{L}\p{M}\p{N} .׳'״"’־-]+$/u.test(proposed)&&
+       (canonical===normalizedAnswer(v.identity)||calibrated?.items.has(canonical)||bank.some(b=>b!==null&&normalizedAnswer(b)===canonical));
+    if(proposed&&canonical!==normalized&&!explicitCorrection)return unresolved();
+    const tier=(explicitCorrection?calibrated?.items.get(canonical):undefined)??groundedTier(v,keyForCatalog,explicitCorrection?canonical:normalized,s=>calibrated?.items.get(s));
+    if(explicitCorrection)return definitive({ok:true,name:answer,rare:tier>=4?3:tier>=2?2:0,tier,exceptional:tier===5,source:"judge",model,feedback,relation:v.match_kind,correction_answer:proposed,correction_kind:"same_concept",approved_correction:true});
 
     const rare=tier>=4?3:tier>=2?2:0;
     const exceptional=tier===5;
@@ -447,7 +484,7 @@ Deno.serve(async (req: Request) => {
     // An umbrella is for where something is found/used, not for species, people, science or brand identity.
     const umbrellaPrompt=/^(?:מה (?:אפשר|יכולימ) (?:למצוא|לראות)|(?:משהו|דבר) ש(?:מוצאימ|משתמשימ בו|יש)|(?:תנ )?שמ של (?:משהו|דבר) ש(?:מוצאימ|משתמשימ בו))/u.test(topic);
     const link = candidate && normalizedAnswer(candidate)!==normalized &&
-      ((v.catalog_link==="same_concept" && (tier <= 2 || v.rarity_basis==="ordinary_variant" || v.variant_kind==="decoration")) || (v.catalog_link==="umbrella" && umbrellaPrompt && v.match_kind==="ordinary_fit" && tier <= 2 && v.rarity_basis!=="obscure_concept"))
+      ((v.catalog_link==="same_concept") || (v.catalog_link==="umbrella" && umbrellaPrompt && v.match_kind==="ordinary_fit" && tier <= 2 && v.rarity_basis!=="obscure_concept"))
       ? v.catalog_index : null;
     // For a decorative modifier, always return a real base (even if it is outside the short hints list).
     // Do not accept the raw embellished form when an independently valid correction cannot be identified.
@@ -461,7 +498,7 @@ Deno.serve(async (req: Request) => {
     const correction=link!==null?bank[link]:v.variant_kind==="decoration"&&safeBase?directBase:null;
     return definitive({ok:true,name:answer,rare,tier,exceptional,source:"judge",model,feedback,relation:v.match_kind,
       ...(link===null?{}:{catalog_index:link,correction_kind:v.catalog_link}),
-      ...(correction?{correction_answer:correction,correction_kind:link!==null?v.catalog_link:"same_concept"}:{})});
+      ...(correction?{correction_answer:correction,correction_kind:link!==null?v.catalog_link:"same_concept",approved_correction:v.variant_kind==="decoration"&&safeBase}:{})});
   } catch {
     return reply({ error: "judge_unavailable" }, 503);
   }
