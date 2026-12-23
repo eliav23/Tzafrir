@@ -45,6 +45,7 @@ const officialDisplayMap=new Map<string,string>();
 const curatedAnswerFeedback=new Map<string,Map<string,string>>();
 const curatedRejectFeedback=new Map<string,Map<string,string>>();
 const canonicalCorrections=new Map<string,Map<string,string>>();
+const canonicalNames=new Map<string,Map<string,string>>();
 const calibrationAnchors=new Map<string,Map<number,string[]>>();
 for(const row of rubric){
  const items=new Map<string,number>();
@@ -58,6 +59,7 @@ for(const row of rubric){
   const fixes=canonicalCorrections.get(key)||new Map<string,string>();
   if("corrections" in row&&row.corrections)for(const [raw,target] of Object.entries(row.corrections))if(typeof target==="string")fixes.set(normalizedAnswer(raw),target);
   canonicalCorrections.set(key,fixes);
+  const names=canonicalNames.get(key)||new Map<string,string>();for(const [raw,grade,...aliases] of row.answers)if(typeof raw==="string")for(const s of [raw,...aliases])if(typeof s==="string")names.set(normalizedAnswer(s),raw);canonicalNames.set(key,names);
   const anchors=calibrationAnchors.get(key)||new Map<number,string[]>();
   for(const [raw,grade] of row.answers)if(typeof raw==="string"&&typeof grade==="number"){const examples=anchors.get(grade)||[];if(examples.length<2&&!examples.includes(raw))examples.push(raw);anchors.set(grade,examples)}
   calibrationAnchors.set(key,anchors);
@@ -249,7 +251,7 @@ async function boundedJson(req: Request): Promise<unknown> {
 
 // Cache only definitive, validated decisions; question, answer and ordered catalog are hashed.
 // No user id is included, and only the service role can read/write these tables.
-const cachePolicy="judge-v46-correction-first";
+const cachePolicy="judge-v47-correction-first";
 const dbHeaders=()=>({apikey:service,authorization:"Bearer "+service,"content-type":"application/json"});
 async function cacheHash(value:unknown):Promise<string>{
  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value)));
@@ -466,18 +468,19 @@ Deno.serve(async (req: Request) => {
     if(!feedback||!recognizedIdentity(v))return unresolved();
     const proposed=typeof v.canonical_answer==="string"?v.canonical_answer.trim():"";
     const canonical=normalizedAnswer(proposed);
-    const explicitCorrection=proposed.length>=2&&proposed.length<=60&&canonical!==normalized&&v.correction_confidence==="high"&&["typo","alias","description"].includes(v.correction_type)&&
+    const explicitCorrection=v.variant_kind!=="decoration"&&proposed.length>=2&&proposed.length<=60&&canonical!==normalized&&v.correction_confidence==="high"&&["typo","alias","description"].includes(v.correction_type)&&
        (v.correction_type!=="typo"||plausibleSpelling(normalized,canonical))&&
        !genericLabel(keyForCatalog,canonical)&&!calibrated?.blocked.has(canonical)&&(!requiredLetter||canonical[0]===normalizedAnswer(requiredLetter))&&
        /^[\p{L}\p{M}\p{N} .׳'״"’־-]+$/u.test(proposed)&&
        (canonical===normalizedAnswer(v.identity)||calibrated?.items.has(canonical)||bank.some(b=>b!==null&&normalizedAnswer(b)===canonical));
-    if(proposed&&canonical!==normalized&&!explicitCorrection)return unresolved();
+    if(proposed&&canonical!==normalized&&!explicitCorrection&&v.variant_kind!=="decoration")return unresolved();
+    if(v.variant_kind==="decoration"&&!v.base_answer&&proposed)v.base_answer=proposed;
     const tier=(explicitCorrection?calibrated?.items.get(canonical):undefined)??groundedTier(v,keyForCatalog,explicitCorrection?canonical:normalized,s=>calibrated?.items.get(s));
-    if(explicitCorrection)return definitive({ok:true,name:answer,rare:tier>=4?3:tier>=2?2:0,tier,exceptional:tier===5,source:"judge",model,feedback,relation:v.match_kind,correction_answer:proposed,correction_kind:"same_concept",approved_correction:true});
+    if(explicitCorrection)return definitive({ok:true,name:answer,rare:tier>=4?3:tier>=2?2:0,tier,exceptional:tier===5,source:"judge",model,feedback,relation:v.match_kind,correction_answer:canonicalNames.get(keyForCatalog)?.get(canonical)||proposed,correction_kind:"same_concept",approved_correction:true});
 
     const rare=tier>=4?3:tier>=2?2:0;
     const exceptional=tier===5;
-    const baseIdentity=typeof v.base_answer==="string"?normalizedAnswer(v.base_answer):"";
+    const baseIdentity=typeof v.base_answer==="string"&&v.base_answer.trim()?normalizedAnswer(v.base_answer):v.variant_kind==="decoration"?canonical:"";
     const baseMatch=v.variant_kind==="decoration"&&baseIdentity&&(!requiredLetter||baseIdentity[0]===normalizedAnswer(requiredLetter))?bank.findIndex(x=>x!==null&&normalizedAnswer(x)===baseIdentity):-1;
     if(baseMatch>=0){v.catalog_index=baseMatch;v.catalog_link="same_concept";}
     const candidate = Number.isInteger(v.catalog_index) ? bank[v.catalog_index] : null;
@@ -488,7 +491,7 @@ Deno.serve(async (req: Request) => {
       ? v.catalog_index : null;
     // For a decorative modifier, always return a real base (even if it is outside the short hints list).
     // Do not accept the raw embellished form when an independently valid correction cannot be identified.
-    const directBase=typeof v.base_answer==="string"?v.base_answer.trim():"";
+    const directBase=typeof v.base_answer==="string"&&v.base_answer.trim()?v.base_answer.trim():v.variant_kind==="decoration"?proposed:"";
     const safeBase=directBase.length>=2&&directBase.length<=60&&normalized!==baseIdentity&&
       (" "+normalized+" ").includes(" "+baseIdentity+" ")&&
       !genericLabel(keyForCatalog,baseIdentity)&&!calibrated?.blocked.has(baseIdentity)&&
