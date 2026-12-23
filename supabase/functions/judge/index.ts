@@ -174,7 +174,7 @@ function groundedTier(v:any, topic:string, answer:string, knownBase:(s:string)=>
   const baseline=base?knownBase(base):undefined;
   const assessed=gradeJudge(v.base_familiarity,"broad_answer","familiar_concept");
   // For an unverified base, arbitrary modifiers cannot earn rare tiers.
-  return baseline??Math.min(assessed,1,score);
+  return baseline??assessed;
  }
  // High rarity needs an independently identifiable distinctive concept, not just a technical-sounding name.
  if(score>=4&&v.variant_kind==="distinct_subtype"&&
@@ -182,6 +182,8 @@ function groundedTier(v:any, topic:string, answer:string, knownBase:(s:string)=>
  return score;
 }
 const JUDGE_SYSTEM = [
+ "An open prompt about what is needed, what helps, or what enables an ordinary task is not restricted to equipment or objects unless it says so. Real human prerequisites, abilities, conditions, time, patience, concentration, motivation, knowledge, or teamwork are eligible if they directly enable that particular action. For example, motivation and patience are reasonable creative answers to what one needs to paint a wall; they are not painting tools and would be invalid if the question asks for a tool. Avoid blanket acceptance of arbitrary abstract words with no direct meaningful role. Grade relevant creative nonphysical answers for their surprising fit, not by how common the word is.",
+ "For the six grades, use Israeli players in a 25-second round: common 10 (guitar as musical instrument, apple as fruit, car as wheeled object, sunlight as light source, balloon for inflate), routine 15, less_obvious 30, uncommon 60, genuinely rare 85, exceptional 100. Do not give 60 to ordinary first-association examples. Do not reward an unverified obscure-looking term. Judge standalone obscure examples on a concrete known identity and independently defensible relationship. When a modifier is merely decorative, explicitly return the ordinary base as base_answer and its real familiarity. A corrected base must remain valid without the removed modifier; never remove a feature required by the question.",
  "NON-NEGOTIABLE: recognize the exact real entity or transparent real-world example first. If you do not actually know it, set recognition=unknown, identity_kind=unrecognized, verdict=uncertain. Do not invent a definition, infer a named entity from a plausible string, or accept a term because it sounds foreign, technical or similar to another term. A typo only counts if it unambiguously identifies a known concept. Give identity (actual recognizable concept) and identity_fact (specific independently meaningful fact, not merely 'it is a real X'). Generic labels are not examples of a named type: Chinese dance / Russian dance is not a named dance style; Chinese musical instrument is not an instrument name; a specific style such as Peking opera dance does not qualify merely because it is Chinese. Real named forms such as ballet, salsa, lion dance, yangge, or a genuine obscure style qualify when they satisfy the precise category.",
  "Rarity is based on the underlying recognizable concept, not on any attached color, country, adjective, size, number, name of a location, time, or superlative. Evaluate variant_kind=decoration if removing the modifier leaves the same answer for the question; return base_answer and base_familiarity for that actual concept. Example: Chinese football is football, a large blue pencil is a pencil, a rare-looking hat is a hat. An adjective that makes the answer meet an explicit required color/nationality/location is not a rarity bonus. A distinct_subtype must have an established independent identity and meaningful functional, cultural, biological or technical difference (e.g. French horn, Chinese cabbage, neuron, a known named dance form), explain that difference in distinction; do not invent a distinction. For an exact unmodified known concept use variant_kind=standalone. For decoration, calibrate familiarity to base_familiarity; never award a better score than the base. For a rare genuinely distinct subtype, provide a concrete distinction from its ordinary category. For a recognizable standalone obscure concept, a specific identity_fact establishing what it is is enough; do not downrank it for missing a separate comparison. If a modifier is immaterial to a known valid base, suggest that base as same_concept, even if the arbitrary modifier itself cannot be verified; grade the actual recognizable base rather than inventing a claim about the modifier. If a country only describes a generic class instead of identifying an actual example, reject.",
 
@@ -226,7 +228,7 @@ async function boundedJson(req: Request): Promise<unknown> {
 
 // Cache only definitive, validated decisions; question, answer and ordered catalog are hashed.
 // No user id is included, and only the service role can read/write these tables.
-const cachePolicy="judge-v44-identity-core";
+const cachePolicy="judge-v45-calibrated-core";
 const dbHeaders=()=>({apikey:service,authorization:"Bearer "+service,"content-type":"application/json"});
 async function cacheHash(value:unknown):Promise<string>{
  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value)));
@@ -255,6 +257,11 @@ async function readCache(cacheKey:string):Promise<Record<string,unknown>|null>{
 async function saveCache(cacheKey:string,v:Record<string,unknown>){
  try{await fetch(project+"/rest/v1/tsafrir_judge_cache_v1?on_conflict=cache_key",{method:"POST",headers:{...dbHeaders(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({cache_key:cacheKey,response:v,expires_at:new Date(Date.now()+(v.ok?7:1)*86400000).toISOString()}),signal:AbortSignal.timeout(1200)});}catch{}
 }
+async function recordDecision(q:string,a:string,v:Record<string,unknown>){
+ const grades=[10,15,30,60,85,100],tier=typeof v.tier==="number"&&Number.isInteger(v.tier)&&v.tier>=0&&v.tier<=5?v.tier:null;
+ const row={q:q.slice(0,200),a:a.slice(0,60),ok:v.uncertain===true?null:v.ok===true,name:v.ok===true?String(v.correction_answer||v.name||a).slice(0,60):null,tier,points:tier!==null?grades[tier]:null,source:v.cache_hit===true?"server-cache":"server-"+String(v.source||"judge"),feedback:cleanFeedback(v.feedback)||null,phase:"check"};
+ try{await fetch(project+"/rest/v1/answers_log",{method:"POST",headers:{...dbHeaders(),Prefer:"return=minimal"},body:JSON.stringify(row),signal:AbortSignal.timeout(1200)});}catch{}
+}
 async function recordUsage(activeModel:string,result: any,outcome:string){
  const u=result?.usage||{};
  const numberOrNull=(n:unknown)=>typeof n==="number"&&Number.isSafeInteger(n)&&n>=0?n:null;
@@ -270,8 +277,11 @@ Deno.serve(async (req: Request) => {
     "Cache-Control": "no-store",
     "Content-Type": "application/json",
   });
-  const reply = (v: unknown, status = 200) =>
-    new Response(JSON.stringify(v), { status, headers: h });
+  let audit:{q:string,a:string}|null=null;
+  const reply=(v:unknown,status=200)=>{
+    if(audit&&status===200&&v&&typeof v==="object"&&typeof (v as Record<string,unknown>).ok==="boolean")void background(recordDecision(audit.q,audit.a,v as Record<string,unknown>));
+    return new Response(JSON.stringify(v),{status,headers:h});
+  };
 
   // This browser restriction is not authentication. Every POST also needs a live Supabase session.
   if (origin) {
@@ -349,8 +359,9 @@ Deno.serve(async (req: Request) => {
     if(decoration && (!requiredLetter || decoration.base[0]===normalizedAnswer(requiredLetter))){
       const tier=decorationTier(keyForCatalog,decoration,s=>calibrated?.items.get(s));
       const ix=bank.findIndex(v=>v!==null&&normalizedAnswer(v)===decoration.base);
-      return reply({ok:true,name:answer,rare:tier>=4?3:tier>=2?2:0,tier,source:"judge",feedback:"תוספת של מדינה או תיאור אינה יוצרת תשובה נפרדת.",...(ix<0?{}:{catalog_index:ix,correction_kind:"same_concept"})});
+      return reply({ok:true,name:answer,rare:tier>=4?3:tier>=2?2:0,tier,source:"judge",feedback:"תוספת של מדינה או תיאור אינה יוצרת תשובה נפרדת.",correction_answer:ix>=0?bank[ix]:answer.split(/\s+/u).slice(0,decoration.base.split(" ").length).join(" "),correction_kind:"same_concept",...(ix<0?{}:{catalog_index:ix})});
     }
+    audit={q:q.trim(),a:answer};
     const cacheKey=await cacheHash([cachePolicy,q.trim(),keyForCatalog,answer,suppliedBank]);
     const cached=await readCache(cacheKey);
     if(cached)return reply({...cached,cache_hit:true});
@@ -438,7 +449,19 @@ Deno.serve(async (req: Request) => {
     const link = candidate && normalizedAnswer(candidate)!==normalized &&
       ((v.catalog_link==="same_concept" && (tier <= 2 || v.rarity_basis==="ordinary_variant" || v.variant_kind==="decoration")) || (v.catalog_link==="umbrella" && umbrellaPrompt && v.match_kind==="ordinary_fit" && tier <= 2 && v.rarity_basis!=="obscure_concept"))
       ? v.catalog_index : null;
-    return definitive({ok:true,name:answer,rare,tier,exceptional,source:"judge",model,feedback,relation:v.match_kind,...(link===null ? {} : {catalog_index:link,correction_kind:v.catalog_link})});
+    // For a decorative modifier, always return a real base (even if it is outside the short hints list).
+    // Do not accept the raw embellished form when an independently valid correction cannot be identified.
+    const directBase=typeof v.base_answer==="string"?v.base_answer.trim():"";
+    const safeBase=directBase.length>=2&&directBase.length<=60&&normalized!==baseIdentity&&
+      (" "+normalized+" ").includes(" "+baseIdentity+" ")&&
+      !genericLabel(keyForCatalog,baseIdentity)&&!calibrated?.blocked.has(baseIdentity)&&
+      (!requiredLetter||baseIdentity[0]===normalizedAnswer(requiredLetter))&&kind!=="color"&&
+      !/(?:סיני|ישראלי|אמריקאי|צרפתי|יפני|רוסי|גרמני|בריטי|איטלקי|קוריאני|הודי|מישראל|מסינ|מיפנ|מארצות הברית)/u.test(keyForCatalog);
+    if(v.variant_kind==="decoration"&&link===null&&!safeBase)return unresolved();
+    const correction=link!==null?bank[link]:v.variant_kind==="decoration"&&safeBase?directBase:null;
+    return definitive({ok:true,name:answer,rare,tier,exceptional,source:"judge",model,feedback,relation:v.match_kind,
+      ...(link===null?{}:{catalog_index:link,correction_kind:v.catalog_link}),
+      ...(correction?{correction_answer:correction,correction_kind:link!==null?v.catalog_link:"same_concept"}:{})});
   } catch {
     return reply({ error: "judge_unavailable" }, 503);
   }
